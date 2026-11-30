@@ -15,8 +15,11 @@
  * connexions à ce qui est à l’écran. Une bande déjà peinte garde son
  * fichier. Tant que les pixels manquent, le cadre garde la proportion :
  * fond fixe hors écran, fondu seulement sur la bande visible. Tant que
- * son fichier est en cours de découpe, elle attend. La loupe et la
- * lightbox d’une bande ouvrent cette bande, pas le fichier d’origine.
+ * son fichier est en cours de découpe, elle attend. Chaque série écrite
+ * s’affiche sans attendre la fin de la planche, et une réponse perdue
+ * est redemandée. Une bande visible qui ne répond plus est redemandée.
+ * La loupe et la lightbox d’une bande ouvrent cette bande, pas le
+ * fichier d’origine.
  *
  * Avec une souris, un clic arme une loupe ×4 qui suit le pointeur sur
  * l’image, y compris pendant le défilement. Près d’une jointure, elle
@@ -432,6 +435,9 @@
     return trigger?.getAttribute('data-enigme-lightbox-src') || '';
   };
 
+  const BAND_STALL_MS = 20000;
+  const BAND_STALL_RESTARTS = 2;
+
   const createWebtoonBandScheduler = (gallery) => {
     const images = () => [...gallery.querySelectorAll('.galerie-enigme__slide img')];
     const loadAborts = new WeakMap();
@@ -534,6 +540,8 @@
       image.removeAttribute('srcset');
       image.removeAttribute('fetchpriority');
       delete image.dataset.bandState;
+      delete image.dataset.bandStartedAt;
+      delete image.dataset.bandRestarts;
       image.loading = 'lazy';
       if (image.getAttribute('loading')) {
         image.setAttribute('loading', 'lazy');
@@ -597,7 +605,20 @@
         return;
       }
       if (image.dataset.bandState === 'loading' && hasSrc && !image.complete) {
-        return;
+        const started = Number(image.dataset.bandStartedAt || 0);
+        const restarts = Number(image.dataset.bandRestarts || 0);
+        const stalled = started > 0 && Date.now() - started >= BAND_STALL_MS;
+        const inWindow = zone === 'visible' || zone === 'near';
+        if (!inWindow || !stalled || restarts >= BAND_STALL_RESTARTS) {
+          return;
+        }
+        image.dataset.bandRestarts = String(restarts + 1);
+        loadAborts.get(image)?.abort();
+        loadAborts.delete(image);
+        image.removeAttribute('src');
+        image.removeAttribute('srcset');
+        delete image.dataset.bandState;
+        delete image.dataset.bandStartedAt;
       }
 
       image.loading = 'eager';
@@ -618,11 +639,17 @@
         delete image.dataset.bandState;
         return;
       }
-      if (image.complete) {
-        loadAborts.get(image)?.abort();
+      const settleLoaded = () => {
         image.dataset.bandState = 'ready';
+        delete image.dataset.bandStartedAt;
+        delete image.dataset.bandRestarts;
         rememberOffscreenLoad(image);
         nudgePaint(image);
+      };
+
+      if (image.complete) {
+        loadAborts.get(image)?.abort();
+        settleLoaded();
         return;
       }
 
@@ -631,13 +658,12 @@
       loadAborts.set(image, controller);
       const signal = controller.signal;
       image.dataset.bandState = 'loading';
+      image.dataset.bandStartedAt = String(Date.now());
       image.addEventListener('load', () => {
         if (stopped) {
           return;
         }
-        image.dataset.bandState = 'ready';
-        rememberOffscreenLoad(image);
-        nudgePaint(image);
+        settleLoaded();
         sync();
       }, { once: true, signal });
       image.addEventListener('error', () => {
@@ -648,10 +674,15 @@
         image.dataset.bandAttempts = String(failed);
         image.dataset.bandNeedsPaint = '1';
         delete image.dataset.bandState;
+        delete image.dataset.bandStartedAt;
         if (failed < 3) {
           later(300 * failed);
         }
       }, { once: true, signal });
+      // Le fichier peut arriver entre l’attribution du src et l’écouteur.
+      if (image.complete) {
+        settleLoaded();
+      }
     };
 
     const promoteLazyImage = (image) => {
@@ -776,6 +807,25 @@
   };
 
   let bandPrepareQueue = Promise.resolve();
+  let prepareEpoch = 0;
+  const prepareWaiters = new Set();
+  const PREPARE_ATTEMPTS = 4;
+
+  const wait = (delay) => new Promise((resolve) => {
+    let settled = false;
+    let id = 0;
+    const finish = () => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      window.clearTimeout(id);
+      prepareWaiters.delete(finish);
+      resolve();
+    };
+    id = window.setTimeout(finish, delay);
+    prepareWaiters.add(finish);
+  });
 
   const releasePreparedBands = (gallery, readyIds) => {
     gallery.querySelectorAll('.galerie-enigme__slide').forEach((slide) => {
@@ -790,8 +840,35 @@
     gallery.__webtoonBandSync?.();
   };
 
-  const requestBandPreparation = (gallery, config) => {
-    if (!config.bandPrepareUrl || !config.bandPrepareNonce || typeof fetch !== 'function') {
+  const releaseReadyPrefix = (gallery, counts) => {
+    if (!counts || typeof counts !== 'object') {
+      return;
+    }
+    gallery.querySelectorAll('.galerie-enigme__slide').forEach((slide) => {
+      const id = slide.getAttribute('data-gallery-image-id') || '';
+      const count = Number(counts[id]);
+      if (!Number.isFinite(count) || count <= 0) {
+        return;
+      }
+      const bands = slide.querySelectorAll('[data-webtoon-band]');
+      for (let index = 0; index < bands.length && index < count; index += 1) {
+        bands[index].removeAttribute('data-band-pending');
+      }
+    });
+  };
+
+  // La découpe tient dans une réponse courte. Les tranches déjà écrites
+  // s’affichent tout de suite. Une réponse coupée par le proxy est redemandée :
+  // au rechargement, ces fichiers étaient déjà là et semblaient instantanés.
+  const requestBandPreparation = (gallery, config, attempt = 0) => {
+    const epoch = prepareEpoch;
+    const abandoned = () => epoch !== prepareEpoch || !gallery.isConnected;
+    if (
+      abandoned()
+      || !config.bandPrepareUrl
+      || !config.bandPrepareNonce
+      || typeof fetch !== 'function'
+    ) {
       return Promise.resolve();
     }
     const ids = [...gallery.querySelectorAll('.galerie-enigme__slide')]
@@ -805,26 +882,61 @@
     body.set('action', config.bandPrepareAction || 'cta_prepare_riddle_bands');
     body.set('nonce', config.bandPrepareNonce);
     ids.forEach((id) => body.append('image_ids[]', id));
+
+    const again = (nextAttempt) => {
+      if (abandoned()) {
+        return undefined;
+      }
+      return requestBandPreparation(gallery, config, nextAttempt);
+    };
+    const retryLater = () => {
+      if (attempt >= PREPARE_ATTEMPTS || abandoned()) {
+        return undefined;
+      }
+      return wait(400 * (attempt + 1)).then(() => again(attempt + 1));
+    };
+
     return fetch(config.bandPrepareUrl, {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
       body: body.toString(),
     })
-      .then((response) => response.json())
-      .then((payload) => {
-        const ready = payload && payload.success && payload.data ? payload.data.image_ids || [] : [];
-        if (!ready.length) {
+      .then((response) => {
+        if (abandoned()) {
           return undefined;
         }
-        const before = gallery.querySelectorAll('[data-band-pending]').length;
-        releasePreparedBands(gallery, new Set(ready.map(String)));
-        const after = gallery.querySelectorAll('[data-band-pending]').length;
-        if (after > 0 && after < before) {
-          return requestBandPreparation(gallery, config);
+        if (!response || response.ok === false) {
+          throw new Error('band prepare failed');
         }
-        return undefined;
-      });
+        return response.json();
+      })
+      .then((payload) => {
+        if (payload === undefined || abandoned()) {
+          return undefined;
+        }
+        if (!payload || payload.success !== true || !payload.data) {
+          return retryLater();
+        }
+        const before = gallery.querySelectorAll('[data-band-pending]').length;
+        releaseReadyPrefix(gallery, payload.data.ready_counts);
+        const ready = payload.data.image_ids || [];
+        if (ready.length) {
+          releasePreparedBands(gallery, new Set(ready.map(String)));
+        }
+        const after = gallery.querySelectorAll('[data-band-pending]').length;
+        if (after !== before && !ready.length) {
+          gallery.__webtoonBandSync?.();
+        }
+        if (after === 0) {
+          return undefined;
+        }
+        if (after < before) {
+          return again(0);
+        }
+        return retryLater();
+      })
+      .catch(() => retryLater());
   };
 
   const scheduleBandPreparation = (gallery) => {
@@ -2023,6 +2135,8 @@
   const teardownLens = initPointerLens();
 
   window.__enigmeViewerDispose = () => {
+    prepareEpoch += 1;
+    prepareWaiters.forEach((finish) => finish());
     document.removeEventListener('click', onViewerClick);
     document.removeEventListener('keydown', onViewerKeydown, true);
     teardownLens();
