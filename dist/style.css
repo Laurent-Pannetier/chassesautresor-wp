@@ -8291,9 +8291,12 @@ body.shell-edition .edition-tab.active:focus-visible {
   position: absolute;
   max-width: none;
   max-height: none;
+  background-repeat: no-repeat;
   -webkit-user-select: none;
      -moz-user-select: none;
           user-select: none;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
 }
 
 .enigme-loupe__cross {

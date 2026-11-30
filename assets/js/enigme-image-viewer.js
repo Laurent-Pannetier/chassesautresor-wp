@@ -22,10 +22,12 @@
  * fichier d’origine.
  *
  * Avec une souris, un clic arme une loupe ×4 qui suit le pointeur sur
- * l’image, y compris pendant le défilement. Près d’une jointure, elle
- * dessine aussi la bande voisine, pour que le fond du disque ne coupe
- * pas le dessin. Un second clic ou Échap l’éteint. Au toucher, un double
- * tap ou un pincement ouvre la lightbox en taille native.
+ * l’image, y compris pendant le défilement. Le disque peint l’URL source
+ * en background-image, à naturalWidth × 4 : les pixels du fichier, pas
+ * le bitmap déjà réduit à la colonne. Près d’une jointure, elle dessine
+ * aussi la bande voisine, pour que le fond du disque ne coupe pas le
+ * dessin. Un second clic ou Échap l’éteint. Au toucher, un double tap
+ * ou un pincement ouvre la lightbox en taille native.
  */
 (function () {
   window.__enigmeViewerDispose?.();
@@ -1769,18 +1771,93 @@
     x <= rect.left + rect.width &&
     y <= rect.top + rect.height;
 
+  const sameResource = (left, right) => {
+    if (!left || !right) {
+      return false;
+    }
+    if (left === right) {
+      return true;
+    }
+    try {
+      const base = window.location?.href || 'http://localhost/';
+      return new URL(left, base).href === new URL(right, base).href;
+    } catch {
+      return false;
+    }
+  };
+
+  const cssImageUrl = (url) => {
+    const escaped = String(url).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+    return `url("${escaped}")`;
+  };
+
+  // Largeur déclarée dans un srcset (`url 1380w`) pour l’URL peinte.
+  const srcsetWidth = (srcset, sourceUrl) => {
+    if (!srcset) {
+      return 0;
+    }
+    for (const entry of srcset.split(',')) {
+      const parts = entry.trim().split(/\s+/);
+      const url = parts[0] || '';
+      const descriptor = parts[1] || '';
+      if (!descriptor.endsWith('w') || !sameResource(url, sourceUrl)) {
+        continue;
+      }
+      const width = parseInt(descriptor, 10);
+      if (width > 0) {
+        return width;
+      }
+    }
+    return 0;
+  };
+
+  // Pixels du fichier source, pas du rectangle réduit à la colonne.
+  // naturalWidth prime quand le bitmap chargé est cette URL. Sinon les
+  // attributs width/height de la bande, ou le descripteur srcset.
+  const sourcePixelSize = (image, sourceUrl, cache) => {
+    const cached = cache.get(sourceUrl);
+    if (cached && cached.width > 0 && cached.height > 0) {
+      return { width: cached.width, height: cached.height };
+    }
+    const naturalW = image.naturalWidth || 0;
+    const naturalH = image.naturalHeight || 0;
+    const loaded = image.currentSrc || image.getAttribute('src') || '';
+    if (naturalW > 0 && naturalH > 0 && sameResource(loaded, sourceUrl)) {
+      return { width: naturalW, height: naturalH };
+    }
+    const attrW = Number(image.getAttribute('width')) || 0;
+    const attrH = Number(image.getAttribute('height')) || 0;
+    const owner = image.getAttribute('data-band-src') || image.getAttribute('src') || '';
+    if (attrW > 0 && attrH > 0 && sameResource(owner, sourceUrl)) {
+      return { width: attrW, height: attrH };
+    }
+    const listed = srcsetWidth(
+      image.dataset.bandSrcset || image.getAttribute('srcset') || '',
+      sourceUrl
+    );
+    if (listed > 0 && naturalW > 0 && naturalH > 0) {
+      return {
+        width: listed,
+        height: Math.max(1, Math.round((naturalH * listed) / naturalW)),
+      };
+    }
+    return null;
+  };
+
   const initPointerLens = () => {
     const lens = document.createElement('div');
     lens.className = 'enigme-loupe';
     lens.hidden = true;
     lens.setAttribute('aria-hidden', 'true');
 
-    const image = document.createElement('img');
-    image.className = 'enigme-loupe__image';
-    image.alt = '';
-    image.decoding = 'async';
-    image.draggable = false;
-    image.referrerPolicy = 'no-referrer';
+    const createPiece = () => {
+      const piece = document.createElement('div');
+      piece.className = 'enigme-loupe__image';
+      piece.setAttribute('aria-hidden', 'true');
+      return piece;
+    };
+
+    const image = createPiece();
 
     const cross = document.createElement('span');
     cross.className = 'enigme-loupe__cross';
@@ -1789,17 +1866,46 @@
     lens.append(image, cross);
     document.body.appendChild(lens);
     const slots = [image];
+    const sourcePixels = new Map();
+    const probes = new Set();
+    let refreshArmedLens = () => {};
+
+    // Le fichier source n’est pas encore mesuré (vignette ≠ original).
+    // On le charge à part : son naturalWidth remplace alors la colonne.
+    const probeSourcePixels = (url) => {
+      if (!url || sourcePixels.has(url)) {
+        return;
+      }
+      sourcePixels.set(url, { width: 0, height: 0 });
+      const probe = new Image();
+      probe.decoding = 'async';
+      probe.referrerPolicy = 'no-referrer';
+      probes.add(probe);
+      probe.onload = () => {
+        probes.delete(probe);
+        const width = probe.naturalWidth || 0;
+        const height = probe.naturalHeight || 0;
+        if (width <= 0 || height <= 0) {
+          return;
+        }
+        sourcePixels.set(url, { width, height });
+        window.setTimeout(() => {
+          if (lens.isConnected) {
+            refreshArmedLens();
+          }
+        }, 0);
+      };
+      probe.onerror = () => {
+        probes.delete(probe);
+      };
+      probe.src = url;
+    };
 
     const ensureSlot = (index) => {
       if (slots[index]) {
         return slots[index];
       }
-      const extra = document.createElement('img');
-      extra.className = 'enigme-loupe__image';
-      extra.alt = '';
-      extra.decoding = 'async';
-      extra.draggable = false;
-      extra.referrerPolicy = 'no-referrer';
+      const extra = createPiece();
       lens.insertBefore(extra, cross);
       slots.push(extra);
       return extra;
@@ -1812,24 +1918,32 @@
         slot.hidden = true;
         return;
       }
-      const zoomedWidth = pieceRect.width * LOUPE_SCALE;
-      const zoomedHeight = pieceRect.height * LOUPE_SCALE;
+      let pixels = sourcePixelSize(band, pieceSource, sourcePixels);
+      if (!pixels) {
+        probeSourcePixels(pieceSource);
+        pixels = sourcePixelSize(band, pieceSource, sourcePixels);
+      }
+      const zoomedWidth = (pixels?.width || pieceRect.width) * LOUPE_SCALE;
+      const zoomedHeight = (pixels?.height || pieceRect.height) * LOUPE_SCALE;
       const left = LOUPE_SIZE / 2
         - ((point.clientX - pieceRect.left) / pieceRect.width) * zoomedWidth;
       const top = LOUPE_SIZE / 2
         - ((point.clientY - pieceRect.top) / pieceRect.height) * zoomedHeight;
+      // Un écart d’arrondi au bord du disque ne doit pas manger la bande voisine.
       const outside = left >= LOUPE_SIZE
         || top >= LOUPE_SIZE
-        || left + zoomedWidth <= 0
-        || top + zoomedHeight <= 0;
+        || left + zoomedWidth <= -1
+        || top + zoomedHeight <= -1;
       if (outside) {
         slot.hidden = true;
         return;
       }
-      if (slot.getAttribute('src') !== pieceSource) {
-        slot.src = pieceSource;
+      if (slot.dataset.loupeSrc !== pieceSource) {
+        slot.dataset.loupeSrc = pieceSource;
+        slot.style.backgroundImage = cssImageUrl(pieceSource);
       }
       slot.hidden = false;
+      slot.style.backgroundSize = `${zoomedWidth}px ${zoomedHeight}px`;
       slot.style.width = `${zoomedWidth}px`;
       slot.style.height = `${zoomedHeight}px`;
       slot.style.left = `${left}px`;
@@ -1988,6 +2102,19 @@
       }
       lens.hidden = false;
       anchorLens(point.clientX, point.clientY);
+    };
+
+    refreshArmedLens = () => {
+      if (!armed || pointerX === null || pointerY === null) {
+        return;
+      }
+      place({
+        type: 'scroll',
+        pointerType: 'mouse',
+        clientX: pointerX,
+        clientY: pointerY,
+        target: document.elementFromPoint?.(pointerX, pointerY) || null,
+      });
     };
 
     toggleLens = (event) => {
