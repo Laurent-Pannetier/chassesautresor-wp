@@ -497,6 +497,9 @@ add_action('wp_enqueue_scripts', function () {
         $bandPrepareAction = class_exists(\ChassesAuTresor\Core\Media\RiddleReadingBandPreparation::class)
             ? \ChassesAuTresor\Core\Media\RiddleReadingBandPreparation::ACTION
             : 'cta_prepare_riddle_bands';
+        $detailCropAction = class_exists(\ChassesAuTresor\Core\Media\RiddleDetailCrop::class)
+            ? \ChassesAuTresor\Core\Media\RiddleDetailCrop::ACTION
+            : 'cta_riddle_detail_crop';
         wp_enqueue_script(
             'enigme-image-viewer',
             $script_dir . 'enigme-image-viewer.js',
@@ -521,6 +524,9 @@ add_action('wp_enqueue_scripts', function () {
             'bandPrepareUrl' => admin_url('admin-ajax.php'),
             'bandPrepareAction' => $bandPrepareAction,
             'bandPrepareNonce' => wp_create_nonce($bandPrepareAction),
+            'detailCropUrl' => admin_url('admin-ajax.php'),
+            'detailCropAction' => $detailCropAction,
+            'detailCropNonce' => wp_create_nonce($detailCropAction),
         ]);
     }
     if (is_singular('chasse')) {

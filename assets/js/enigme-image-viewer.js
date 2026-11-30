@@ -18,18 +18,12 @@
  * son fichier est en cours de découpe, elle attend. Chaque série écrite
  * s’affiche sans attendre la fin de la planche, et une réponse perdue
  * est redemandée. Une bande visible qui ne répond plus est redemandée.
- * La lightbox d’une bande ouvre cette bande. La loupe lit le fichier
- * de la bande en taille réelle (le recadrage 1:1), pas la planche entière :
- * un fichier de plusieurs milliers de pixels est décodé réduit, et le
- * disque agrandit alors cette basse définition.
- *
- * Avec une souris, un clic arme une loupe ×4 qui suit le pointeur sur
- * l’image, y compris pendant le défilement. Le disque copie une fenêtre
- * de 60 px de ce fichier (240 ÷ 4) dans un canvas, sans lissage. Près
- * d’une jointure, elle dessine aussi la bande voisine, pour que le fond
- * du disque ne coupe pas le dessin. Un second clic ou Échap l’éteint.
- * Au toucher, un double tap ou un pincement ouvre la lightbox en taille
- * native.
+ * La lightbox d’une bande ouvre cette bande. Le défilement garde les
+ * bandes compressées. Un clic, ou un tap court, demande un petit carré
+ * du fichier d’origine autour de ce point. Le disque l’affiche agrandi
+ * et fixe : il ne suit plus le pointeur. Le défilement le garde sur le
+ * même pixel, et le cache si ce pixel sort de l’écran. Un second clic
+ * ou Échap l’éteint. Un double tap ou un pincement ouvre la lightbox.
  */
 (function () {
   window.__enigmeViewerDispose?.();
@@ -1271,6 +1265,8 @@
       const wasPinch = pointers.size >= 2 || pinchOpened;
       pointers.delete(event.pointerId);
       if (wasPinch) {
+        skipDetailGesture = true;
+        cancelDetailTap();
         if (pointers.size === 0) {
           pinchBase = 0;
           pinchOpened = false;
@@ -1281,6 +1277,8 @@
       const near = Math.hypot(event.clientX - lastTapX, event.clientY - lastTapY) < 28;
       if (lastTapAt && now - lastTapAt < 320 && near) {
         lastTapAt = 0;
+        skipDetailGesture = true;
+        cancelDetailTap();
         openFromEvent(event);
         return;
       }
@@ -1422,28 +1420,22 @@
     }
 
     const zoomTrigger = event.target.closest?.('[data-enigme-lightbox-src]');
+    if (!mouseDriven()) {
+      if (zoomTrigger || event.target.closest?.('.galerie-enigme__stage')) {
+        event.preventDefault();
+      }
+      return;
+    }
     if (!zoomTrigger) {
-      if (mouseDriven() && event.target.closest?.('.galerie-enigme__stage')) {
+      if (event.target.closest?.('.galerie-enigme__stage')) {
         event.preventDefault();
         toggleLens(event);
       }
       return;
     }
 
-    if (zoomTrigger.closest('[data-enigme-gallery]') || mouseDriven()) {
-      event.preventDefault();
-      if (mouseDriven()) {
-        toggleLens(event);
-      }
-      return;
-    }
-
     event.preventDefault();
-    openLightbox(
-      zoomTrigger.getAttribute('data-enigme-lightbox-src'),
-      zoomTrigger.getAttribute('data-enigme-lightbox-alt') || '',
-      zoomTrigger
-    );
+    toggleLens(event);
   };
   const editionActive = () =>
     document.body.classList.contains('edition-active-enigme') ||
@@ -1458,6 +1450,9 @@
     (lastPointerType !== 'touch' && finePointerQuery().matches);
   let toggleLens = () => {};
   let disarmLens = () => {};
+  let showDetail = () => {};
+  let cancelDetailTap = () => {};
+  let skipDetailGesture = false;
 
   document.addEventListener('click', onViewerClick);
 
@@ -1711,8 +1706,8 @@
   };
 
   const LOUPE_SIZE = 240;
-  const LOUPE_SCALE = 4;
   const LOUPE_DRAG_PX = 12;
+  const DETAIL_TAP_MS = 320;
 
   const axisFraction = (token) => {
     const value = token || '50%';
@@ -1796,59 +1791,42 @@
   };
 
   // Largeur déclarée dans un srcset (`url 1380w`) pour l’URL peinte.
-  const srcsetWidth = (srcset, sourceUrl) => {
-    if (!srcset) {
-      return 0;
+  // Pixels du fichier d’origine. L’attribut width d’une bande est ce fichier.
+  // naturalWidth du candidat srcset (souvent 720) ne décrit pas ce fichier,
+  // et celui d’une vignette non plus quand l’URL peinte n’est pas la source.
+  const filePoint = (picture, trigger, rect, clientX, clientY) => {
+    const loaded = picture.currentSrc || picture.getAttribute('src') || '';
+    const sourceUrl = picture.getAttribute('data-band-src')
+      || trigger?.getAttribute('data-enigme-lightbox-src')
+      || loaded;
+    const attrW = Number(picture.getAttribute('width')) || 0;
+    const attrH = Number(picture.getAttribute('height')) || 0;
+    const naturalW = picture.naturalWidth || 0;
+    const naturalH = picture.naturalHeight || 0;
+    let localW = rect.width;
+    let localH = rect.height;
+    if (attrW > 0 && attrH > 0) {
+      localW = attrW;
+      localH = attrH;
+    } else if (naturalW > 0 && naturalH > 0 && sameResource(loaded, sourceUrl)) {
+      localW = naturalW;
+      localH = naturalH;
     }
-    for (const entry of srcset.split(',')) {
-      const parts = entry.trim().split(/\s+/);
-      const url = parts[0] || '';
-      const descriptor = parts[1] || '';
-      if (!descriptor.endsWith('w') || !sameResource(url, sourceUrl)) {
-        continue;
-      }
-      const width = parseInt(descriptor, 10);
-      if (width > 0) {
-        return width;
-      }
-    }
-    return 0;
+    const bandTop = Number(picture.dataset.bandTop);
+    const originY = Number.isFinite(bandTop) ? bandTop : 0;
+    const fx = rect.width ? (clientX - rect.left) / rect.width : 0;
+    const fy = rect.height ? (clientY - rect.top) / rect.height : 0;
+    return {
+      fx,
+      fy,
+      x: Math.round(fx * localW),
+      y: Math.round(originY + fy * localH),
+    };
   };
 
-  // Pixels du fichier source, pas du rectangle réduit à la colonne.
-  // L’attribut width d’une bande est le fichier entier. naturalWidth peut
-  // n’être que le candidat srcset (720), plus petit : on ne le suit pas.
-  const sourcePixelSize = (image, sourceUrl, cache) => {
-    const cached = cache.get(sourceUrl);
-    if (cached && cached.width > 0 && cached.height > 0) {
-      return { width: cached.width, height: cached.height };
-    }
-    const naturalW = image.naturalWidth || 0;
-    const naturalH = image.naturalHeight || 0;
-    const loaded = image.currentSrc || image.getAttribute('src') || '';
-    const attrW = Number(image.getAttribute('width')) || 0;
-    const attrH = Number(image.getAttribute('height')) || 0;
-    const owner = image.getAttribute('data-band-src') || image.getAttribute('src') || '';
-    if (attrW > 0 && attrH > 0 && sameResource(owner, sourceUrl) && attrW >= naturalW) {
-      return { width: attrW, height: attrH };
-    }
-    if (naturalW > 0 && naturalH > 0 && sameResource(loaded, sourceUrl)) {
-      return { width: naturalW, height: naturalH };
-    }
-    if (attrW > 0 && attrH > 0 && sameResource(owner, sourceUrl)) {
-      return { width: attrW, height: attrH };
-    }
-    const listed = srcsetWidth(
-      image.dataset.bandSrcset || image.getAttribute('srcset') || '',
-      sourceUrl
-    );
-    if (listed > 0 && naturalW > 0 && naturalH > 0) {
-      return {
-        width: listed,
-        height: Math.max(1, Math.round((naturalH * listed) / naturalW)),
-      };
-    }
-    return null;
+  const imageIdOf = (picture) => {
+    const id = picture?.closest?.('[data-gallery-image-id]')?.getAttribute('data-gallery-image-id') || '';
+    return id !== '' && id !== '0' ? id : '';
   };
 
   const initPointerLens = () => {
@@ -1857,171 +1835,24 @@
     lens.hidden = true;
     lens.setAttribute('aria-hidden', 'true');
 
-    const createPiece = () => {
-      const piece = document.createElement('canvas');
-      piece.className = 'enigme-loupe__image';
-      piece.setAttribute('aria-hidden', 'true');
-      piece.width = LOUPE_SIZE;
-      piece.height = LOUPE_SIZE;
-      return piece;
-    };
-
-    const image = createPiece();
+    const detail = document.createElement('img');
+    detail.className = 'enigme-loupe__image';
+    detail.alt = '';
+    detail.hidden = true;
+    detail.draggable = false;
+    detail.decoding = 'async';
+    detail.referrerPolicy = 'no-referrer';
+    detail.style.width = '100%';
+    detail.style.height = '100%';
+    detail.style.objectFit = 'fill';
+    detail.style.imageRendering = 'auto';
 
     const cross = document.createElement('span');
     cross.className = 'enigme-loupe__cross';
     cross.setAttribute('aria-hidden', 'true');
 
-    lens.append(image, cross);
+    lens.append(detail, cross);
     document.body.appendChild(lens);
-    const slots = [image];
-    const sourcePixels = new Map();
-    const bitmaps = new Map();
-    let refreshArmedLens = () => {};
-
-    // Image hors du document. Le bitmap affiché dans la colonne est le
-    // candidat srcset, déjà réduit. On charge le fichier de la bande.
-    const bitmapFor = (url) => {
-      if (!url) {
-        return null;
-      }
-      const cached = bitmaps.get(url);
-      if (cached) {
-        return (cached.naturalWidth || 0) > 0 ? cached : null;
-      }
-      const probe = new Image();
-      probe.decoding = 'sync';
-      probe.referrerPolicy = 'no-referrer';
-      bitmaps.set(url, probe);
-      probe.onload = () => {
-        const width = probe.naturalWidth || 0;
-        const height = probe.naturalHeight || 0;
-        if (width <= 0 || height <= 0) {
-          return;
-        }
-        sourcePixels.set(url, { width, height });
-        window.setTimeout(() => {
-          if (lens.isConnected) {
-            refreshArmedLens();
-          }
-        }, 0);
-      };
-      probe.src = url;
-      return (probe.naturalWidth || 0) > 0 ? probe : null;
-    };
-
-    // Copie sx,sy,sw,sh du fichier vers le disque. Le lissage reste coupé :
-    // chaque pixel source devient un bloc net.
-    const drawSample = (slot, bitmap, sx, sy, sw, sh, spaceW, spaceH) => {
-      if (!bitmap) {
-        return;
-      }
-      const dpr = window.devicePixelRatio || 1;
-      const size = Math.max(1, Math.round(LOUPE_SIZE * dpr));
-      if (slot.width !== size || slot.height !== size) {
-        slot.width = size;
-        slot.height = size;
-      }
-      let ctx = null;
-      try {
-        ctx = slot.getContext('2d');
-      } catch {
-        ctx = null;
-      }
-      if (!ctx) {
-        return;
-      }
-      const bitmapW = bitmap.naturalWidth || bitmap.width || spaceW;
-      const bitmapH = bitmap.naturalHeight || bitmap.height || spaceH;
-      const scaleX = spaceW > 0 ? bitmapW / spaceW : 1;
-      const scaleY = spaceH > 0 ? bitmapH / spaceH : 1;
-      ctx.imageSmoothingEnabled = false;
-      ctx.clearRect(0, 0, size, size);
-      ctx.drawImage(
-        bitmap,
-        sx * scaleX,
-        sy * scaleY,
-        sw * scaleX,
-        sh * scaleY,
-        0,
-        0,
-        size,
-        size
-      );
-    };
-
-    const ensureSlot = (index) => {
-      if (slots[index]) {
-        return slots[index];
-      }
-      const extra = createPiece();
-      lens.insertBefore(extra, cross);
-      slots.push(extra);
-      return extra;
-    };
-
-    const paintPiece = (slot, band, host, point) => {
-      const pieceRect = contentRect(band);
-      const pieceSource = zoomSource(band, host);
-      if (!pieceRect || !pieceSource) {
-        slot.hidden = true;
-        return;
-      }
-      // La bande est un recadrage 1:1, assez courte pour être décodée
-      // entière. La planche complète est trop haute : le navigateur la
-      // décode en basse définition, et la loupe agrandit ce réduit.
-      const paintUrl = pieceSource;
-      const pixels = sourcePixelSize(band, pieceSource, sourcePixels);
-      const bitmap = bitmapFor(paintUrl);
-      const localW = pixels?.width || pieceRect.width;
-      const localH = pixels?.height || pieceRect.height;
-      const spaceW = localW;
-      const spaceH = localH;
-      const zoomedWidth = spaceW * LOUPE_SCALE;
-      const zoomedHeight = spaceH * LOUPE_SCALE;
-      const srcX = ((point.clientX - pieceRect.left) / pieceRect.width) * localW;
-      const srcY = ((point.clientY - pieceRect.top) / pieceRect.height) * localH;
-      const left = LOUPE_SIZE / 2 - srcX * LOUPE_SCALE;
-      const top = LOUPE_SIZE / 2 - srcY * LOUPE_SCALE;
-      // Un écart d’arrondi au bord du disque ne doit pas manger la bande voisine.
-      const outside = left >= LOUPE_SIZE
-        || top >= LOUPE_SIZE
-        || left + zoomedWidth <= -1
-        || top + zoomedHeight <= -1;
-      if (outside) {
-        slot.hidden = true;
-        return;
-      }
-      const sample = LOUPE_SIZE / LOUPE_SCALE;
-      const sx = srcX - sample / 2;
-      const sy = srcY - sample / 2;
-      slot.dataset.loupeSrc = paintUrl;
-      slot.dataset.loupeSx = String(sx);
-      slot.dataset.loupeSy = String(sy);
-      slot.dataset.loupeSw = String(sample);
-      slot.dataset.loupeSh = String(sample);
-      slot.hidden = false;
-      slot.style.width = `${LOUPE_SIZE}px`;
-      slot.style.height = `${LOUPE_SIZE}px`;
-      slot.style.left = '0px';
-      slot.style.top = '0px';
-      slot.style.imageRendering = 'pixelated';
-      drawSample(slot, bitmap, sx, sy, sample, sample, spaceW, spaceH);
-    };
-
-    const paintStack = (picture, host, point) => {
-      const root = picture.closest?.('[data-enigme-gallery]') || host;
-      const bands = picture.hasAttribute('data-webtoon-band')
-        ? [...root.querySelectorAll('img[data-webtoon-band]')]
-        : [];
-      const ordered = [picture, ...bands.filter((band) => band !== picture)];
-      ordered.forEach((band, index) => {
-        paintPiece(ensureSlot(index), band, host, point);
-      });
-      for (let index = ordered.length; index < slots.length; index += 1) {
-        slots[index].hidden = true;
-      }
-    };
 
     let activeTrigger = null;
     let press = null;
@@ -2031,6 +1862,13 @@
     let pressedImage = null;
     let pointerX = null;
     let pointerY = null;
+    let pin = null;
+    let requestId = 0;
+    let detailTimer = 0;
+    let lastDetailTapAt = 0;
+    let lastDetailTapX = 0;
+    let lastDetailTapY = 0;
+    let cropAbort = null;
 
     const clientPoint = (event) => {
       let x = event.clientX;
@@ -2079,7 +1917,7 @@
           return trigger;
         }
       }
-      return event.type === 'scroll' ? activeTrigger : null;
+      return null;
     };
 
     const clearTarget = () => {
@@ -2094,6 +1932,15 @@
 
     const disarm = () => {
       armed = false;
+      pin = null;
+      requestId += 1;
+      cropAbort?.abort?.();
+      cropAbort = null;
+      detail.hidden = true;
+      detail.removeAttribute('src');
+      delete lens.dataset.detailX;
+      delete lens.dataset.detailY;
+      delete lens.dataset.detailImageId;
       conceal();
     };
 
@@ -2128,61 +1975,84 @@
       }
     };
 
-    const place = (event) => {
-      const point = withPoint(event);
+    const showPinned = () => {
+      if (!armed || !pin) {
+        return;
+      }
       if (editionActive()) {
         disarm();
         return;
       }
-      if (!armed || !mouseEvent(point)) {
+      if (!pin.picture.isConnected) {
+        disarm();
         return;
       }
-      if (press?.dragged) {
-        conceal();
+      const rect = contentRect(pin.picture);
+      if (!rect) {
+        lens.hidden = true;
         return;
       }
-      const trigger = zoomTriggerFrom(point);
-      const picture = imageUnderPointer(point, trigger, pressedImage);
-      const source = zoomSource(picture, trigger);
-      if (!trigger || !source || !picture) {
-        conceal();
+      const x = rect.left + pin.fx * rect.width;
+      const y = rect.top + pin.fy * rect.height;
+      const viewW = window.innerWidth || 0;
+      const viewH = window.innerHeight || 0;
+      if (viewW > 0 && viewH > 0 && (x < 0 || y < 0 || x > viewW || y > viewH)) {
+        lens.hidden = true;
         return;
-      }
-      const rect = contentRect(picture);
-      if (!rect || !containsPoint(rect, point.clientX, point.clientY)) {
-        conceal();
-        return;
-      }
-      paintStack(picture, trigger, point);
-      if (activeTrigger !== trigger) {
-        clearTarget();
-        activeTrigger = trigger;
-        trigger.classList.add('is-loupe-target');
       }
       lens.hidden = false;
-      anchorLens(point.clientX, point.clientY);
+      anchorLens(x, y);
     };
 
-    refreshArmedLens = () => {
-      if (!armed || pointerX === null || pointerY === null) {
+    const requestCrop = (imageId, x, y) => {
+      const config = window.EnigmeImageViewer || {};
+      if (
+        !imageId
+        || !config.detailCropUrl
+        || !config.detailCropNonce
+        || typeof fetch !== 'function'
+      ) {
         return;
       }
-      place({
-        type: 'scroll',
-        pointerType: 'mouse',
-        clientX: pointerX,
-        clientY: pointerY,
-        target: document.elementFromPoint?.(pointerX, pointerY) || null,
-      });
+      const token = requestId;
+      cropAbort?.abort?.();
+      cropAbort = typeof AbortController === 'function' ? new AbortController() : null;
+      const body = new URLSearchParams();
+      body.set('action', config.detailCropAction || 'cta_riddle_detail_crop');
+      body.set('nonce', config.detailCropNonce);
+      body.set('image_id', imageId);
+      body.set('x', String(x));
+      body.set('y', String(y));
+      fetch(config.detailCropUrl, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+        body,
+        signal: cropAbort ? cropAbort.signal : undefined,
+      })
+        .then((response) => response.json())
+        .then((payload) => {
+          const url = payload?.data?.url || '';
+          if (token !== requestId || !armed || !url) {
+            return;
+          }
+          detail.src = url;
+          detail.hidden = false;
+          detail.style.imageRendering = 'auto';
+        })
+        .catch(() => {});
     };
 
-    toggleLens = (event) => {
+    const pinDetail = (event, fromTouch) => {
+      if (!lens.isConnected) {
+        return;
+      }
       const point = withPoint(event);
       if (dragClick) {
         dragClick = false;
         return;
       }
-      if (editionActive() || !mouseEvent(point)) {
+      if (editionActive() || (!fromTouch && !mouseEvent(point))) {
         return;
       }
       const trigger = zoomTriggerFrom(point);
@@ -2204,12 +2074,87 @@
         pressedImage = null;
         return;
       }
+      const file = filePoint(picture, trigger, rect, point.clientX, point.clientY);
+      const imageId = imageIdOf(picture);
+      pin = { picture, fx: file.fx, fy: file.fy };
+      lens.dataset.detailX = String(file.x);
+      lens.dataset.detailY = String(file.y);
+      lens.dataset.detailImageId = imageId;
       armed = true;
-      place(point);
+      detail.hidden = true;
+      detail.removeAttribute('src');
+      if (activeTrigger !== trigger) {
+        clearTarget();
+        activeTrigger = trigger;
+        trigger.classList.add('is-loupe-target');
+      }
+      showPinned();
+      requestCrop(imageId, file.x, file.y);
       pressedZoom = null;
       pressedImage = null;
     };
+
+    toggleLens = (event) => pinDetail(event, false);
+    showDetail = (event) => pinDetail(event, true);
     disarmLens = disarm;
+
+    const ignoredTap = (event) => {
+      const node = eventElement(event);
+      if (!node) {
+        return false;
+      }
+      const control = node.closest('a, button, input, textarea, select');
+      return Boolean(control && !control.closest('[data-enigme-lightbox-src]'));
+    };
+
+    const openTouched = (event) => {
+      const zoom = eventElement(event)?.closest?.('[data-enigme-lightbox-src]') || null;
+      if (!zoom) {
+        return;
+      }
+      const image = imageUnderPointer(event, zoom, null);
+      openLightbox(
+        zoomSource(image, zoom),
+        zoom.getAttribute('data-enigme-lightbox-alt') || '',
+        zoom
+      );
+    };
+
+    cancelDetailTap = () => {
+      if (detailTimer) {
+        window.clearTimeout(detailTimer);
+        detailTimer = 0;
+      }
+    };
+
+    const scheduleDetail = (event) => {
+      if (ignoredTap(event)) {
+        return;
+      }
+      const now = Date.now();
+      const near = Math.hypot(event.clientX - lastDetailTapX, event.clientY - lastDetailTapY) < 28;
+      if (lastDetailTapAt && now - lastDetailTapAt < DETAIL_TAP_MS && near) {
+        lastDetailTapAt = 0;
+        cancelDetailTap();
+        openTouched(event);
+        return;
+      }
+      lastDetailTapAt = now;
+      lastDetailTapX = event.clientX;
+      lastDetailTapY = event.clientY;
+      cancelDetailTap();
+      const snapshot = {
+        type: 'pointerup',
+        pointerType: 'touch',
+        target: event.target,
+        clientX: event.clientX,
+        clientY: event.clientY,
+      };
+      detailTimer = window.setTimeout(() => {
+        detailTimer = 0;
+        showDetail(snapshot);
+      }, DETAIL_TAP_MS);
+    };
 
     const onPointerDown = (event) => {
       lastPointerType = event.pointerType || lastPointerType;
@@ -2227,7 +2172,7 @@
         && pointerTrigger?.contains(pointerImage)
         ? pointerImage
         : null;
-      if (event.pointerType !== 'mouse' || event.button !== 0) {
+      if (event.pointerType === 'mouse' && event.button !== 0) {
         return;
       }
       press = {
@@ -2239,45 +2184,47 @@
     };
 
     const onPointerMove = (event) => {
-      if (press && press.id === event.pointerId) {
-        const distance = Math.hypot(event.clientX - press.x, event.clientY - press.y);
-        if (distance > LOUPE_DRAG_PX) {
-          press.dragged = true;
-        }
-      }
-      place(event);
-    };
-
-    const onPointerUp = (event) => {
       if (!press || press.id !== event.pointerId) {
         return;
       }
-      const wasDrag = press.dragged;
-      press = null;
-      dragClick = wasDrag;
-      if (wasDrag) {
-        place(event);
+      const distance = Math.hypot(event.clientX - press.x, event.clientY - press.y);
+      if (distance > LOUPE_DRAG_PX) {
+        press.dragged = true;
       }
+    };
+
+    const onPointerUp = (event) => {
+      lastPointerType = event.pointerType || lastPointerType;
+      if (event.pointerType && event.pointerType !== 'mouse') {
+        const wasDrag = Boolean(press && press.id === event.pointerId && press.dragged);
+        if (press && press.id === event.pointerId) {
+          press = null;
+        }
+        if (skipDetailGesture) {
+          skipDetailGesture = false;
+          return;
+        }
+        if (wasDrag) {
+          return;
+        }
+        scheduleDetail(event);
+        return;
+      }
+      if (!press || press.id !== event.pointerId) {
+        return;
+      }
+      dragClick = press.dragged;
+      press = null;
     };
 
     const onPointerLeave = (event) => {
       if (!event.relatedTarget) {
         press = null;
-        conceal();
       }
     };
 
     const onScroll = () => {
-      if (!armed || pointerX === null || pointerY === null) {
-        return;
-      }
-      place({
-        type: 'scroll',
-        pointerType: 'mouse',
-        clientX: pointerX,
-        clientY: pointerY,
-        target: document.elementFromPoint?.(pointerX, pointerY) || null,
-      });
+      showPinned();
     };
 
     const onDragStart = (event) => {
@@ -2305,6 +2252,7 @@
     window.addEventListener('scroll', onScroll, { passive: true });
 
     return () => {
+      cancelDetailTap();
       document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('pointerup', onPointerUp);
