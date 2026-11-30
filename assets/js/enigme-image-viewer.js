@@ -22,11 +22,12 @@
  * le fichier d’origine de la planche quand son décalage est connu.
  *
  * Avec une souris, un clic arme une loupe ×4 qui suit le pointeur sur
- * l’image, y compris pendant le défilement. Le disque peint l’URL source
- * en background-image, à naturalWidth × 4, dans le disque de 240 px :
- * un calque géant serait rééchantillonné et redeviendrait flou. Près
- * d’une jointure, elle dessine aussi la bande voisine, pour que le fond
- * du disque ne coupe pas le dessin. Un second clic ou Échap l’éteint.
+ * l’image, y compris pendant le défilement. Le disque copie une fenêtre
+ * de 60 px du fichier (240 ÷ 4) dans un canvas, sans lissage : agrandir
+ * toute la planche en fond la fait d’abord réduire, et les lettres
+ * disparaissent. Près d’une jointure, elle dessine aussi la bande
+ * voisine, pour que le fond du disque ne coupe pas le dessin. Un second
+ * clic ou Échap l’éteint.
  * Au toucher, un double tap ou un pincement ouvre la lightbox en taille
  * native.
  */
@@ -1794,11 +1795,6 @@
     }
   };
 
-  const cssImageUrl = (url) => {
-    const escaped = String(url).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-    return `url("${escaped}")`;
-  };
-
   // Largeur déclarée dans un srcset (`url 1380w`) pour l’URL peinte.
   const srcsetWidth = (srcset, sourceUrl) => {
     if (!srcset) {
@@ -1859,9 +1855,11 @@
     lens.setAttribute('aria-hidden', 'true');
 
     const createPiece = () => {
-      const piece = document.createElement('div');
+      const piece = document.createElement('canvas');
       piece.className = 'enigme-loupe__image';
       piece.setAttribute('aria-hidden', 'true');
+      piece.width = LOUPE_SIZE;
+      piece.height = LOUPE_SIZE;
       return piece;
     };
 
@@ -1875,22 +1873,25 @@
     document.body.appendChild(lens);
     const slots = [image];
     const sourcePixels = new Map();
-    const probes = new Set();
+    const bitmaps = new Map();
     let refreshArmedLens = () => {};
 
-    // Le fichier source n’est pas encore mesuré (vignette ≠ original).
-    // On le charge à part : son naturalWidth remplace alors la colonne.
-    const probeSourcePixels = (url) => {
-      if (!url || sourcePixels.has(url)) {
-        return;
+    // Image hors du document : le bitmap affiché dans la colonne est déjà
+    // réduit, et drawImage recopierait ce réduit. Celle-ci est décodée
+    // à la taille du fichier.
+    const bitmapFor = (url) => {
+      if (!url) {
+        return null;
       }
-      sourcePixels.set(url, { width: 0, height: 0 });
+      const cached = bitmaps.get(url);
+      if (cached) {
+        return (cached.naturalWidth || 0) > 0 ? cached : null;
+      }
       const probe = new Image();
-      probe.decoding = 'async';
+      probe.decoding = 'sync';
       probe.referrerPolicy = 'no-referrer';
-      probes.add(probe);
+      bitmaps.set(url, probe);
       probe.onload = () => {
-        probes.delete(probe);
         const width = probe.naturalWidth || 0;
         const height = probe.naturalHeight || 0;
         if (width <= 0 || height <= 0) {
@@ -1903,10 +1904,48 @@
           }
         }, 0);
       };
-      probe.onerror = () => {
-        probes.delete(probe);
-      };
       probe.src = url;
+      return (probe.naturalWidth || 0) > 0 ? probe : null;
+    };
+
+    // Copie sx,sy,sw,sh du fichier vers le disque. Le lissage reste coupé :
+    // chaque pixel source devient un bloc net.
+    const drawSample = (slot, bitmap, sx, sy, sw, sh, spaceW, spaceH) => {
+      if (!bitmap) {
+        return;
+      }
+      const dpr = window.devicePixelRatio || 1;
+      const size = Math.max(1, Math.round(LOUPE_SIZE * dpr));
+      if (slot.width !== size || slot.height !== size) {
+        slot.width = size;
+        slot.height = size;
+      }
+      let ctx = null;
+      try {
+        ctx = slot.getContext('2d');
+      } catch {
+        ctx = null;
+      }
+      if (!ctx) {
+        return;
+      }
+      const bitmapW = bitmap.naturalWidth || bitmap.width || spaceW;
+      const bitmapH = bitmap.naturalHeight || bitmap.height || spaceH;
+      const scaleX = spaceW > 0 ? bitmapW / spaceW : 1;
+      const scaleY = spaceH > 0 ? bitmapH / spaceH : 1;
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, size, size);
+      ctx.drawImage(
+        bitmap,
+        sx * scaleX,
+        sy * scaleY,
+        sw * scaleX,
+        sh * scaleY,
+        0,
+        0,
+        size,
+        size
+      );
     };
 
     const ensureSlot = (index) => {
@@ -1932,6 +1971,11 @@
       if (!url || width <= 0 || height <= 0 || !Number.isFinite(top)) {
         return null;
       }
+      // Au-delà de 16 384 px sur un côté, le navigateur réduit le décodage.
+      // On laisse alors la tranche, plus courte, fournir ses pixels.
+      if (width > 16384 || height > 16384) {
+        return null;
+      }
       return { url, width, height, top };
     };
 
@@ -1943,22 +1987,21 @@
         return;
       }
       const strip = originalStrip(band, host);
-      let pixels = strip
+      const paintUrl = strip ? strip.url : pieceSource;
+      const pixels = strip
         ? { width: strip.width, height: strip.height }
         : sourcePixelSize(band, pieceSource, sourcePixels);
-      if (!strip && !pixels) {
-        probeSourcePixels(pieceSource);
-        pixels = sourcePixelSize(band, pieceSource, sourcePixels);
-      }
-      const paintUrl = strip ? strip.url : pieceSource;
+      const bitmap = bitmapFor(paintUrl);
       const localW = strip
         ? (Number(band.getAttribute('width')) || strip.width)
         : (pixels?.width || pieceRect.width);
       const localH = strip
         ? (Number(band.getAttribute('height')) || pieceRect.height)
         : (pixels?.height || pieceRect.height);
-      const zoomedWidth = (strip ? strip.width : localW) * LOUPE_SCALE;
-      const zoomedHeight = (strip ? strip.height : localH) * LOUPE_SCALE;
+      const spaceW = strip ? strip.width : localW;
+      const spaceH = strip ? strip.height : localH;
+      const zoomedWidth = spaceW * LOUPE_SCALE;
+      const zoomedHeight = spaceH * LOUPE_SCALE;
       const originY = strip ? strip.top : 0;
       const srcX = ((point.clientX - pieceRect.left) / pieceRect.width) * localW;
       const srcY = originY + ((point.clientY - pieceRect.top) / pieceRect.height) * localH;
@@ -1973,20 +2016,21 @@
         slot.hidden = true;
         return;
       }
-      if (slot.dataset.loupeSrc !== paintUrl) {
-        slot.dataset.loupeSrc = paintUrl;
-        slot.style.backgroundImage = cssImageUrl(paintUrl);
-      }
+      const sample = LOUPE_SIZE / LOUPE_SCALE;
+      const sx = srcX - sample / 2;
+      const sy = srcY - sample / 2;
+      slot.dataset.loupeSrc = paintUrl;
+      slot.dataset.loupeSx = String(sx);
+      slot.dataset.loupeSy = String(sy);
+      slot.dataset.loupeSw = String(sample);
+      slot.dataset.loupeSh = String(sample);
       slot.hidden = false;
-      // Le morceau reste à la taille du disque. Un élément de plusieurs
-      // milliers de pixels est réduit par le navigateur, et le texte fond.
       slot.style.width = `${LOUPE_SIZE}px`;
       slot.style.height = `${LOUPE_SIZE}px`;
       slot.style.left = '0px';
       slot.style.top = '0px';
-      slot.style.backgroundSize = `${zoomedWidth}px ${zoomedHeight}px`;
-      slot.style.backgroundPosition = `${left}px ${top}px`;
       slot.style.imageRendering = 'pixelated';
+      drawSample(slot, bitmap, sx, sy, sample, sample, spaceW, spaceH);
     };
 
     const paintStack = (picture, host, point) => {
