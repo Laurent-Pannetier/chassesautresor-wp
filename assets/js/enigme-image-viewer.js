@@ -9,22 +9,23 @@
  * coin haut droit.
  *
  * Une bande est demandée dans une fenêtre : un demi-écran au-dessus,
- * l’écran visible, et un écran en dessous. La bande visible part en
- * priorité haute, le coussin en priorité basse. Une bande encore en
- * transfert qui sort de cette fenêtre perd son src, pour laisser les
- * connexions à ce qui est à l’écran. Une bande déjà peinte garde son
- * fichier. Tant que les pixels manquent, le cadre garde la proportion :
- * fond fixe hors écran, fondu seulement sur la bande visible. Tant que
- * son fichier est en cours de découpe, elle attend. Chaque série écrite
- * s’affiche sans attendre la fin de la planche, et une réponse perdue
- * est redemandée. Une bande visible qui ne répond plus est redemandée.
- * La lightbox d’une bande ouvre cette bande. Le défilement garde les
- * bandes compressées. Un clic, ou un tap court, demande un petit carré
- * du fichier d’origine autour de ce point. Le disque l’affiche agrandi
- * et fixe : il ne suit plus le pointeur. Le défilement le garde sur le
- * même pixel, et le cache si ce pixel sort de l’écran. Un second clic
- * ou Échap l’éteint. Un tap, simple ou double, agrandit le point touché.
- * Un pincement ouvre la lightbox.
+ * l’écran visible, et un écran en dessous. Au rechargement, l’écran
+ * d’avant est restauré avant la file, et la découpe commence par la
+ * bande qui s’y trouve. Cette bande part en priorité haute, le coussin
+ * en priorité basse. Une bande encore en transfert qui sort de cette
+ * fenêtre perd son src, pour laisser les connexions à ce qui est à
+ * l’écran. Une bande déjà peinte garde son fichier. Tant que les pixels
+ * manquent, le cadre garde la proportion : fond fixe hors écran, fondu
+ * seulement sur la bande visible. Tant que son fichier est en cours de
+ * découpe, elle attend. Chaque série écrite s’affiche sans attendre la
+ * fin de la planche, et une réponse perdue est redemandée. Une bande
+ * visible qui ne répond plus est redemandée. La lightbox d’une bande
+ * ouvre cette bande. Le défilement garde les bandes compressées. Un clic
+ * demande un petit carré du fichier d’origine autour de ce point. Le
+ * disque l’affiche agrandi et fixe : il ne suit plus le pointeur. Le
+ * défilement le garde sur le même pixel, et le cache si ce pixel sort de
+ * l’écran. Un second clic ou Échap l’éteint. Au doigt, seul un double tap
+ * agrandit le point touché. Un pincement ouvre la lightbox.
  */
 (function () {
   window.__enigmeViewerDispose?.();
@@ -380,6 +381,85 @@
   const bandViewport = () =>
     window.innerHeight || document.documentElement?.clientHeight || 800;
 
+  const SCROLL_KEY = 'cta-reader-scroll:';
+  const FOCUS_COOKIE = 'cta_band_focus';
+
+  const readScrollTop = () => {
+    const scrolling = document.scrollingElement;
+    return (
+      window.scrollY
+      || (scrolling && scrolling.scrollTop)
+      || document.documentElement.scrollTop
+      || document.body.scrollTop
+      || 0
+    );
+  };
+
+  const scrollStorageKey = () => SCROLL_KEY + (window.location?.pathname || '');
+
+  const savedScroll = () => {
+    try {
+      return Number(window.sessionStorage?.getItem(scrollStorageKey())) || 0;
+    } catch (error) {
+      return 0;
+    }
+  };
+
+  const rememberScroll = () => {
+    try {
+      window.sessionStorage?.setItem(scrollStorageKey(), String(readScrollTop()));
+    } catch (error) {
+      // Navigation privée : la file continue sans souvenir.
+    }
+  };
+
+  const restoreScroll = () => {
+    const saved = savedScroll();
+    if (saved <= 80 || readScrollTop() >= 40) {
+      return;
+    }
+    if (window.history && 'scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    window.scrollTo(0, saved);
+  };
+
+  const rememberFocus = (imageId, index) => {
+    if (!imageId || index < 0) {
+      return;
+    }
+    const value = `${imageId}:${index}`;
+    if (document.cookie.split('; ').includes(`${FOCUS_COOKIE}=${value}`)) {
+      return;
+    }
+    document.cookie = `${FOCUS_COOKIE}=${value}; Path=/; SameSite=Lax`;
+  };
+
+  const bandScore = (image) => {
+    const rect = image.getBoundingClientRect();
+    if (!rect || rect.height <= 0) {
+      return Number.POSITIVE_INFINITY;
+    }
+    const height = bandViewport();
+    const visible = rect.bottom > 0 && rect.top < height;
+    const distance = Math.abs((rect.top + rect.bottom) / 2 - height / 2);
+    return (visible ? 0 : 1000000) + distance;
+  };
+
+  const focusOf = (slide) => {
+    const bands = [...slide.querySelectorAll('[data-webtoon-band]')];
+    let index = -1;
+    let score = Number.POSITIVE_INFINITY;
+    bands.forEach((image, bandIndex) => {
+      const next = bandScore(image);
+      if (next < score) {
+        score = next;
+        index = bandIndex;
+      }
+    });
+    return { index, score };
+  };
+
   const pointOnImage = (image, x, y) => {
     if (!(image instanceof HTMLImageElement)) {
       return false;
@@ -453,17 +533,6 @@
         }
       }, delay);
       timers.add(id);
-    };
-
-    const readScrollTop = () => {
-      const scrolling = document.scrollingElement;
-      return (
-        window.scrollY
-        || (scrolling && scrolling.scrollTop)
-        || document.documentElement.scrollTop
-        || document.body.scrollTop
-        || 0
-      );
     };
 
     const visibleRect = (rect) =>
@@ -725,20 +794,28 @@
           started = true;
         }
       });
-      // La bande à l’écran est demandée avant le coussin, pour prendre la file.
-      list.forEach((image) => {
-        if (zones.get(image) === 'visible') {
-          startImage(image, 'visible');
-        }
-      });
-      list.forEach((image) => {
-        if (zones.get(image) === 'near') {
-          startImage(image, 'near');
-        }
-      });
+      // La bande sous les yeux part avant le reste de l’écran, puis le coussin.
+      const ranked = (zone) => list
+        .filter((image) => zones.get(image) === zone)
+        .sort((left, right) => bandScore(left) - bandScore(right));
+      ranked('visible').forEach((image) => startImage(image, 'visible'));
+      ranked('near').forEach((image) => startImage(image, 'near'));
       if (!started && list[0] && list.every((image) => zones.get(image) === 'unmeasured')) {
-        startImage(list[0], 'visible');
-        zones.set(list[0], 'visible');
+        if (savedScroll() > bandViewport()) {
+          later(50);
+        } else {
+          startImage(list[0], 'visible');
+          zones.set(list[0], 'visible');
+        }
+      }
+      const seen = ranked('visible')[0];
+      if (seen) {
+        const slide = seen.closest('.galerie-enigme__slide');
+        const imageId = slide?.getAttribute('data-gallery-image-id') || '';
+        const index = slide
+          ? [...slide.querySelectorAll('[data-webtoon-band]')].indexOf(seen)
+          : -1;
+        rememberFocus(imageId, index);
       }
       list.forEach((image) => {
         markFrame(image, zones.get(image) || 'unmeasured');
@@ -767,11 +844,17 @@
       if (stopped) {
         return;
       }
+      rememberScroll();
       sync();
       if (!tracking) {
         tracking = true;
         lastScrollTop = readScrollTop();
         window.requestAnimationFrame(trackScroll);
+      }
+    };
+    const onPageHide = () => {
+      if (!stopped) {
+        rememberScroll();
       }
     };
     const onResize = () => {
@@ -784,9 +867,16 @@
     document.addEventListener('scroll', onScroll, { capture: true, passive: true });
     window.addEventListener('scrollend', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
+    window.addEventListener('pagehide', onPageHide);
     window.visualViewport?.addEventListener('scroll', onScroll, { passive: true });
     window.visualViewport?.addEventListener('resize', onResize);
+    restoreScroll();
     sync();
+    window.requestAnimationFrame(() => {
+      if (!stopped) {
+        sync();
+      }
+    });
 
     return {
       sync,
@@ -799,6 +889,7 @@
         document.removeEventListener('scroll', onScroll, { capture: true });
         window.removeEventListener('scrollend', onScroll);
         window.removeEventListener('resize', onResize);
+        window.removeEventListener('pagehide', onPageHide);
         window.visualViewport?.removeEventListener('scroll', onScroll);
         window.visualViewport?.removeEventListener('resize', onResize);
       },
@@ -839,6 +930,32 @@
     gallery.__webtoonBandSync?.();
   };
 
+  const releaseReadyIndexes = (gallery, indexes) => {
+    if (!indexes || typeof indexes !== 'object') {
+      return;
+    }
+    Object.keys(indexes).forEach((id) => {
+      if (!/^\d+$/.test(id)) {
+        return;
+      }
+      const list = indexes[id];
+      if (!Array.isArray(list)) {
+        return;
+      }
+      const slide = gallery.querySelector(`[data-gallery-image-id="${id}"]`);
+      if (!slide) {
+        return;
+      }
+      const bands = slide.querySelectorAll('[data-webtoon-band]');
+      list.forEach((index) => {
+        const image = bands[Number(index)];
+        if (image) {
+          image.removeAttribute('data-band-pending');
+        }
+      });
+    });
+  };
+
   const releaseReadyPrefix = (gallery, counts) => {
     if (!counts || typeof counts !== 'object') {
       return;
@@ -870,8 +987,10 @@
     ) {
       return Promise.resolve();
     }
-    const ids = [...gallery.querySelectorAll('.galerie-enigme__slide')]
+    const slides = [...gallery.querySelectorAll('.galerie-enigme__slide')]
       .filter((slide) => slide.querySelector('[data-band-pending]'))
+      .sort((left, right) => focusOf(left).score - focusOf(right).score);
+    const ids = slides
       .map((slide) => slide.getAttribute('data-gallery-image-id') || '')
       .filter((id) => id !== '' && id !== '0');
     if (!ids.length) {
@@ -880,7 +999,17 @@
     const body = new URLSearchParams();
     body.set('action', config.bandPrepareAction || 'cta_prepare_riddle_bands');
     body.set('nonce', config.bandPrepareNonce);
-    ids.forEach((id) => body.append('image_ids[]', id));
+    slides.forEach((slide) => {
+      const id = slide.getAttribute('data-gallery-image-id') || '';
+      if (id === '' || id === '0') {
+        return;
+      }
+      body.append('image_ids[]', id);
+      const focus = focusOf(slide);
+      if (focus.index >= 0) {
+        body.append(`band_focus[${id}]`, String(focus.index));
+      }
+    });
 
     const again = (nextAttempt) => {
       if (abandoned()) {
@@ -919,6 +1048,7 @@
         }
         const before = gallery.querySelectorAll('[data-band-pending]').length;
         releaseReadyPrefix(gallery, payload.data.ready_counts);
+        releaseReadyIndexes(gallery, payload.data.ready_indexes);
         const ready = payload.data.image_ids || [];
         if (ready.length) {
           releasePreparedBands(gallery, new Set(ready.map(String)));
@@ -2145,11 +2275,6 @@
       lastDetailTapX = point.clientX;
       lastDetailTapY = point.clientY;
       cancelDetailTap();
-      const snapshot = detailSnapshot(event, point);
-      detailTimer = window.setTimeout(() => {
-        detailTimer = 0;
-        showDetail(snapshot);
-      }, DETAIL_TAP_MS);
     };
 
     const onPointerDown = (event) => {

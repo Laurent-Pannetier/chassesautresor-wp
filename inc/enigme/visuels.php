@@ -132,9 +132,28 @@ function enigme_hero_picture_sizes(): string
 }
 
 /**
+ * Dernier écran lu, posé par le script de lecture. `id:index`.
+ *
+ * @return array{id:int,index:int}|null
+ */
+function enigme_reader_focus(): ?array
+{
+    $raw = isset($_COOKIE['cta_band_focus']) ? (string) $_COOKIE['cta_band_focus'] : '';
+    if (!preg_match('/^(\d+):(\d+)$/', $raw, $matches)) {
+        return null;
+    }
+
+    return [
+        'id' => (int) $matches[1],
+        'index' => (int) $matches[2],
+    ];
+}
+
+/**
  * Tranches statiques d’une planche. Une image courte reste un seul fichier.
  *
  * $limit borne le nombre de tranches écrites pendant cette requête.
+ * $focus, s’il est positif, écrit d’abord les tranches autour de cet index.
  * Zéro décrit la planche sans l’encoder : le navigateur demande la suite
  * une fois la page affichée.
  *
@@ -149,7 +168,7 @@ function enigme_hero_picture_sizes(): string
  *     ready?:bool
  * }>
  */
-function enigme_reading_bands(int $imageId, int $limit = 0): array
+function enigme_reading_bands(int $imageId, int $limit = 0, int $focus = -1): array
 {
     $full = enigme_image_display_url($imageId, 'full');
     $dimensions = function_exists('wp_get_attachment_image_src')
@@ -175,7 +194,13 @@ function enigme_reading_bands(int $imageId, int $limit = 0): array
         return $single;
     }
 
-    $bands = (new \ChassesAuTresor\Core\Media\RiddleReadingBandService())->ensure($file, $limit);
+    $service = new \ChassesAuTresor\Core\Media\RiddleReadingBandService();
+    if ($focus >= 0 && method_exists($service, 'ensureAround')) {
+        $batch = $limit > 0 ? $limit : \ChassesAuTresor\Core\Media\RiddleReadingBandService::HEAD_BANDS;
+        $bands = $service->ensureAround($file, $focus, $batch);
+    } else {
+        $bands = $service->ensure($file, $limit);
+    }
     if (count($bands) <= 1) {
         return $single;
     }
@@ -249,15 +274,16 @@ function enigme_public_file_url(string $path, string $fullUrl, string $originalF
 }
 
 /**
- * HTML des tranches. Seule la première de la planche de tête a un src,
- * et seulement quand son fichier est déjà écrit.
+ * HTML des tranches. Une seule tranche a un src : celle du dernier
+ * écran lu, ou la première quand ce souvenir manque. Seulement si son
+ * fichier est déjà écrit.
  *
  * Chaque tranche est dans un cadre à sa proportion. Sans src, ce cadre
  * reste visible : le navigateur ne peint pas l’icône d’image cassée.
  *
  * @param list<array{url:string,width:int,height:int,srcset?:string,ready?:bool}> $bands
  */
-function enigme_webtoon_band_html(array $bands, string $alt, bool $prime): string
+function enigme_webtoon_band_html(array $bands, string $alt, bool $prime, int $primeIndex = 0): string
 {
     $html = '<span class="webtoon-bands">';
     foreach ($bands as $index => $band) {
@@ -269,7 +295,7 @@ function enigme_webtoon_band_html(array $bands, string $alt, bool $prime): strin
         $height = (int) ($band['height'] ?? 0);
         $srcset = (string) ($band['srcset'] ?? '');
         $pending = array_key_exists('ready', $band) && $band['ready'] === false;
-        $primed = $prime && $index === 0 && !$pending;
+        $primed = $prime && $index === $primeIndex && !$pending;
         $html .= '<span class="webtoon-band-frame';
         if (!$primed) {
             $html .= ' is-waiting';
@@ -1019,16 +1045,27 @@ function afficher_visuels_enigme(
             . ' data-enigme-lightbox-src="' . esc_url($full_url) . '"'
             . ' data-enigme-lightbox-alt="' . esc_attr($alt) . '"'
             . ' aria-label="' . esc_attr__('Agrandir l’image en taille originale', 'chassesautresor-com') . '">';
+        $focus = enigme_reader_focus();
         $bandLimit = 0;
-        if (
-            $index === 0
-            && class_exists(\ChassesAuTresor\Core\Media\RiddleReadingBandService::class)
-        ) {
+        $bandFocus = -1;
+        $prime = false;
+        $primeIndex = 0;
+        $canCut = class_exists(\ChassesAuTresor\Core\Media\RiddleReadingBandService::class);
+        if ($canCut && is_array($focus) && (int) $focus['id'] === $image_id) {
             $bandLimit = \ChassesAuTresor\Core\Media\RiddleReadingBandService::HEAD_BANDS;
+            $bandFocus = (int) $focus['index'];
+            $prime = true;
+            $primeIndex = $bandFocus;
+        } elseif ($canCut && $focus === null && $index === 0) {
+            $bandLimit = \ChassesAuTresor\Core\Media\RiddleReadingBandService::HEAD_BANDS;
+            $prime = true;
         }
-        $bands = enigme_reading_bands($image_id, $bandLimit);
+        $bands = enigme_reading_bands($image_id, $bandLimit, $bandFocus);
         if (count($bands) > 1) {
-            echo enigme_webtoon_band_html($bands, $alt, $index === 0);
+            if ($primeIndex < 0 || $primeIndex >= count($bands)) {
+                $primeIndex = 0;
+            }
+            echo enigme_webtoon_band_html($bands, $alt, $prime, $primeIndex);
         } else {
             echo build_picture_enigme($image_id, $alt, ['enigme-720', 'full'], $attrs, 'enigme-720');
         }
