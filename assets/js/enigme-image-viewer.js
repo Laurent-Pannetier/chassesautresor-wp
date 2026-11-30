@@ -26,6 +26,7 @@
  * défilement le garde sur le même pixel, et le cache si ce pixel sort de
  * l’écran. Un second clic ou Échap l’éteint. Au doigt, un double tap
  * agrandit le point touché, et un simple tap ferme le zoom déjà ouvert.
+ * Un doigt qui glisse pour défiler ne le ferme pas.
  * Un pincement ouvre la lightbox.
  */
 (function () {
@@ -1982,6 +1983,7 @@
     let pin = null;
     let requestId = 0;
     let detailTimer = 0;
+    let closeScrollAt = 0;
     let lastDetailTapAt = 0;
     let lastDetailTapX = 0;
     let lastDetailTapY = 0;
@@ -2279,6 +2281,7 @@
       if (!armed) {
         return;
       }
+      closeScrollAt = readScrollTop();
       detailTimer = window.setTimeout(() => {
         detailTimer = 0;
         disarmLens();
@@ -2325,7 +2328,16 @@
     const onPointerUp = (event) => {
       lastPointerType = event.pointerType || lastPointerType;
       if (event.pointerType && event.pointerType !== 'mouse') {
-        const wasDrag = Boolean(press && press.id === event.pointerId && press.dragged);
+        const rawX = Number(event.clientX);
+        const rawY = Number(event.clientY);
+        const lost = (!Number.isFinite(rawX) || rawX === 0) && (!Number.isFinite(rawY) || rawY === 0);
+        const moved = !lost && press && press.id === event.pointerId
+          ? Math.hypot(rawX - press.x, rawY - press.y)
+          : 0;
+        const wasDrag = Boolean(
+          press && press.id === event.pointerId && (press.dragged || moved > LOUPE_DRAG_PX)
+        );
+        const cancelled = event.type === 'pointercancel';
         if (press && press.id === event.pointerId) {
           press = null;
         }
@@ -2333,7 +2345,10 @@
           skipDetailGesture = false;
           return;
         }
-        if (wasDrag) {
+        // Le navigateur annule le pointeur quand il prend le défilement.
+        if (wasDrag || cancelled) {
+          lastDetailTapAt = 0;
+          cancelDetailTap();
           return;
         }
         scheduleDetail(event);
@@ -2354,6 +2369,10 @@
 
     const onScroll = () => {
       showPinned();
+      if (detailTimer && Math.abs(readScrollTop() - closeScrollAt) > LOUPE_DRAG_PX) {
+        lastDetailTapAt = 0;
+        cancelDetailTap();
+      }
     };
 
     const onDragStart = (event) => {
