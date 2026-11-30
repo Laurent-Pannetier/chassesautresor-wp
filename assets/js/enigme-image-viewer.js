@@ -18,16 +18,16 @@
  * son fichier est en cours de découpe, elle attend. Chaque série écrite
  * s’affiche sans attendre la fin de la planche, et une réponse perdue
  * est redemandée. Une bande visible qui ne répond plus est redemandée.
- * La lightbox d’une bande ouvre cette bande. La loupe, elle, prend
- * le fichier d’origine de la planche quand son décalage est connu.
+ * La lightbox d’une bande ouvre cette bande. La loupe lit le fichier
+ * de la bande en taille réelle (le recadrage 1:1), pas la planche entière :
+ * un fichier de plusieurs milliers de pixels est décodé réduit, et le
+ * disque agrandit alors cette basse définition.
  *
  * Avec une souris, un clic arme une loupe ×4 qui suit le pointeur sur
  * l’image, y compris pendant le défilement. Le disque copie une fenêtre
- * de 60 px du fichier (240 ÷ 4) dans un canvas, sans lissage : agrandir
- * toute la planche en fond la fait d’abord réduire, et les lettres
- * disparaissent. Près d’une jointure, elle dessine aussi la bande
- * voisine, pour que le fond du disque ne coupe pas le dessin. Un second
- * clic ou Échap l’éteint.
+ * de 60 px de ce fichier (240 ÷ 4) dans un canvas, sans lissage. Près
+ * d’une jointure, elle dessine aussi la bande voisine, pour que le fond
+ * du disque ne coupe pas le dessin. Un second clic ou Échap l’éteint.
  * Au toucher, un double tap ou un pincement ouvre la lightbox en taille
  * native.
  */
@@ -1816,8 +1816,8 @@
   };
 
   // Pixels du fichier source, pas du rectangle réduit à la colonne.
-  // naturalWidth prime quand le bitmap chargé est cette URL. Sinon les
-  // attributs width/height de la bande, ou le descripteur srcset.
+  // L’attribut width d’une bande est le fichier entier. naturalWidth peut
+  // n’être que le candidat srcset (720), plus petit : on ne le suit pas.
   const sourcePixelSize = (image, sourceUrl, cache) => {
     const cached = cache.get(sourceUrl);
     if (cached && cached.width > 0 && cached.height > 0) {
@@ -1826,12 +1826,15 @@
     const naturalW = image.naturalWidth || 0;
     const naturalH = image.naturalHeight || 0;
     const loaded = image.currentSrc || image.getAttribute('src') || '';
-    if (naturalW > 0 && naturalH > 0 && sameResource(loaded, sourceUrl)) {
-      return { width: naturalW, height: naturalH };
-    }
     const attrW = Number(image.getAttribute('width')) || 0;
     const attrH = Number(image.getAttribute('height')) || 0;
     const owner = image.getAttribute('data-band-src') || image.getAttribute('src') || '';
+    if (attrW > 0 && attrH > 0 && sameResource(owner, sourceUrl) && attrW >= naturalW) {
+      return { width: attrW, height: attrH };
+    }
+    if (naturalW > 0 && naturalH > 0 && sameResource(loaded, sourceUrl)) {
+      return { width: naturalW, height: naturalH };
+    }
     if (attrW > 0 && attrH > 0 && sameResource(owner, sourceUrl)) {
       return { width: attrW, height: attrH };
     }
@@ -1876,9 +1879,8 @@
     const bitmaps = new Map();
     let refreshArmedLens = () => {};
 
-    // Image hors du document : le bitmap affiché dans la colonne est déjà
-    // réduit, et drawImage recopierait ce réduit. Celle-ci est décodée
-    // à la taille du fichier.
+    // Image hors du document. Le bitmap affiché dans la colonne est le
+    // candidat srcset, déjà réduit. On charge le fichier de la bande.
     const bitmapFor = (url) => {
       if (!url) {
         return null;
@@ -1958,27 +1960,6 @@
       return extra;
     };
 
-    // Fichier d’origine de la planche. Les tranches du défilement sont
-    // recompressées ; la loupe lit les pixels de l’original.
-    const originalStrip = (band, host) => {
-      if (!band?.hasAttribute?.('data-webtoon-band')) {
-        return null;
-      }
-      const url = host?.getAttribute?.('data-enigme-lightbox-src') || '';
-      const width = Number(band.dataset.stripWidth) || 0;
-      const height = Number(band.dataset.stripHeight) || 0;
-      const top = Number(band.dataset.bandTop);
-      if (!url || width <= 0 || height <= 0 || !Number.isFinite(top)) {
-        return null;
-      }
-      // Au-delà de 16 384 px sur un côté, le navigateur réduit le décodage.
-      // On laisse alors la tranche, plus courte, fournir ses pixels.
-      if (width > 16384 || height > 16384) {
-        return null;
-      }
-      return { url, width, height, top };
-    };
-
     const paintPiece = (slot, band, host, point) => {
       const pieceRect = contentRect(band);
       const pieceSource = zoomSource(band, host);
@@ -1986,25 +1967,20 @@
         slot.hidden = true;
         return;
       }
-      const strip = originalStrip(band, host);
-      const paintUrl = strip ? strip.url : pieceSource;
-      const pixels = strip
-        ? { width: strip.width, height: strip.height }
-        : sourcePixelSize(band, pieceSource, sourcePixels);
+      // La bande est un recadrage 1:1, assez courte pour être décodée
+      // entière. La planche complète est trop haute : le navigateur la
+      // décode en basse définition, et la loupe agrandit ce réduit.
+      const paintUrl = pieceSource;
+      const pixels = sourcePixelSize(band, pieceSource, sourcePixels);
       const bitmap = bitmapFor(paintUrl);
-      const localW = strip
-        ? (Number(band.getAttribute('width')) || strip.width)
-        : (pixels?.width || pieceRect.width);
-      const localH = strip
-        ? (Number(band.getAttribute('height')) || pieceRect.height)
-        : (pixels?.height || pieceRect.height);
-      const spaceW = strip ? strip.width : localW;
-      const spaceH = strip ? strip.height : localH;
+      const localW = pixels?.width || pieceRect.width;
+      const localH = pixels?.height || pieceRect.height;
+      const spaceW = localW;
+      const spaceH = localH;
       const zoomedWidth = spaceW * LOUPE_SCALE;
       const zoomedHeight = spaceH * LOUPE_SCALE;
-      const originY = strip ? strip.top : 0;
       const srcX = ((point.clientX - pieceRect.left) / pieceRect.width) * localW;
-      const srcY = originY + ((point.clientY - pieceRect.top) / pieceRect.height) * localH;
+      const srcY = ((point.clientY - pieceRect.top) / pieceRect.height) * localH;
       const left = LOUPE_SIZE / 2 - srcX * LOUPE_SCALE;
       const top = LOUPE_SIZE / 2 - srcY * LOUPE_SCALE;
       // Un écart d’arrondi au bord du disque ne doit pas manger la bande voisine.
@@ -2035,9 +2011,7 @@
 
     const paintStack = (picture, host, point) => {
       const root = picture.closest?.('[data-enigme-gallery]') || host;
-      // L’original couvre la jointure tout seul. Les tranches ne servent
-      // que lorsque ce fichier n’est pas décrit.
-      const bands = picture.hasAttribute('data-webtoon-band') && !originalStrip(picture, host)
+      const bands = picture.hasAttribute('data-webtoon-band')
         ? [...root.querySelectorAll('img[data-webtoon-band]')]
         : [];
       const ordered = [picture, ...bands.filter((band) => band !== picture)];
