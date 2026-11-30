@@ -23,7 +23,8 @@
  * du fichier d’origine autour de ce point. Le disque l’affiche agrandi
  * et fixe : il ne suit plus le pointeur. Le défilement le garde sur le
  * même pixel, et le cache si ce pixel sort de l’écran. Un second clic
- * ou Échap l’éteint. Un double tap ou un pincement ouvre la lightbox.
+ * ou Échap l’éteint. Un tap, simple ou double, agrandit le point touché.
+ * Un pincement ouvre la lightbox.
  */
 (function () {
   window.__enigmeViewerDispose?.();
@@ -1205,9 +1206,6 @@
 
     placeHomeLink();
 
-    let lastTapAt = 0;
-    let lastTapX = 0;
-    let lastTapY = 0;
     let pinchBase = 0;
     let pinchOpened = false;
     const pointers = new Map();
@@ -1273,18 +1271,6 @@
         }
         return;
       }
-      const now = Date.now();
-      const near = Math.hypot(event.clientX - lastTapX, event.clientY - lastTapY) < 28;
-      if (lastTapAt && now - lastTapAt < 320 && near) {
-        lastTapAt = 0;
-        skipDetailGesture = true;
-        cancelDetailTap();
-        openFromEvent(event);
-        return;
-      }
-      lastTapAt = now;
-      lastTapX = event.clientX;
-      lastTapY = event.clientY;
     };
 
     const onResize = () => placeHomeLink();
@@ -2107,19 +2093,6 @@
       return Boolean(control && !control.closest('[data-enigme-lightbox-src]'));
     };
 
-    const openTouched = (event) => {
-      const zoom = eventElement(event)?.closest?.('[data-enigme-lightbox-src]') || null;
-      if (!zoom) {
-        return;
-      }
-      const image = imageUnderPointer(event, zoom, null);
-      openLightbox(
-        zoomSource(image, zoom),
-        zoom.getAttribute('data-enigme-lightbox-alt') || '',
-        zoom
-      );
-    };
-
     cancelDetailTap = () => {
       if (detailTimer) {
         window.clearTimeout(detailTimer);
@@ -2127,29 +2100,52 @@
       }
     };
 
+    // Un second tap arrive souvent avec des coordonnées 0,0. On garde
+    // le premier contact, sinon le carré part du coin haut gauche.
+    const touchPoint = (event) => {
+      const rawX = Number(event.clientX);
+      const rawY = Number(event.clientY);
+      const x = Number.isFinite(rawX) ? rawX : 0;
+      const y = Number.isFinite(rawY) ? rawY : 0;
+      const lost = x === 0 && y === 0;
+      if (lost && (lastDetailTapX !== 0 || lastDetailTapY !== 0)) {
+        return { clientX: lastDetailTapX, clientY: lastDetailTapY };
+      }
+      if (lost && pointerX !== null && (pointerX !== 0 || pointerY !== 0)) {
+        return { clientX: pointerX, clientY: pointerY };
+      }
+      return { clientX: x, clientY: y };
+    };
+
+    const detailSnapshot = (event, point) => ({
+      type: 'pointerup',
+      pointerType: 'touch',
+      target: event.target,
+      clientX: point.clientX,
+      clientY: point.clientY,
+    });
+
     const scheduleDetail = (event) => {
       if (ignoredTap(event)) {
         return;
       }
       const now = Date.now();
-      const near = Math.hypot(event.clientX - lastDetailTapX, event.clientY - lastDetailTapY) < 28;
-      if (lastDetailTapAt && now - lastDetailTapAt < DETAIL_TAP_MS && near) {
+      const point = touchPoint(event);
+      const near = Math.hypot(point.clientX - lastDetailTapX, point.clientY - lastDetailTapY) < 28;
+      const rawX = Number(event.clientX);
+      const rawY = Number(event.clientY);
+      const lost = (!Number.isFinite(rawX) || rawX === 0) && (!Number.isFinite(rawY) || rawY === 0);
+      if (lastDetailTapAt && now - lastDetailTapAt < DETAIL_TAP_MS && (near || lost)) {
         lastDetailTapAt = 0;
         cancelDetailTap();
-        openTouched(event);
+        showDetail(detailSnapshot(event, point));
         return;
       }
       lastDetailTapAt = now;
-      lastDetailTapX = event.clientX;
-      lastDetailTapY = event.clientY;
+      lastDetailTapX = point.clientX;
+      lastDetailTapY = point.clientY;
       cancelDetailTap();
-      const snapshot = {
-        type: 'pointerup',
-        pointerType: 'touch',
-        target: event.target,
-        clientX: event.clientX,
-        clientY: event.clientY,
-      };
+      const snapshot = detailSnapshot(event, point);
       detailTimer = window.setTimeout(() => {
         detailTimer = 0;
         showDetail(snapshot);
@@ -2158,7 +2154,7 @@
 
     const onPointerDown = (event) => {
       lastPointerType = event.pointerType || lastPointerType;
-      if (event.pointerType === 'mouse') {
+      if (Number.isFinite(event.clientX) && Number.isFinite(event.clientY)) {
         pointerX = event.clientX;
         pointerY = event.clientY;
       }
