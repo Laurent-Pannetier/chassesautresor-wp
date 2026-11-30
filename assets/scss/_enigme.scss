@@ -947,9 +947,7 @@
   max-height: none;
   background-repeat: no-repeat;
   user-select: none;
-  // crisp-edges reste le repli quand pixelated n’est pas compris.
-  image-rendering: crisp-edges;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 
 .enigme-loupe__cross {
