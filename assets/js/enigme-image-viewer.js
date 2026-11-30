@@ -24,8 +24,9 @@
  * demande un petit carré du fichier d’origine autour de ce point. Le
  * disque l’affiche agrandi et fixe : il ne suit plus le pointeur. Le
  * défilement le garde sur le même pixel, et le cache si ce pixel sort de
- * l’écran. Un second clic ou Échap l’éteint. Au doigt, seul un double tap
- * agrandit le point touché. Un pincement ouvre la lightbox.
+ * l’écran. Un second clic ou Échap l’éteint. Au doigt, un double tap
+ * agrandit le point touché, et un simple tap ferme le zoom déjà ouvert.
+ * Un pincement ouvre la lightbox.
  */
 (function () {
   window.__enigmeViewerDispose?.();
@@ -2177,7 +2178,7 @@
         pressedImage = null;
         return;
       }
-      if (armed) {
+      if (armed && !fromTouch) {
         pressedZoom = null;
         pressedImage = null;
         disarm();
@@ -2275,6 +2276,13 @@
       lastDetailTapX = point.clientX;
       lastDetailTapY = point.clientY;
       cancelDetailTap();
+      if (!armed) {
+        return;
+      }
+      detailTimer = window.setTimeout(() => {
+        detailTimer = 0;
+        disarmLens();
+      }, DETAIL_TAP_MS);
     };
 
     const onPointerDown = (event) => {
