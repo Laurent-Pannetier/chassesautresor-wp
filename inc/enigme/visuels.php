@@ -138,7 +138,16 @@ function enigme_hero_picture_sizes(): string
  * Zéro décrit la planche sans l’encoder : le navigateur demande la suite
  * une fois la page affichée.
  *
- * @return list<array{url:string,width:int,height:int,srcset?:string,ready?:bool}>
+ * @return list<array{
+ *     url:string,
+ *     width:int,
+ *     height:int,
+ *     srcset?:string,
+ *     top?:int,
+ *     stripWidth?:int,
+ *     stripHeight?:int,
+ *     ready?:bool
+ * }>
  */
 function enigme_reading_bands(int $imageId, int $limit = 0): array
 {
@@ -183,6 +192,13 @@ function enigme_reading_bands(int $imageId, int $limit = 0): array
             'height' => (int) $band['height'],
             'srcset' => enigme_band_srcset($band['sources'] ?? [], $full, $file),
         ];
+        if (array_key_exists('top', $band)) {
+            $entry['top'] = (int) $band['top'];
+        }
+        if ($width > 0 && $height > 0) {
+            $entry['stripWidth'] = $width;
+            $entry['stripHeight'] = $height;
+        }
         if (array_key_exists('ready', $band)) {
             $entry['ready'] = $band['ready'] === true;
         }
@@ -275,6 +291,15 @@ function enigme_webtoon_band_html(array $bands, string $alt, bool $prime): strin
             $html .= ' src="' . esc_url($url) . '" fetchpriority="high"';
         }
         $html .= ' data-webtoon-band data-band-src="' . esc_url($url) . '"';
+        if (array_key_exists('top', $band)) {
+            $html .= ' data-band-top="' . (int) $band['top'] . '"';
+        }
+        $stripWidth = (int) ($band['stripWidth'] ?? 0);
+        $stripHeight = (int) ($band['stripHeight'] ?? 0);
+        if ($stripWidth > 0 && $stripHeight > 0) {
+            $html .= ' data-strip-width="' . $stripWidth . '"';
+            $html .= ' data-strip-height="' . $stripHeight . '"';
+        }
         if ($pending) {
             $html .= ' data-band-pending="1"';
         }

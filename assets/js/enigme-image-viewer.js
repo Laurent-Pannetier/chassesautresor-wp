@@ -18,16 +18,17 @@
  * son fichier est en cours de découpe, elle attend. Chaque série écrite
  * s’affiche sans attendre la fin de la planche, et une réponse perdue
  * est redemandée. Une bande visible qui ne répond plus est redemandée.
- * La loupe et la lightbox d’une bande ouvrent cette bande, pas le
- * fichier d’origine.
+ * La lightbox d’une bande ouvre cette bande. La loupe, elle, prend
+ * le fichier d’origine de la planche quand son décalage est connu.
  *
  * Avec une souris, un clic arme une loupe ×4 qui suit le pointeur sur
  * l’image, y compris pendant le défilement. Le disque peint l’URL source
- * en background-image, à naturalWidth × 4 : les pixels du fichier, pas
- * le bitmap déjà réduit à la colonne. Près d’une jointure, elle dessine
- * aussi la bande voisine, pour que le fond du disque ne coupe pas le
- * dessin. Un second clic ou Échap l’éteint. Au toucher, un double tap
- * ou un pincement ouvre la lightbox en taille native.
+ * en background-image, à naturalWidth × 4, dans le disque de 240 px :
+ * un calque géant serait rééchantillonné et redeviendrait flou. Près
+ * d’une jointure, elle dessine aussi la bande voisine, pour que le fond
+ * du disque ne coupe pas le dessin. Un second clic ou Échap l’éteint.
+ * Au toucher, un double tap ou un pincement ouvre la lightbox en taille
+ * native.
  */
 (function () {
   window.__enigmeViewerDispose?.();
@@ -980,6 +981,13 @@
         if (band.ready === false) {
           image.dataset.bandPending = '1';
         }
+        if (Number.isFinite(Number(band.top))) {
+          image.dataset.bandTop = String(band.top);
+        }
+        if (Number(band.stripWidth) > 0 && Number(band.stripHeight) > 0) {
+          image.dataset.stripWidth = String(band.stripWidth);
+          image.dataset.stripHeight = String(band.stripHeight);
+        }
         image.alt = index === 0 ? alt : '';
         image.decoding = 'auto';
         image.draggable = false;
@@ -1911,6 +1919,22 @@
       return extra;
     };
 
+    // Fichier d’origine de la planche. Les tranches du défilement sont
+    // recompressées ; la loupe lit les pixels de l’original.
+    const originalStrip = (band, host) => {
+      if (!band?.hasAttribute?.('data-webtoon-band')) {
+        return null;
+      }
+      const url = host?.getAttribute?.('data-enigme-lightbox-src') || '';
+      const width = Number(band.dataset.stripWidth) || 0;
+      const height = Number(band.dataset.stripHeight) || 0;
+      const top = Number(band.dataset.bandTop);
+      if (!url || width <= 0 || height <= 0 || !Number.isFinite(top)) {
+        return null;
+      }
+      return { url, width, height, top };
+    };
+
     const paintPiece = (slot, band, host, point) => {
       const pieceRect = contentRect(band);
       const pieceSource = zoomSource(band, host);
@@ -1918,17 +1942,28 @@
         slot.hidden = true;
         return;
       }
-      let pixels = sourcePixelSize(band, pieceSource, sourcePixels);
-      if (!pixels) {
+      const strip = originalStrip(band, host);
+      let pixels = strip
+        ? { width: strip.width, height: strip.height }
+        : sourcePixelSize(band, pieceSource, sourcePixels);
+      if (!strip && !pixels) {
         probeSourcePixels(pieceSource);
         pixels = sourcePixelSize(band, pieceSource, sourcePixels);
       }
-      const zoomedWidth = (pixels?.width || pieceRect.width) * LOUPE_SCALE;
-      const zoomedHeight = (pixels?.height || pieceRect.height) * LOUPE_SCALE;
-      const left = LOUPE_SIZE / 2
-        - ((point.clientX - pieceRect.left) / pieceRect.width) * zoomedWidth;
-      const top = LOUPE_SIZE / 2
-        - ((point.clientY - pieceRect.top) / pieceRect.height) * zoomedHeight;
+      const paintUrl = strip ? strip.url : pieceSource;
+      const localW = strip
+        ? (Number(band.getAttribute('width')) || strip.width)
+        : (pixels?.width || pieceRect.width);
+      const localH = strip
+        ? (Number(band.getAttribute('height')) || pieceRect.height)
+        : (pixels?.height || pieceRect.height);
+      const zoomedWidth = (strip ? strip.width : localW) * LOUPE_SCALE;
+      const zoomedHeight = (strip ? strip.height : localH) * LOUPE_SCALE;
+      const originY = strip ? strip.top : 0;
+      const srcX = ((point.clientX - pieceRect.left) / pieceRect.width) * localW;
+      const srcY = originY + ((point.clientY - pieceRect.top) / pieceRect.height) * localH;
+      const left = LOUPE_SIZE / 2 - srcX * LOUPE_SCALE;
+      const top = LOUPE_SIZE / 2 - srcY * LOUPE_SCALE;
       // Un écart d’arrondi au bord du disque ne doit pas manger la bande voisine.
       const outside = left >= LOUPE_SIZE
         || top >= LOUPE_SIZE
@@ -1938,21 +1973,27 @@
         slot.hidden = true;
         return;
       }
-      if (slot.dataset.loupeSrc !== pieceSource) {
-        slot.dataset.loupeSrc = pieceSource;
-        slot.style.backgroundImage = cssImageUrl(pieceSource);
+      if (slot.dataset.loupeSrc !== paintUrl) {
+        slot.dataset.loupeSrc = paintUrl;
+        slot.style.backgroundImage = cssImageUrl(paintUrl);
       }
       slot.hidden = false;
+      // Le morceau reste à la taille du disque. Un élément de plusieurs
+      // milliers de pixels est réduit par le navigateur, et le texte fond.
+      slot.style.width = `${LOUPE_SIZE}px`;
+      slot.style.height = `${LOUPE_SIZE}px`;
+      slot.style.left = '0px';
+      slot.style.top = '0px';
       slot.style.backgroundSize = `${zoomedWidth}px ${zoomedHeight}px`;
-      slot.style.width = `${zoomedWidth}px`;
-      slot.style.height = `${zoomedHeight}px`;
-      slot.style.left = `${left}px`;
-      slot.style.top = `${top}px`;
+      slot.style.backgroundPosition = `${left}px ${top}px`;
+      slot.style.imageRendering = 'pixelated';
     };
 
     const paintStack = (picture, host, point) => {
       const root = picture.closest?.('[data-enigme-gallery]') || host;
-      const bands = picture.hasAttribute('data-webtoon-band')
+      // L’original couvre la jointure tout seul. Les tranches ne servent
+      // que lorsque ce fichier n’est pas décrit.
+      const bands = picture.hasAttribute('data-webtoon-band') && !originalStrip(picture, host)
         ? [...root.querySelectorAll('img[data-webtoon-band]')]
         : [];
       const ordered = [picture, ...bands.filter((band) => band !== picture)];
