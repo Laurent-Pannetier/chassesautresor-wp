@@ -1960,8 +1960,6 @@
     detail.draggable = false;
     detail.decoding = 'async';
     detail.referrerPolicy = 'no-referrer';
-    detail.style.width = '100%';
-    detail.style.height = '100%';
     detail.style.objectFit = 'fill';
     detail.style.imageRendering = 'auto';
 
@@ -2049,6 +2047,51 @@
       clearTarget();
     };
 
+    // Avant la réponse, le cadre remplit la lentille. Une tuile est plus
+    // grande : on la décale pour que la fenêtre de 60 px occupe les 240 px.
+    const resetDetailFrame = () => {
+      detail.style.width = '100%';
+      detail.style.height = '100%';
+      detail.style.left = '0';
+      detail.style.top = '0';
+    };
+
+    const placeDetail = (payload) => {
+      const url = payload?.url || '';
+      if (!url) {
+        return;
+      }
+      const tileW = Number(payload.tileWidth) || 0;
+      const tileH = Number(payload.tileHeight) || 0;
+      const winW = Number(payload.width) || 0;
+      const winH = Number(payload.height) || 0;
+      const tileX = Number(payload.tileX);
+      const tileY = Number(payload.tileY);
+      const winX = Number(payload.x);
+      const winY = Number(payload.y);
+      if (
+        tileW > 0
+        && tileH > 0
+        && winW > 0
+        && winH > 0
+        && Number.isFinite(tileX)
+        && Number.isFinite(tileY)
+        && Number.isFinite(winX)
+        && Number.isFinite(winY)
+      ) {
+        const scale = LOUPE_SIZE / winW;
+        detail.style.width = `${Math.round(tileW * scale)}px`;
+        detail.style.height = `${Math.round(tileH * scale)}px`;
+        detail.style.left = `${Math.round((tileX - winX) * scale)}px`;
+        detail.style.top = `${Math.round((tileY - winY) * scale)}px`;
+      } else {
+        resetDetailFrame();
+      }
+      detail.src = url;
+      detail.hidden = false;
+      detail.style.imageRendering = 'auto';
+    };
+
     const disarm = () => {
       armed = false;
       pin = null;
@@ -2057,6 +2100,7 @@
       cropAbort = null;
       detail.hidden = true;
       detail.removeAttribute('src');
+      resetDetailFrame();
       delete lens.dataset.detailX;
       delete lens.dataset.detailY;
       delete lens.dataset.detailImageId;
@@ -2151,13 +2195,10 @@
       })
         .then((response) => response.json())
         .then((payload) => {
-          const url = payload?.data?.url || '';
-          if (token !== requestId || !armed || !url) {
+          if (token !== requestId || !armed) {
             return;
           }
-          detail.src = url;
-          detail.hidden = false;
-          detail.style.imageRendering = 'auto';
+          placeDetail(payload?.data);
         })
         .catch(() => {});
     };
@@ -2202,6 +2243,7 @@
       armed = true;
       detail.hidden = true;
       detail.removeAttribute('src');
+      resetDetailFrame();
       if (activeTrigger !== trigger) {
         clearTarget();
         activeTrigger = trigger;
