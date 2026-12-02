@@ -9728,6 +9728,25 @@ body:has(.page-enigme--reader) .enigme-edit-toggle--desktop {
   z-index: 60;
 }
 
+/* Même pastille que Accueil : le cercle or sans fond disparaît en thème clair. */
+body:has(.page-enigme--reader) .enigme-edit-toggle--desktop,
+body:has(.page-enigme--reader) .enigme-mobile-edit {
+  background: rgba(11, 19, 43, 0.72);
+  color: #fff;
+  border-color: transparent;
+  text-decoration: none;
+}
+
+body:has(.page-enigme--reader) .enigme-edit-toggle--desktop:hover,
+body:has(.page-enigme--reader) .enigme-edit-toggle--desktop:focus,
+body:has(.page-enigme--reader) .enigme-edit-toggle--desktop:active,
+body:has(.page-enigme--reader) .enigme-mobile-edit:hover,
+body:has(.page-enigme--reader) .enigme-mobile-edit:focus,
+body:has(.page-enigme--reader) .enigme-mobile-edit:active {
+  background: rgba(11, 19, 43, 0.88);
+  color: #fff;
+}
+
 @media not all and (min-width: 1024px) {
   body:has(.page-enigme--reader) .enigme-mobile-header--no-back {
     padding-right: calc(7.75rem + env(safe-area-inset-right, 0px));
