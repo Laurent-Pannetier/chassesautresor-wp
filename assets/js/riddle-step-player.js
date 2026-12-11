@@ -298,6 +298,10 @@ const unlockRiddleStepContent = (form, data) => {
     return finish(nextArticle);
   }
 
+  const solvedMessage = parsed.querySelector('.message-joueur-statut');
+  if (solvedMessage && !player.parentElement?.querySelector('.message-joueur-statut')) {
+    player.insertAdjacentElement('beforebegin', solvedMessage);
+  }
   const existingFinal = document.querySelector('.formulaire-reponse-auto, .formulaire-reponse-manuelle');
   if (existingFinal) {
     document.dispatchEvent(new CustomEvent('riddle-step-content-updated'));

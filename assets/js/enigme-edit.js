@@ -238,7 +238,7 @@ function initEnigmeEdit() {
   const blocCoutValidation = document.querySelector('.champ-cout-points');
 
   function toggleTentativesTab(mode, switchAway) {
-    const afficher = mode !== 'aucune';
+    const afficher = mode !== 'aucune' || keepsStepAttempts();
     if (tabTentatives) {
       tabTentatives.style.display = afficher ? '' : 'none';
       if (switchAway && !afficher && tabTentatives.classList.contains('active')) {
@@ -994,6 +994,10 @@ if (document.readyState === 'loading') {
   initEnregistrementPreRequis();
 }
 
+function keepsStepAttempts() {
+  return document.querySelector('.edition-panel-enigme')?.dataset.stepAnswers === '1';
+}
+
 function mettreAJourCartesStats() {
   const mode = document.querySelector('input[name="acf[enigme_mode_validation]"]:checked')?.value || 'aucune';
   const coutInput = document.querySelector('[data-champ="enigme_tentative.enigme_tentative_cout_points"] .champ-input');
@@ -1003,17 +1007,18 @@ function mettreAJourCartesStats() {
   const cardSolutions = document.querySelector('#enigme-stats [data-stat="solutions"]');
   const resolveursSection = document.getElementById('enigme-resolveurs');
 
+  const keepStepAttempts = keepsStepAttempts();
   if (cardTentatives) {
-    cardTentatives.style.display = mode === 'aucune' ? 'none' : '';
+    cardTentatives.style.display = mode === 'aucune' && !keepStepAttempts ? 'none' : '';
   }
   if (cardPoints) {
     cardPoints.style.display = (mode === 'aucune' || cout <= 0) ? 'none' : '';
   }
   if (cardSolutions) {
-    cardSolutions.style.display = mode === 'aucune' ? 'none' : '';
+    cardSolutions.style.display = mode === 'aucune' && !keepStepAttempts ? 'none' : '';
   }
   if (resolveursSection) {
-    resolveursSection.style.display = mode === 'aucune' ? 'none' : '';
+    resolveursSection.style.display = mode === 'aucune' && !keepStepAttempts ? 'none' : '';
   }
 }
 

@@ -20,6 +20,9 @@ $par_page = $args['par_page'] ?? $par_page ?? 25;
 $total = $args['total'] ?? $total ?? 0;
 $pages = $args['pages'] ?? $pages ?? (int) ceil($total / $par_page);
 $mode_validation = $args['mode_validation'] ?? $mode_validation ?? 'aucune';
+$show_attempts = array_key_exists('show_attempts', $args)
+    ? (bool) $args['show_attempts']
+    : $mode_validation !== 'aucune';
 $orderby = $args['orderby'] ?? $orderby ?? 'date';
 $order = $args['order'] ?? $order ?? 'ASC';
 $stats_locked = $args['stats_locked'] ?? $stats_locked ?? false;
@@ -59,7 +62,7 @@ else : ?>
             <i class="fa-solid <?= esc_attr($icon_date); ?>"></i>
           </button>
         </th>
-        <?php if ($mode_validation !== 'aucune') : ?>
+        <?php if ($show_attempts) : ?>
         <th scope="col" data-format="etiquette">
           <button
             class="sort"
@@ -87,7 +90,7 @@ else : ?>
     <tr>
       <td><?= esc_html($p['username']); ?></td>
       <td><?= esc_html(mysql2date('d/m/Y H:i', $p['date_engagement'])); ?></td>
-      <?php if ($mode_validation !== 'aucune') : ?>
+      <?php if ($show_attempts) : ?>
       <td><?= esc_html($p['nb_tentatives']); ?></td>
       <?php endif; ?>
       <td class="participant-hints-count">

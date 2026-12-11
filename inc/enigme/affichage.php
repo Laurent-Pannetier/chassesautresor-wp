@@ -84,7 +84,9 @@ require_once __DIR__ . '/indices.php';
     function render_enigme_participation(int $enigme_id, string $style, int $user_id): void
     {
         $response = '';
-        if (!est_enigme_resolue_par_utilisateur($user_id, $enigme_id)) {
+        $keepSolvedPath = function_exists('cat_riddle_closes_on_step_path')
+            && cat_riddle_closes_on_step_path($enigme_id);
+        if (!est_enigme_resolue_par_utilisateur($user_id, $enigme_id) || $keepSolvedPath) {
             ob_start();
             enigme_get_partial(
                 'bloc-reponse',

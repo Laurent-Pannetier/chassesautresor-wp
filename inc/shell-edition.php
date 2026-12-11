@@ -227,8 +227,10 @@ function cta_shell_accept_edition_target(string $type, int $id): ?array
     }
     $section = cta_shell_normalize_edition_section($type, $requested);
     if ($type === 'enigme' && $section === 'tentatives' && function_exists('get_field')) {
-        $mode = (string) get_field('enigme_mode_validation', $id);
-        if ($mode === '' || $mode === 'aucune') {
+        $showsAttempts = function_exists('cat_riddle_records_answer_attempts')
+            ? cat_riddle_records_answer_attempts($id)
+            : !in_array((string) get_field('enigme_mode_validation', $id), ['', 'aucune'], true);
+        if (!$showsAttempts) {
             $section = 'parametres';
         }
     }
@@ -315,7 +317,7 @@ add_action('template_redirect', 'cta_shell_redirect_legacy_edition');
  * Align the address with the section the editor will actually open.
  *
  * Legacy names (soumission, onglet, tab) and a refused section (Tentatives
- * when the riddle has no validation) are replaced. Extra arguments such as
+ * when the riddle has neither a final answer nor an answer step) are replaced. Extra arguments such as
  * uid stay on the URL.
  */
 function cta_shell_redirect_canonical_edition_section(): void

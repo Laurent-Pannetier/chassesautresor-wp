@@ -12,7 +12,40 @@ if (!function_exists('est_enigme_resolue_par_utilisateur')) {
     require_once get_theme_file_path('inc/statut-functions.php');
 }
 
-if (est_enigme_resolue_par_utilisateur($user_id, $post_id)) {
+// 🛡️ Organisateur / admin : on n'affiche rien
+$chasse_id = recuperer_id_chasse_associee($post_id);
+if (
+  current_user_can('manage_options') ||
+  utilisateur_est_organisateur_associe_a_chasse($user_id, $chasse_id)
+  ) {
+    return;
+  }
+
+$stepIds = (new ChassesAuTresor\Core\Content\RiddleStepQueryService())->findOrderedIds((int) $post_id);
+$stepState = null;
+if ($stepIds !== []) {
+    global $wpdb;
+    $stepState = ChassesAuTresor\Core\Support\CoreServiceFactory::riddleStepProgress($wpdb)->getState(
+        (int) $user_id,
+        (int) $post_id,
+        $stepIds
+    );
+    if (
+        !empty($stepState['final_answer_unlocked'])
+        && class_exists(ChassesAuTresor\Core\Progress\RiddleStepPathCompletion::class)
+    ) {
+        (new ChassesAuTresor\Core\Progress\RiddleStepPathCompletion())->close(
+            (int) $user_id,
+            (int) $post_id,
+            $stepState
+        );
+    }
+}
+
+$closesOnPath = function_exists('cat_riddle_closes_on_step_path')
+    && cat_riddle_closes_on_step_path((int) $post_id);
+$solved = est_enigme_resolue_par_utilisateur((int) $user_id, (int) $post_id);
+if ($solved) {
     $resolution_date = cat_get_hunt_progress_service()->getRiddleResolutionDate(
         (int) $user_id,
         (int) $post_id
@@ -27,27 +60,12 @@ if (est_enigme_resolue_par_utilisateur($user_id, $post_id)) {
         $message = __('Énigme résolue', 'chassesautresor-com');
     }
     echo '<p class="message-joueur-statut">✅ ' . esc_html($message) . '</p>';
-    return;
+    if (!$closesOnPath) {
+        return;
+    }
 }
 
-
-// 🛡️ Organisateur / admin : on n'affiche rien
-$chasse_id = recuperer_id_chasse_associee($post_id);
-if (
-  current_user_can('manage_options') ||
-  utilisateur_est_organisateur_associe_a_chasse($user_id, $chasse_id)
-  ) {
-    return;
-  }
-
-$stepIds = (new ChassesAuTresor\Core\Content\RiddleStepQueryService())->findOrderedIds((int) $post_id);
-if ($stepIds !== []) {
-    global $wpdb;
-    $stepState = ChassesAuTresor\Core\Support\CoreServiceFactory::riddleStepProgress($wpdb)->getState(
-        (int) $user_id,
-        (int) $post_id,
-        $stepIds
-    );
+if ($stepIds !== [] && is_array($stepState)) {
     get_template_part(
         'template-parts/enigme/partials/enigme-partial-etapes-joueur',
         null,

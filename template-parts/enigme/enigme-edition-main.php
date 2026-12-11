@@ -27,6 +27,11 @@ $texte_enigme = (string) get_field('enigme_visuel_texte', $enigme_id);
 $retry_delay = max(0, (int) get_field('enigme_tentative_delai_secondes', $enigme_id));
 $cout = get_field('enigme_tentative_cout_points', $enigme_id);
 $mode_validation = get_field('enigme_mode_validation', $enigme_id) ?? 'aucune';
+$has_answer_steps = function_exists('cat_riddle_has_answer_step')
+    && cat_riddle_has_answer_step((int) $enigme_id);
+$show_attempt_tools = function_exists('cat_riddle_records_answer_attempts')
+    ? cat_riddle_records_answer_attempts((int) $enigme_id)
+    : $mode_validation !== 'aucune';
 $date_raw = get_field('enigme_acces_date', $enigme_id);
 $date_obj = convertir_en_datetime($date_raw);
 $date_deblocage = $date_obj ? $date_obj->format('Y-m-d\TH:i') : '';
@@ -73,7 +78,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
 }
 ?>
 <?php if ($peut_modifier) : ?>
-  <section class="edition-panel edition-panel-enigme" data-cpt="enigme" data-post-id="<?= esc_attr($enigme_id); ?>">
+  <section
+    class="edition-panel edition-panel-enigme"
+    data-cpt="enigme"
+    data-post-id="<?= esc_attr($enigme_id); ?>"
+    data-step-answers="<?= $has_answer_steps ? '1' : '0'; ?>"
+  >
     <div id="erreur-global"
       style="display:none; background:red; color:white; padding:5px; text-align:center; font-size:0.9em;"></div>
 
@@ -97,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
         </button>
         <button
           <?= cta_shell_edition_tab_button_attr('enigme', 'enigme-tab-soumission'); ?>
-          <?= $mode_validation === 'aucune' ? 'style="display:none;"' : ''; ?>
+          <?= $show_attempt_tools ? '' : 'style="display:none;"'; ?>
         >
           <?= esc_html__('Tentatives', 'chassesautresor-com'); ?>
         </button>
@@ -921,7 +931,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
                 'label' => esc_html__('Tentatives', 'chassesautresor-com'),
               'value' => $nb_tentatives,
               'stat'  => 'tentatives',
-              'style' => $mode_validation === 'aucune' ? 'display:none;' : '',
+              'style' => $show_attempt_tools ? '' : 'display:none;',
               'class' => $card_class,
           ]);
           if ($points_ui_enabled) {
@@ -939,13 +949,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
                 'label' => esc_html__('Bonnes réponses', 'chassesautresor-com'),
               'value' => $nb_solutions,
               'stat'  => 'solutions',
-              'style' => $mode_validation === 'aucune' ? 'display:none;' : '',
+              'style' => $show_attempt_tools ? '' : 'display:none;',
               'class' => $card_class,
           ]);
           ?>
         </div>
         <?php
-        $resolveurs    = ($stats_locked || $mode_validation === 'aucune') ? [] : enigme_lister_resolveurs($enigme_id);
+        $resolveurs    = ($stats_locked || !$show_attempt_tools) ? [] : enigme_lister_resolveurs($enigme_id);
         $nb_resolveurs = count($resolveurs);
         if ($nb_resolveurs > 0) :
         ?>
@@ -996,6 +1006,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
               'total'         => $nb_participants,
               'pages'         => $pages_participants,
               'mode_validation' => $mode_validation,
+              'show_attempts' => $show_attempt_tools,
               'orderby'       => 'date',
               'order'         => 'ASC',
               'stats_locked'  => $stats_locked,

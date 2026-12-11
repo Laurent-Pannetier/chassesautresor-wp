@@ -25,6 +25,7 @@ $focus_uid = isset($args['focus_uid']) ? (string) $args['focus_uid'] : '';
       <tr>
         <th><?= esc_html__('Date', 'chassesautresor-com'); ?></th>
         <th><?= esc_html__('Utilisateur', 'chassesautresor-com'); ?></th>
+        <th><?= esc_html__('Origine', 'chassesautresor-com'); ?></th>
         <th><?= esc_html__('Proposition', 'chassesautresor-com'); ?></th>
         <th><?= esc_html__('Résultat', 'chassesautresor-com'); ?></th>
       </tr>
@@ -35,7 +36,11 @@ $focus_uid = isset($args['focus_uid']) ? (string) $args['focus_uid'] : '';
     $login      = ($user && isset($user->user_login)) ? $user->user_login : esc_html__('Inconnu', 'chassesautresor-com');
     $date       = mysql2date('d/m/y H:i', $tent->date_tentative);
     $uid        = isset($tent->tentative_uid) ? (string) $tent->tentative_uid : '';
-    $is_pending = ($tent->resultat === 'attente' && (int) $tent->traitee === 0);
+    $step_id = (int) ($tent->etape_id ?? 0);
+    $is_pending = ($tent->resultat === 'attente' && (int) $tent->traitee === 0 && $step_id <= 0);
+    $origin = function_exists('cat_attempt_origin_label')
+        ? cat_attempt_origin_label($tent)
+        : ($step_id > 0 ? __('Étape', 'chassesautresor-com') : __('Réponse finale', 'chassesautresor-com'));
     $row_classes = [];
     if ($is_pending) {
         $row_classes[] = 'tentative-pending';
@@ -47,6 +52,7 @@ $focus_uid = isset($args['focus_uid']) ? (string) $args['focus_uid'] : '';
     <tr class="<?= esc_attr(implode(' ', $row_classes)); ?>">
       <td><?= esc_html($date); ?></td>
       <td><?= esc_html($login); ?></td>
+      <td><?= esc_html($origin); ?></td>
       <?php
       $options = $uid !== '' ? cta_prepare_masked_proposition_options($uid) : [];
       echo cta_render_proposition_cell($uid !== '' ? '' : ($tent->reponse_saisie ?? ''), false, 39, $options);

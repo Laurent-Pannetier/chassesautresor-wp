@@ -267,7 +267,7 @@
     },
     {
       "file": "wp-content/themes/chassesautresor/template-parts/enigme/partials/enigme-partial-participants.php",
-      "line": 29,
+      "line": 32,
       "icons": [
         "sort",
         "sort-down",
@@ -276,7 +276,7 @@
     },
     {
       "file": "wp-content/themes/chassesautresor/template-parts/enigme/partials/enigme-partial-participants.php",
-      "line": 33,
+      "line": 36,
       "icons": [
         "sort",
         "sort-down",
@@ -342,7 +342,7 @@
     },
     {
       "file": "wp-content/plugins/chassesautresor-core/src/Progress/RiddlePlayerPanelRenderer.php",
-      "line": 159,
+      "line": 165,
       "icons": [
         "check",
         "lightbulb"
@@ -350,7 +350,7 @@
     },
     {
       "file": "wp-content/plugins/chassesautresor-core/src/Progress/RiddlePlayerPanelRenderer.php",
-      "line": 245,
+      "line": 251,
       "icons": [
         "check",
         "hourglass",

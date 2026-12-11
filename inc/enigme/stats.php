@@ -47,10 +47,16 @@ function enigme_compter_bonnes_solutions(int $enigme_id, string $mode = 'automat
 
 function enigme_lister_resolveurs(int $enigme_id): array
 {
-    return cat_get_riddle_statistics_service()->listSolvers(
-        $enigme_id,
-        enigme_stats_excluded_user_ids($enigme_id)
-    );
+    $service = cat_get_riddle_statistics_service();
+    $excluded = enigme_stats_excluded_user_ids($enigme_id);
+    if (
+        function_exists('cat_riddle_closes_on_step_path')
+        && cat_riddle_closes_on_step_path($enigme_id)
+    ) {
+        return $service->listStatusSolvers($enigme_id, $excluded);
+    }
+
+    return $service->listSolvers($enigme_id, $excluded);
 }
 
 function enigme_compter_joueurs_resolveurs(int $enigme_id): int

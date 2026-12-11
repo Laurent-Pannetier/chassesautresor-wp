@@ -205,6 +205,11 @@ function get_cta_enigme(int $enigme_id, ?int $user_id = null): array
     }
 
     // ✅ Cas accessible → traitement par statut utilisateur
+    $parcours_narratif = $mode_validation === 'aucune'
+        && !(
+            function_exists('cat_riddle_closes_on_step_path')
+            && cat_riddle_closes_on_step_path((int) $enigme_id)
+        );
     switch ($statut_utilisateur) {
         case 'non_commencee':
             return array_merge($cta, [
@@ -217,11 +222,11 @@ function get_cta_enigme(int $enigme_id, ?int $user_id = null): array
             ]);
 
         case 'en_cours':
-            $type_cours   = ($mode_validation === 'aucune') ? 'voir' : 'continuer';
-            $label_cours  = ($mode_validation === 'aucune')
+            $type_cours   = $parcours_narratif ? 'voir' : 'continuer';
+            $label_cours  = $parcours_narratif
                 ? __('Voir', 'chassesautresor-com')
                 : __('Continuer', 'chassesautresor-com');
-            $classe_cours = ($mode_validation === 'aucune') ? 'cta-voir' : 'cta-en-cours';
+            $classe_cours = $parcours_narratif ? 'cta-voir' : 'cta-en-cours';
             return array_merge($cta, [
                 'type'       => $type_cours,
                 'label'      => $label_cours,
@@ -263,11 +268,11 @@ function get_cta_enigme(int $enigme_id, ?int $user_id = null): array
         case 'echouee':
             // Mauvaise tentative finale : côté joueur, on reste sur un état « en cours »
             // (pas de badge « Échouée ») pour éviter un signal punitif.
-            $type_echouee   = ($mode_validation === 'aucune') ? 'voir' : 'continuer';
-            $label_echouee  = ($mode_validation === 'aucune')
+            $type_echouee   = $parcours_narratif ? 'voir' : 'continuer';
+            $label_echouee  = $parcours_narratif
                 ? __('Voir', 'chassesautresor-com')
                 : __('Continuer', 'chassesautresor-com');
-            $classe_echouee = ($mode_validation === 'aucune') ? 'cta-voir' : 'cta-en-cours';
+            $classe_echouee = $parcours_narratif ? 'cta-voir' : 'cta-en-cours';
             return array_merge($cta, [
                 'type'       => $type_echouee,
                 'label'      => $label_echouee,

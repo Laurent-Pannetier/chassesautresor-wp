@@ -6374,7 +6374,8 @@ body.shell-edition .edition-tab.active:focus-visible {
   width: 1%;
 }
 
-.table-tentatives td:nth-child(3) {
+.table-tentatives td:nth-child(3),
+.table-tentatives td:nth-child(4) {
   word-break: break-word;
 }
 

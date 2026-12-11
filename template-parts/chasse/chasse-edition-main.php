@@ -970,7 +970,11 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
             foreach ($enigme_ids as $enigme_id) {
                 $engagements = enigme_compter_joueurs_engages($enigme_id, $periode);
                 $total_enigme_engagements += $engagements;
-                $resolutions = enigme_compter_bonnes_solutions($enigme_id, 'automatique', $periode);
+                $closes_on_steps = function_exists('cat_riddle_closes_on_step_path')
+                    && cat_riddle_closes_on_step_path((int) $enigme_id);
+                $resolutions = $closes_on_steps
+                    ? cat_get_riddle_statistics_service()->countSolvedPlayers((int) $enigme_id)
+                    : enigme_compter_bonnes_solutions($enigme_id, 'automatique', $periode);
                 $enigmes_stats[] = [
                     'id'          => $enigme_id,
                     'titre'       => get_the_title($enigme_id),
@@ -982,7 +986,7 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                     'resolutions' => $resolutions,
                 ];
                 $mode_validation = get_field('enigme_mode_validation', $enigme_id);
-                if ($mode_validation === 'aucune') {
+                if ($mode_validation === 'aucune' && empty($closes_on_steps)) {
                     $no_validation_enigmas[] = [
                         'title' => get_the_title($enigme_id),
                         'url'   => get_permalink($enigme_id),
