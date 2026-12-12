@@ -1,21 +1,20 @@
-/* Couleurs du site pour le livre. Le script de construction ne touche pas ce fichier.
-   Le mode sombre reprend la nuit du site, le mode clair reprend le jour du shell.
+/* Couleurs du site pour le livre. Le script de construction ne touche pas
+   ce fichier. Tout le reste de la mise en page vient de dedale.css,
+   à chaque largeur d'écran.
 
-   Ce fichier ne redessine pas le grimoire. Il ne change ni les tailles,
-   ni la lettrine, ni le médaillon. Il fait trois choses :
-   1. les couleurs du site (variables ci-dessous) ;
-   2. annuler ce que le site impose à toute énigme (texte centré,
-      titres en capitales, césure au milieu des mots) ;
-   3. garder le texte dans le cadre doré, et Accueil hors du bandeau.
+   Ici, seulement :
+   - les variables de couleur (la feuille du livre les pose avec une
+     seule classe, celle-ci les recouvre) ;
+   - les règles du site qui s'appliquent quand même, parce que le livre
+     ne les redit pas : texte centré des énigmes, titres en capitales,
+     césure, marges des titres, des paragraphes et des listes ;
+   - Accueil et la roue, au-dessus du bandeau, pour qu'ils restent
+     visibles sans changer le retrait du livre.
 
-   Le livre calcule son retrait horizontal en vw, comme s'il occupait
-   toute la fenêtre. Ici la page est une colonne. Sans un plancher,
-   la lettrine (qui déborde d'environ 1.4rem à gauche de sa ligne)
-   traverse le filet d'or. Ne pas retirer ce plancher. */
+   Ne pas ajouter ici de retrait, de largeur, de flex, de taille
+   de police, ni de coupure de mot. Ces valeurs sont celles du livre. */
 
 .dedale-root.dedale-root {
-  text-align: left;
-  hyphens: manual;
   --bg: var(--color-background);
   --ink: var(--color-text-primary);
   --mut: var(--color-text-muted);
@@ -47,104 +46,46 @@
   color-scheme: light;
 }
 
-.dedale-root.dedale-root,
-.dedale-root.dedale-root main,
-.dedale-root.dedale-root .page,
-.dedale-root.dedale-root .body,
-.dedale-root.dedale-root .box,
-.dedale-root.dedale-root .choices,
-.dedale-root.dedale-root .text,
-.dedale-root.dedale-root .text p,
-.dedale-root.dedale-root .msg {
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-}
-
-.dedale-root.dedale-root main {
-  width: min(100%, 77.5rem);
-}
-
-.dedale-root.dedale-root .page {
-  overflow: clip;
-}
-
-.dedale-root.dedale-root .body {
-  padding-left: 2.75rem;
-  padding-right: 2.75rem;
-}
-
-.dedale-root.dedale-root h1,
-.dedale-root.dedale-root h2,
-.dedale-root.dedale-root h3,
-.dedale-root.dedale-root h4 {
-  text-transform: none;
-}
-
-.dedale-root.dedale-root .text p {
-  margin: 0 0 1em;
-}
-
-.dedale-root.dedale-root .box,
-.dedale-root.dedale-root .box p,
-.dedale-root.dedale-root .panel,
-.dedale-root.dedale-root .panel p,
-.dedale-root.dedale-root .secret p {
+.dedale-root {
   text-align: left;
   hyphens: manual;
-  overflow-wrap: break-word;
-}
-
-.dedale-root.dedale-root .inv li > span {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.dedale-root.dedale-root .inv li button {
-  flex: 0 0 auto;
-  width: auto;
-  min-width: max-content;
-  white-space: nowrap;
-  hyphens: manual;
-  overflow-wrap: normal;
-}
-
-.dedale-root.dedale-root .choices button {
-  white-space: normal;
-  overflow-wrap: break-word;
-}
-
-.dedale-root.dedale-root > header {
-  padding-top: calc(3.1rem + env(safe-area-inset-top, 0px));
-  padding-right: max(4vw, 14px);
-}
-
-.dedale-root.dedale-root > header > h1 {
-  flex: 1 0 100%;
-  min-width: 0;
   text-wrap: wrap;
 }
 
-.dedale-root.dedale-root > header > .dial,
-.dedale-root.dedale-root > header > .para,
-.dedale-root.dedale-root > header > .mini,
-.dedale-root.dedale-root > header > button {
-  flex: 0 0 auto;
-  width: auto;
-  min-width: max-content;
-  white-space: nowrap;
+.dedale-root h1,
+.dedale-root h2,
+.dedale-root h3,
+.dedale-root h4 {
+  text-transform: none;
+  letter-spacing: normal;
 }
 
-@media (min-width: 1024px) {
-  .dedale-root.dedale-root > header {
-    padding-top: 14px;
-    padding-right: 13rem;
-  }
+.dedale-root h2 {
+  margin-block: 0.83em;
+}
 
-  .dedale-root.dedale-root > header > h1 {
-    flex: 0 0 auto;
-    min-width: max-content;
-  }
+.dedale-root h3 {
+  margin-block: 1em;
+}
+
+.dedale-root h4 {
+  margin-block: 1.33em;
+}
+
+.dedale-root p {
+  margin-bottom: 1em;
+}
+
+.dedale-root ul {
+  margin: 0;
+}
+
+.dedale-root li {
+  margin: 0;
+}
+
+.dedale-root.dedale-root > header {
+  top: calc(3.1rem + env(safe-area-inset-top, 0px));
 }
 
 .dedale-root.dedale-root .ov.on {
@@ -169,7 +110,7 @@ body.admin-bar:has(.dedale-root) .enigme-edit-toggle--desktop {
 }
 
 body.admin-bar .dedale-root.dedale-root > header {
-  top: 32px;
+  top: calc(32px + 3.1rem);
 }
 
 @media (max-width: 782px) {
@@ -179,6 +120,6 @@ body.admin-bar .dedale-root.dedale-root > header {
   }
 
   body.admin-bar .dedale-root.dedale-root > header {
-    top: 46px;
+    top: calc(46px + 3.1rem);
   }
 }
