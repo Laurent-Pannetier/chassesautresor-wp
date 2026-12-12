@@ -21,20 +21,35 @@ function cat_enigme_afficher_dedale(int $enigme_id): void
     ]);
     wp_enqueue_script('dedale-engine');
 
-    $settings = '';
+    $home = function_exists('home_url') ? home_url('/') : '/';
+    echo '<div class="page-enigme page-enigme--reader">';
+    echo '<a class="galerie-enigme__home" href="' . esc_url($home) . '">';
+    echo '<span class="galerie-enigme__home-icon" aria-hidden="true">&larr;</span>';
+    echo '<span class="galerie-enigme__home-label">'
+        . esc_html__('Accueil', 'chassesautresor-com') . '</span></a>';
     if (function_exists('utilisateur_peut_modifier_enigme') && utilisateur_peut_modifier_enigme($enigme_id)) {
         $url = function_exists('cta_shell_edition_url')
             ? cta_shell_edition_url('enigme', $enigme_id, 'parametres')
             : home_url('/outils/?enigme=' . $enigme_id . '&section=parametres');
-        $settings = '<a class="dedale-settings" href="' . esc_url($url) . '">'
-            . esc_html__('Paramètres', 'chassesautresor-com') . '</a>';
+        $icon = cat_enigme_dedale_icone_reglages();
+        echo '<header class="enigme-mobile-header enigme-mobile-header--no-back">';
+        echo '<div class="enigme-mobile-actions">';
+        echo '<a class="enigme-mobile-edit" href="' . esc_url($url) . '" aria-label="'
+            . esc_attr__('Paramètres', 'chassesautresor-com') . '">';
+        echo '<span class="screen-reader-text">' . esc_html__('Paramètres', 'chassesautresor-com') . '</span>';
+        echo $icon;
+        echo '</a></div></header>';
+        echo '<a class="bouton-edition-toggle enigme-edit-toggle--desktop" href="'
+            . esc_url($url) . '" aria-label="' . esc_attr__('Paramètres', 'chassesautresor-com') . '">';
+        echo '<span class="screen-reader-text">' . esc_html__('Paramètres', 'chassesautresor-com') . '</span>';
+        echo $icon;
+        echo '</a>';
     }
 
     echo '<link rel="stylesheet" href="' . esc_url($css) . '">';
     echo '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC'
         . '&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">';
     echo '<div id="dedale" class="dedale-root" data-era="1860">';
-    echo $settings;
     echo '<header>';
     echo '<h1>' . esc_html__('Le Dédale des Trois Âges', 'chassesautresor-com') . '</h1>';
     echo '<div class="dial" id="dial" aria-label="' . esc_attr__('Époque', 'chassesautresor-com') . '">';
@@ -73,5 +88,23 @@ function cat_enigme_afficher_dedale(int $enigme_id): void
         . ' ? \'<img class="photo" src="\' + k.slice(5) + \'" alt=""'
         . ' onerror="this.parentNode.style.display=\\\'none\\\'">\''
         . ' : IMG(k);</script>';
-    echo '</div>';
+    echo '</div></div>';
+}
+
+function cat_enigme_dedale_icone_reglages(): string
+{
+    return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none"'
+        . ' stroke="currentColor" stroke-width="2" stroke-linecap="round"'
+        . ' stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path'
+        . ' d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83'
+        . ' 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1'
+        . ' 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65'
+        . ' 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65'
+        . ' 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09'
+        . ' a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2'
+        . ' 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65'
+        . ' 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1'
+        . ' 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06'
+        . ' a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2'
+        . ' 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>';
 }

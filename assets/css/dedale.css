@@ -1,3 +1,4 @@
+
 .dedale-root /* VOICE: un vieux livre-jeu lu à la lanterne, .dedale-root grave et nocturne.
    IDEA: le livre d'ébène aux cordes d'argent ; chaque paragraphe est une page numérotée, .dedale-root la fiche est le carnet de l'héroïne.
    PICTURE: une gravure à l'encre en tête de chaque paragraphe, .dedale-root teintée par l'époque.
@@ -5,23 +6,215 @@
    LAYOUT: page à gauche, .dedale-root carnet à droite ; tout s'empile sous 900px. */
 .dedale-root{color-scheme:light dark;--bg:light-dark(#efedf3,#141119);--ink:light-dark(#1c1823,#e9e5f0);--mut:light-dark(#5d566a,#a49cb3);
 --card:light-dark(#fbfaf8,#1d1924);--line:light-dark(#d4cede,#342e40);--tone:light-dark(#e1dbea,#2c2638);--glow:light-dark(#b98a2e,#ecd9a2);
---acc:light-dark(#4e3591,#c2b1ea);--bad:light-dark(#a3242f,#ff8a8a);--good:light-dark(#2b7a4b,#8fd6a6);--era:#c9a46a}.dedale-root[data-theme=light]{color-scheme:light}.dedale-root[data-theme=dark]{color-scheme:dark}.dedale-root[data-era="1860"]{--era:light-dark(#9a6b22,#d6b072)}.dedale-root[data-era="1890"]{--era:light-dark(#2f7b48,#86c79a)}.dedale-root[data-era="1920"]{--era:light-dark(#2d5f9e,#8db6ec)}.dedale-root *{box-sizing:border-box;min-width:0}.dedale-root{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Spectral,Georgia,serif;overflow-x:clip}.dedale-root h1, .dedale-root h2, .dedale-root h3, .dedale-root .fell{font-family:"IM Fell English SC","IM Fell English",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance}.dedale-root button, .dedale-root input, .dedale-root select, .dedale-root textarea{font:inherit;color:inherit}.dedale-root button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 14px}.dedale-root button:focus-visible, .dedale-root input:focus-visible, .dedale-root textarea:focus-visible, .dedale-root select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.dedale-root button:disabled{opacity:.45;cursor:not-allowed}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}.dedale-root header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:14px max(4vw,14px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}.dedale-root header h1{font-size:clamp(22px,3vw,30px);margin:0}.dedale-root .dial{display:flex;gap:6px;align-items:center}.dedale-root .dial span{padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mut);font-variant-numeric:tabular-nums}.dedale-root .dial span.on{background:var(--era);color:var(--bg);border-color:var(--era);font-weight:600}.dedale-root .para{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px}.dedale-root .para .bar{display:grid;grid-template-columns:repeat(10,10px);gap:3px}.dedale-root .para .bar i{height:14px;border-radius:2px;background:var(--tone)}.dedale-root .para .bar i.on{background:var(--bad)}.dedale-root .mini{font-size:14px;color:var(--mut);white-space:nowrap}.dedale-root .mini b{color:var(--ink)}.dedale-root .ng{font-size:14px;min-height:38px;padding:4px 12px}.dedale-root .cheat{background:#e8001c!important;color:#fff!important;border-color:#e8001c!important;font-weight:600}.dedale-root .cheat:hover{background:#ff1a33!important}.dedale-root .cheatbox{display:flex;gap:12px;align-items:center;margin:16px 0;padding:12px 16px;border-radius:12px;background:#e8001c;color:#fff;font-weight:600;cursor:pointer;border:2px solid #b00015}.dedale-root .cheatbox input{width:26px;height:26px;accent-color:#fff;margin:0;flex:none}.dedale-root main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;max-width:1240px;margin:0 auto;padding:24px max(4vw,14px) 60px}@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}.dedale-root .page{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}.dedale-root .pic{color:var(--ink);background:linear-gradient(180deg,color-mix(in srgb,var(--era) 22%,transparent),transparent);padding:18px 18px 0;border-bottom:1px solid var(--line)}.dedale-root .pic svg{display:block;width:100%;height:auto;max-height:260px}.dedale-root .pic img.photo, .dedale-root .ov img.photo{display:block;margin:0 auto;max-width:100%;max-height:480px;width:auto;height:auto;border-radius:10px 10px 0 0}.dedale-root ..dedale-root{padding:20px clamp(16px,3vw,34px) 26px}.dedale-root .num{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.dedale-root .num .n{font-family:"IM Fell English SC",serif;font-size:clamp(40px,6vw,56px);color:var(--era);line-height:1}.dedale-root .num h2{font-size:clamp(22px,3vw,30px);margin:0}.dedale-root .chip{font-size:13px;border:1px solid var(--era);color:var(--era);border-radius:999px;padding:2px 10px;white-space:nowrap}.dedale-root .text p{margin:.7em 0;max-width:68ch}.dedale-root .poem{font-style:italic;margin:1em 0;padding:12px 18px;border-left:3px solid var(--glow);background:var(--tone);border-radius:0 10px 10px 0;max-width:62ch}.dedale-root .msg{margin:10px 0;padding:10px 14px;border-radius:10px;background:var(--tone);font-size:15px}.dedale-root .msg.bad{border-left:4px solid var(--bad)}.dedale-root .msg.good{border-left:4px solid var(--good)}.dedale-root .choices{display:grid;gap:10px;margin-top:18px}.dedale-root .choices button{display:flex;justify-content:space-between;gap:14px;text-align:left;align-items:center;padding:10px 16px}.dedale-root .choices button:hover{border-color:var(--era)}.dedale-root .choices button .go{font-family:"IM Fell English SC",serif;color:var(--era);font-size:20px;white-space:nowrap}.dedale-root .box{margin-top:18px;border:1px dashed var(--line);border-radius:12px;padding:14px}.dedale-root .box h3{margin:0 0 8px;font-size:19px}.dedale-root .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dedale-root .timer{display:flex;align-items:center;gap:14px;margin:14px 0;padding:12px 16px;border-radius:12px;border:2px solid var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}.dedale-root .timer b{font-family:"IM Fell English SC",serif;font-size:40px;line-height:1;color:var(--bad);font-variant-numeric:tabular-nums;min-width:2.2ch}.dedale-root .timer .tb{flex:1;height:10px;background:var(--tone);border-radius:5px;overflow:hidden}.dedale-root .timer .tb i{display:block;height:100%;background:var(--bad)}.dedale-root .timer.low b{animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.35}}.dedale-root .secret input{width:9em;font-size:18px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}.dedale-root .foes{display:grid;gap:8px;margin:10px 0}.dedale-root .foe{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--tone)}.dedale-root .foe.dead{opacity:.45;text-decoration:line-through}.dedale-root .foe .hp{grid-column:1/-1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden}.dedale-root .foe .hp i{display:block;height:100%;background:var(--bad)}.dedale-root .dice{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:10px 0}.dedale-root .pair{display:flex;gap:6px;align-items:center}.dedale-root .die{width:38px;height:38px;border-radius:8px;background:var(--bg);border:2px solid var(--ink);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:4px}.dedale-root .die i{width:7px;height:7px;border-radius:50%;background:var(--ink);place-self:center;visibility:hidden}.dedale-root .die.roll{animation:spin .5s ease-out}@keyframes spin{from{transform:rotate(-200deg) scale(.6)}to{transform:none}}.dedale-root .log{font-size:14px;color:var(--mut);max-height:150px;overflow:auto;margin-top:8px}.dedale-root .log div{padding:2px 0;border-bottom:1px solid var(--line)}.dedale-root aside{display:grid;gap:14px;align-content:start}@media(min-width:901px){aside{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto}}.dedale-root .tabs{display:flex;gap:6px;flex-wrap:wrap}.dedale-root .tabs button{flex:1;min-width:0;padding:6px 8px;font-size:15px}.dedale-root .tabs button.on{background:var(--era);color:var(--bg);border-color:var(--era)}.dedale-root .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.dedale-root .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dedale-root .stat{background:var(--tone);border-radius:12px;padding:10px;text-align:center}.dedale-root .stat b{display:block;font-size:28px;font-family:"IM Fell English SC",serif;line-height:1.1}.dedale-root .stat small{color:var(--mut);font-size:13px}.dedale-root .lock{font-size:13px;color:var(--mut);margin:8px 0 0}.dedale-root .inv{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.dedale-root .inv li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 10px;border-radius:10px;background:var(--tone);font-size:15px}.dedale-root .inv li small{color:var(--mut)}.dedale-root .inv li button{min-height:34px;padding:4px 10px;font-size:14px}.dedale-root .tag{font-size:12px;border:1px solid var(--era);color:var(--era);border-radius:999px;padding:0 7px;white-space:nowrap}.dedale-root .kws{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dedale-root .kws span{font-size:13px;padding:3px 9px;border-radius:999px;border:1px solid var(--acc);color:var(--acc)}.dedale-root .beast{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.dedale-root .beast svg{width:110px;height:auto}.dedale-root textarea{width:100%;min-height:220px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:10px;font-size:16px}.dedale-root .auto{white-space:pre-wrap;font-style:italic;background:var(--tone);border-radius:10px;padding:10px;font-size:14px;margin-bottom:10px}.dedale-root .hist{font-size:14px;columns:2;color:var(--mut)}.dedale-root h4{margin:14px 0 4px;font-family:"IM Fell English SC",serif;font-weight:400;font-size:18px}.dedale-root .ov{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;display:none}.dedale-root .ov.on{display:block}.dedale-root .ov .in{max-width:760px;margin:0 auto;padding:clamp(24px,5vw,60px) 18px 80px}.dedale-root .ov h1{font-size:clamp(34px,6vw,52px);margin:.2em 0}.dedale-root .ov .sub{color:var(--mut);font-style:italic}.dedale-root .ov .art{color:var(--ink);max-width:420px;margin:10px auto}.dedale-root .hero-img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line);margin:0 0 14px}.dedale-root .potions{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}.dedale-root .potions button{text-align:left;height:100%}.dedale-root .potions button.on{border:2px solid var(--era)}.dedale-root details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--card)}.dedale-root summary{cursor:pointer;font-family:"IM Fell English SC",serif;font-size:19px}.dedale-root .big{font-size:18px;padding:12px 22px;background:var(--era);color:var(--bg);border-color:var(--era);font-weight:600}.dedale-root /* ===== Habillage : grimoire relié, .dedale-root lu à la lanterne ===== */
-.dedale-root[data-mode=dark], .dedale-root[data-mode=dark] .dedale-root{color-scheme:dark!important}.dedale-root[data-mode=light], .dedale-root[data-mode=light] .dedale-root{color-scheme:light!important}.dedale-root{--bg:light-dark(#e6dcc5,#0f0c0a);--ink:light-dark(#2a2016,#ede4d1);--mut:light-dark(#6e5f4a,#a8997f);
+--acc:light-dark(#4e3591,#c2b1ea);--bad:light-dark(#a3242f,#ff8a8a);--good:light-dark(#2b7a4b,#8fd6a6);--era:#c9a46a}
+.dedale-root[data-theme=light]{color-scheme:light}.dedale-root[data-theme=dark]{color-scheme:dark}
+.dedale-root[data-era="1860"]{--era:light-dark(#9a6b22,#d6b072)}.dedale-root[data-era="1890"]{--era:light-dark(#2f7b48,#86c79a)}.dedale-root[data-era="1920"]{--era:light-dark(#2d5f9e,#8db6ec)}
+.dedale-root *{box-sizing:border-box;min-width:0}
+.dedale-root{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Spectral,Georgia,serif;overflow-x:clip}
+.dedale-root h1, .dedale-root h2, .dedale-root h3, .dedale-root .fell{font-family:"IM Fell English SC","IM Fell English",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance}
+.dedale-root button, .dedale-root input, .dedale-root select, .dedale-root textarea{font:inherit;color:inherit}
+.dedale-root button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 14px}
+.dedale-root button:focus-visible, .dedale-root input:focus-visible, .dedale-root textarea:focus-visible, .dedale-root select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.dedale-root button:disabled{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){.dedale-root *, .dedale-root *::before, .dedale-root *::after{animation:none!important;transition:none!important}}
+
+
+.dedale-root header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:14px max(4vw,14px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.dedale-root header h1{font-size:clamp(22px,3vw,30px);margin:0}
+.dedale-root .dial{display:flex;gap:6px;align-items:center}
+.dedale-root .dial span{padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mut);font-variant-numeric:tabular-nums}
+.dedale-root .dial span.on{background:var(--era);color:var(--bg);border-color:var(--era);font-weight:600}
+.dedale-root .para{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px}
+.dedale-root .para .bar{display:grid;grid-template-columns:repeat(10,10px);gap:3px}
+.dedale-root .para .bar i{height:14px;border-radius:2px;background:var(--tone)}
+.dedale-root .para .bar i.on{background:var(--bad)}
+.dedale-root .mini{font-size:14px;color:var(--mut);white-space:nowrap}
+.dedale-root .mini b{color:var(--ink)}
+.dedale-root .ng{font-size:14px;min-height:38px;padding:4px 12px}
+.dedale-root .cheat{background:#e8001c!important;color:#fff!important;border-color:#e8001c!important;font-weight:600}
+.dedale-root .cheat:hover{background:#ff1a33!important}
+.dedale-root .cheatbox{display:flex;gap:12px;align-items:center;margin:16px 0;padding:12px 16px;border-radius:12px;background:#e8001c;color:#fff;font-weight:600;cursor:pointer;border:2px solid #b00015}
+.dedale-root .cheatbox input{width:26px;height:26px;accent-color:#fff;margin:0;flex:none}
+
+
+.dedale-root main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;max-width:1240px;margin:0 auto;padding:24px max(4vw,14px) 60px}
+@media(max-width:900px){.dedale-root main{grid-template-columns:minmax(0,1fr)}}
+.dedale-root .page{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.dedale-root .pic{color:var(--ink);background:linear-gradient(180deg,color-mix(in srgb,var(--era) 22%,transparent),transparent);padding:18px 18px 0;border-bottom:1px solid var(--line)}
+.dedale-root .pic svg{display:block;width:100%;height:auto;max-height:260px}
+.dedale-root .pic img.photo, .dedale-root .ov img.photo{display:block;margin:0 auto;max-width:100%;max-height:480px;width:auto;height:auto;border-radius:10px 10px 0 0}
+.dedale-root .body{padding:20px clamp(16px,3vw,34px) 26px}
+.dedale-root .num{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.dedale-root .num .n{font-family:"IM Fell English SC",serif;font-size:clamp(40px,6vw,56px);color:var(--era);line-height:1}
+.dedale-root .num h2{font-size:clamp(22px,3vw,30px);margin:0}
+.dedale-root .chip{font-size:13px;border:1px solid var(--era);color:var(--era);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.dedale-root .text p{margin:.7em 0;max-width:68ch}
+.dedale-root .poem{font-style:italic;margin:1em 0;padding:12px 18px;border-left:3px solid var(--glow);background:var(--tone);border-radius:0 10px 10px 0;max-width:62ch}
+.dedale-root .msg{margin:10px 0;padding:10px 14px;border-radius:10px;background:var(--tone);font-size:15px}
+.dedale-root .msg.bad{border-left:4px solid var(--bad)}.dedale-root .msg.good{border-left:4px solid var(--good)}
+.dedale-root .choices{display:grid;gap:10px;margin-top:18px}
+.dedale-root .choices button{display:flex;justify-content:space-between;gap:14px;text-align:left;align-items:center;padding:10px 16px}
+.dedale-root .choices button:hover{border-color:var(--era)}
+.dedale-root .choices button .go{font-family:"IM Fell English SC",serif;color:var(--era);font-size:20px;white-space:nowrap}
+.dedale-root .box{margin-top:18px;border:1px dashed var(--line);border-radius:12px;padding:14px}
+.dedale-root .box h3{margin:0 0 8px;font-size:19px}
+.dedale-root .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dedale-root .timer{display:flex;align-items:center;gap:14px;margin:14px 0;padding:12px 16px;border-radius:12px;border:2px solid var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.dedale-root .timer b{font-family:"IM Fell English SC",serif;font-size:40px;line-height:1;color:var(--bad);font-variant-numeric:tabular-nums;min-width:2.2ch}
+.dedale-root .timer .tb{flex:1;height:10px;background:var(--tone);border-radius:5px;overflow:hidden}.dedale-root .timer .tb i{display:block;height:100%;background:var(--bad)}
+.dedale-root .timer.low b{animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.35}}
+.dedale-root .secret input{width:9em;font-size:18px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+
+
+.dedale-root .foes{display:grid;gap:8px;margin:10px 0}
+.dedale-root .foe{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--tone)}
+.dedale-root .foe.dead{opacity:.45;text-decoration:line-through}
+.dedale-root .foe .hp{grid-column:1/-1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.dedale-root .foe .hp i{display:block;height:100%;background:var(--bad)}
+.dedale-root .dice{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.dedale-root .pair{display:flex;gap:6px;align-items:center}
+.dedale-root .die{width:38px;height:38px;border-radius:8px;background:var(--bg);border:2px solid var(--ink);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:4px}
+.dedale-root .die i{width:7px;height:7px;border-radius:50%;background:var(--ink);place-self:center;visibility:hidden}
+.dedale-root .die.roll{animation:spin .5s ease-out}
+@keyframes spin{from{transform:rotate(-200deg) scale(.6)}to{transform:none}}
+.dedale-root .log{font-size:14px;color:var(--mut);max-height:150px;overflow:auto;margin-top:8px}
+.dedale-root .log div{padding:2px 0;border-bottom:1px solid var(--line)}
+
+
+.dedale-root aside{display:grid;gap:14px;align-content:start}
+@media(min-width:901px){.dedale-root aside{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto}}
+.dedale-root .tabs{display:flex;gap:6px;flex-wrap:wrap}
+.dedale-root .tabs button{flex:1;min-width:0;padding:6px 8px;font-size:15px}
+.dedale-root .tabs button.on{background:var(--era);color:var(--bg);border-color:var(--era)}
+.dedale-root .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.dedale-root .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dedale-root .stat{background:var(--tone);border-radius:12px;padding:10px;text-align:center}
+.dedale-root .stat b{display:block;font-size:28px;font-family:"IM Fell English SC",serif;line-height:1.1}
+.dedale-root .stat small{color:var(--mut);font-size:13px}
+.dedale-root .lock{font-size:13px;color:var(--mut);margin:8px 0 0}
+.dedale-root .inv{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.dedale-root .inv li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 10px;border-radius:10px;background:var(--tone);font-size:15px}
+.dedale-root .inv li small{color:var(--mut)}
+.dedale-root .inv li button{min-height:34px;padding:4px 10px;font-size:14px}
+.dedale-root .tag{font-size:12px;border:1px solid var(--era);color:var(--era);border-radius:999px;padding:0 7px;white-space:nowrap}
+.dedale-root .kws{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.dedale-root .kws span{font-size:13px;padding:3px 9px;border-radius:999px;border:1px solid var(--acc);color:var(--acc)}
+.dedale-root .beast{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.dedale-root .beast svg{width:110px;height:auto}
+.dedale-root textarea{width:100%;min-height:220px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:10px;font-size:16px}
+.dedale-root .auto{white-space:pre-wrap;font-style:italic;background:var(--tone);border-radius:10px;padding:10px;font-size:14px;margin-bottom:10px}
+.dedale-root .hist{font-size:14px;columns:2;color:var(--mut)}
+.dedale-root h4{margin:14px 0 4px;font-family:"IM Fell English SC",serif;font-weight:400;font-size:18px}
+
+
+.dedale-root .ov{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;display:none}
+.dedale-root .ov.on{display:block}
+.dedale-root .ov .in{max-width:760px;margin:0 auto;padding:clamp(24px,5vw,60px) 18px 80px}
+.dedale-root .ov h1{font-size:clamp(34px,6vw,52px);margin:.2em 0}
+.dedale-root .ov .sub{color:var(--mut);font-style:italic}
+.dedale-root .ov .art{color:var(--ink);max-width:420px;margin:10px auto}
+.dedale-root .hero-img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line);margin:0 0 14px}
+.dedale-root .potions{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}
+.dedale-root .potions button{text-align:left;height:100%}
+.dedale-root .potions button.on{border:2px solid var(--era)}
+.dedale-root details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--card)}
+.dedale-root summary{cursor:pointer;font-family:"IM Fell English SC",serif;font-size:19px}
+.dedale-root .big{font-size:18px;padding:12px 22px;background:var(--era);color:var(--bg);border-color:var(--era);font-weight:600}
+
+
+.dedale-root /* ===== Habillage : grimoire relié, .dedale-root lu à la lanterne ===== */
+.dedale-root[data-mode=dark], .dedale-root[data-mode=dark] .dedale-root{color-scheme:dark!important}
+.dedale-root[data-mode=light], .dedale-root[data-mode=light] .dedale-root{color-scheme:light!important}
+.dedale-root{--bg:light-dark(#e6dcc5,#0f0c0a);--ink:light-dark(#2a2016,#ede4d1);--mut:light-dark(#6e5f4a,#a8997f);
 --card:light-dark(#faf3e3,#1b1612);--line:light-dark(#cdbb96,#3a3027);--tone:light-dark(#f0e5cc,#272019);
---gold:light-dark(#8a6522,#d9b66f);--acc:light-dark(#6b3d8f,#cbaaea);--shadow:light-dark(rgba(60,40,10,.18),rgba(0,0,0,.55))}.dedale-root{background:
+--gold:light-dark(#8a6522,#d9b66f);--acc:light-dark(#6b3d8f,#cbaaea);--shadow:light-dark(rgba(60,40,10,.18),rgba(0,0,0,.55))}
+.dedale-root{background:
   radial-gradient(ellipse 80% 50% at 50% -5%,color-mix(in srgb,var(--era) 22%,transparent),transparent 70%),
   radial-gradient(ellipse 120% 80% at 50% 110%,var(--shadow),transparent 60%),
-  var(--bg);background-attachment:fixed;transition:background-color .6s}.dedale-root::selection{background:color-mix(in srgb,var(--era) 40%,transparent)}.dedale-root /* bandeau */
-header{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--gold);box-shadow:0 3px 0 -1px var(--bg),0 4px 0 -1px color-mix(in srgb,var(--gold) 45%,transparent),0 10px 30px -18px var(--shadow)}.dedale-root header h1{color:var(--gold);letter-spacing:.04em;text-shadow:0 1px 0 color-mix(in srgb,var(--bg) 60%,transparent)}.dedale-root header h1::before{content:"❦ ";font-size:.8em;opacity:.8}.dedale-root .dial{gap:4px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}.dedale-root .dial span{border:none;padding:4px 12px;transition:background .4s,color .4s}.dedale-root .dial span.on{box-shadow:0 2px 8px -2px var(--era)}.dedale-root .para .bar i{border-radius:3px;height:16px;box-shadow:inset 0 1px 2px var(--shadow)}.dedale-root .para .bar i.on{background:linear-gradient(180deg,#e04a4a,var(--bad));box-shadow:0 0 6px -1px var(--bad)}.dedale-root /* boutons */
-button{background:linear-gradient(180deg,var(--card),var(--tone));border-color:var(--line);transition:border-color .2s,transform .15s,box-shadow .2s}.dedale-root button:not(:disabled):hover{border-color:var(--gold);box-shadow:0 4px 14px -8px var(--shadow)}.dedale-root button:not(:disabled):active{transform:translateY(1px)}.dedale-root .big{background:linear-gradient(180deg,color-mix(in srgb,var(--era) 85%,#fff),var(--era));border:1px solid color-mix(in srgb,var(--era) 70%,#000);box-shadow:0 2px 0 color-mix(in srgb,var(--era) 60%,#000),0 8px 20px -10px var(--era);letter-spacing:.02em}.dedale-root .cheat{box-shadow:0 2px 0 #9a0012,0 0 16px -4px #ff1a33!important}.dedale-root /* la page */
-main{gap:32px;padding-top:30px}.dedale-root .page{position:relative;background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 92%,var(--era)));border:1px solid var(--gold);border-radius:6px;
-  box-shadow:inset 0 0 0 6px var(--card),inset 0 0 0 7px color-mix(in srgb,var(--gold) 45%,transparent),0 30px 60px -30px var(--shadow),0 2px 0 var(--line)}.dedale-root .page::before, .dedale-root .page::after{content:"❧";position:absolute;top:12px;font-size:22px;color:var(--gold);opacity:.7;z-index:1;pointer-events:none}.dedale-root .page::before{left:16px;transform:scaleX(-1)}.dedale-root .page::after{right:16px}.dedale-root .pic{background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--era) 18%,transparent),transparent 75%);padding:28px 28px 18px;border-bottom:none}.dedale-root .pic img.photo{border-radius:4px;border:1px solid var(--gold);box-shadow:0 0 0 5px var(--card),0 0 0 6px color-mix(in srgb,var(--gold) 50%,transparent),0 18px 34px -16px var(--shadow)}.dedale-root ..dedale-root{padding:16px clamp(18px,4vw,48px) 34px}.dedale-root .page > ..dedale-root:first-child{padding-top:44px}.dedale-root .num{gap:18px;padding-bottom:14px;margin-bottom:6px;border-bottom:1px solid var(--line);position:relative}.dedale-root .num::after{content:"❦";position:absolute;left:50%;bottom:-.75em;transform:translateX(-50%);background:var(--card);padding:0 12px;color:var(--gold);font-size:18px;line-height:1.4}.dedale-root .num .n{display:grid;place-items:center;flex:none;width:76px;height:76px;border-radius:50%;font-size:34px;border:2px solid var(--era);
-  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--era) 18%,var(--card)),var(--card));box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px color-mix(in srgb,var(--era) 60%,transparent),0 6px 14px -8px var(--shadow)}.dedale-root .num h2{color:var(--ink);letter-spacing:.01em}.dedale-root .chip{background:color-mix(in srgb,var(--era) 12%,transparent);padding:3px 12px;font-variant-numeric:tabular-nums}.dedale-root .text{margin-top:20px}.dedale-root .text p{text-align:justify;hyphens:auto;max-width:70ch}.dedale-root .text p:first-of-type::first-letter{float:left;font-family:"IM Fell English SC",serif;font-size:3.6em;line-height:.82;padding:6px 10px 0 0;color:var(--era);text-shadow:0 2px 0 color-mix(in srgb,var(--era) 25%,transparent)}.dedale-root .poem{border-left:none;border-radius:8px;background:color-mix(in srgb,var(--gold) 9%,transparent);border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);text-align:center;margin:1.2em auto;padding:16px 22px}.dedale-root .msg{border-radius:8px;background:color-mix(in srgb,var(--tone) 80%,transparent);font-style:italic;border-left:4px solid var(--gold)}.dedale-root .msg.good{background:color-mix(in srgb,var(--good) 10%,var(--card))}.dedale-root .msg.bad{background:color-mix(in srgb,var(--bad) 10%,var(--card))}.dedale-root /* choix */
-.choices{gap:12px;margin-top:26px}.dedale-root .choices button{padding:12px 12px 12px 18px;border-left:4px solid var(--era);border-radius:8px;font-size:17px}.dedale-root .choices button:not(:disabled):hover{transform:translateX(4px);border-color:var(--era)}.dedale-root .choices button .go{display:grid;place-items:center;flex:none;min-width:46px;height:46px;padding:0 8px;border-radius:999px;font-size:19px;
-  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--era) 75%,#fff),var(--era));color:var(--card);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--era) 60%,#000),0 3px 8px -4px var(--shadow)}.dedale-root /* encarts : combat, .dedale-root test, .dedale-root cachette */
-.box{border:1px solid var(--line);border-radius:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--tone) 70%,transparent),transparent);padding:16px 18px;position:relative}.dedale-root .box h3{color:var(--gold);display:flex;align-items:center;gap:10px}.dedale-root .box h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent);opacity:.6}.dedale-root .foe{background:var(--card);border:1px solid var(--line)}.dedale-root .foe .hp{height:9px;box-shadow:inset 0 1px 2px var(--shadow)}.dedale-root .foe .hp i{background:linear-gradient(90deg,#7a1520,var(--bad));transition:width .4s}.dedale-root .die{background:linear-gradient(160deg,#fffaf0,#e9dfc8);border:1px solid #3b2c1c;border-radius:9px;box-shadow:0 3px 0 #5a4630,0 6px 12px -6px rgba(0,0,0,.5)}.dedale-root .die i{background:#2a1c10}.dedale-root .log div{border-bottom-style:dotted}.dedale-root .secret input{background:var(--card);letter-spacing:.1em}.dedale-root /* carnet latéral */
-aside{gap:0}.dedale-root .tabs{gap:4px;padding:0 10px;position:relative;z-index:1}.dedale-root .tabs button{border-radius:10px 10px 0 0;border-bottom:none;min-height:40px;background:var(--tone);color:var(--mut)}.dedale-root .tabs button.on{background:var(--card);color:var(--era);border-color:var(--gold);border-bottom:none;font-weight:600;box-shadow:0 1px 0 var(--card)}.dedale-root .panel{border:1px solid var(--gold);border-radius:8px;box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px color-mix(in srgb,var(--gold) 35%,transparent),0 20px 40px -26px var(--shadow);padding:18px}.dedale-root .stat{background:radial-gradient(circle at 50% 25%,color-mix(in srgb,var(--era) 14%,var(--card)),var(--tone));border:1px solid var(--line)}.dedale-root .stat b{color:var(--era);font-size:30px}.dedale-root .inv li{background:var(--card);border:1px solid var(--line)}.dedale-root h4{color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:3px}.dedale-root .auto{background:color-mix(in srgb,var(--gold) 9%,transparent);border-left:3px solid var(--gold)}.dedale-root textarea{background:var(--card);background-image:repeating-linear-gradient(180deg,transparent 0 25px,color-mix(in srgb,var(--line) 70%,transparent) 25px 26px);line-height:26px}.dedale-root /* écrans titre et fin */
-.ov{background:radial-gradient(ellipse 80% 50% at 50% 0%,color-mix(in srgb,var(--era) 18%,transparent),transparent 70%),var(--bg)}.dedale-root .ov h1{color:var(--gold);text-align:center}.dedale-root .ov .art{max-width:760px}.dedale-root .ov .sub{text-align:center}.dedale-root .ov .in > h2.fell{text-align:center;color:var(--gold);margin-top:28px}.dedale-root .ov .in > h2.fell::before, .dedale-root .ov .in > h2.fell::after{content:" ❦ ";font-size:.7em;opacity:.7}.dedale-root .hero-img{border:1px solid var(--gold);box-shadow:0 0 0 6px var(--bg),0 0 0 7px color-mix(in srgb,var(--gold) 45%,transparent),0 30px 50px -28px var(--shadow);border-radius:6px}.dedale-root details{background:var(--card);border-color:var(--line);border-radius:8px}.dedale-root summary{color:var(--gold)}.dedale-root .potions button{border-radius:10px;padding:14px}.dedale-root .potions button.on{border:2px solid var(--era);background:color-mix(in srgb,var(--era) 12%,var(--card))}
+  var(--bg);background-attachment:fixed;transition:background-color .6s}
+.dedale-root::selection{background:color-mix(in srgb,var(--era) 40%,transparent)}
 
-.dedale-root{position:fixed;inset:0;z-index:100000;overflow:auto;}
-.dedale-settings{position:fixed;top:8px;right:8px;z-index:100001;font:14px/1 sans-serif;}
+.dedale-root /* bandeau */
+header{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--gold);box-shadow:0 3px 0 -1px var(--bg),0 4px 0 -1px color-mix(in srgb,var(--gold) 45%,transparent),0 10px 30px -18px var(--shadow)}
+.dedale-root header h1{color:var(--gold);letter-spacing:.04em;text-shadow:0 1px 0 color-mix(in srgb,var(--bg) 60%,transparent)}
+.dedale-root header h1::before{content:"❦ ";font-size:.8em;opacity:.8}
+.dedale-root .dial{gap:4px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.dedale-root .dial span{border:none;padding:4px 12px;transition:background .4s,color .4s}
+.dedale-root .dial span.on{box-shadow:0 2px 8px -2px var(--era)}
+.dedale-root .para .bar i{border-radius:3px;height:16px;box-shadow:inset 0 1px 2px var(--shadow)}
+.dedale-root .para .bar i.on{background:linear-gradient(180deg,#e04a4a,var(--bad));box-shadow:0 0 6px -1px var(--bad)}
+
+.dedale-root /* boutons */
+button{background:linear-gradient(180deg,var(--card),var(--tone));border-color:var(--line);transition:border-color .2s,transform .15s,box-shadow .2s}
+.dedale-root button:not(:disabled):hover{border-color:var(--gold);box-shadow:0 4px 14px -8px var(--shadow)}
+.dedale-root button:not(:disabled):active{transform:translateY(1px)}
+.dedale-root .big{background:linear-gradient(180deg,color-mix(in srgb,var(--era) 85%,#fff),var(--era));border:1px solid color-mix(in srgb,var(--era) 70%,#000);box-shadow:0 2px 0 color-mix(in srgb,var(--era) 60%,#000),0 8px 20px -10px var(--era);letter-spacing:.02em}
+.dedale-root .cheat{box-shadow:0 2px 0 #9a0012,0 0 16px -4px #ff1a33!important}
+
+.dedale-root /* la page */
+main{gap:32px;padding-top:30px}
+.dedale-root .page{position:relative;background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 92%,var(--era)));border:1px solid var(--gold);border-radius:6px;
+  box-shadow:inset 0 0 0 6px var(--card),inset 0 0 0 7px color-mix(in srgb,var(--gold) 45%,transparent),0 30px 60px -30px var(--shadow),0 2px 0 var(--line)}
+.dedale-root .page::before, .dedale-root .page::after{content:"❧";position:absolute;top:12px;font-size:22px;color:var(--gold);opacity:.7;z-index:1;pointer-events:none}
+.dedale-root .page::before{left:16px;transform:scaleX(-1)}.dedale-root .page::after{right:16px}
+.dedale-root .pic{background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--era) 18%,transparent),transparent 75%);padding:28px 28px 18px;border-bottom:none}
+.dedale-root .pic img.photo{border-radius:4px;border:1px solid var(--gold);box-shadow:0 0 0 5px var(--card),0 0 0 6px color-mix(in srgb,var(--gold) 50%,transparent),0 18px 34px -16px var(--shadow)}
+.dedale-root .body{padding:16px clamp(18px,4vw,48px) 34px}
+.dedale-root .page > .body:first-child{padding-top:44px}
+.dedale-root .num{gap:18px;padding-bottom:14px;margin-bottom:6px;border-bottom:1px solid var(--line);position:relative}
+.dedale-root .num::after{content:"❦";position:absolute;left:50%;bottom:-.75em;transform:translateX(-50%);background:var(--card);padding:0 12px;color:var(--gold);font-size:18px;line-height:1.4}
+.dedale-root .num .n{display:grid;place-items:center;flex:none;width:76px;height:76px;border-radius:50%;font-size:34px;border:2px solid var(--era);
+  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--era) 18%,var(--card)),var(--card));box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px color-mix(in srgb,var(--era) 60%,transparent),0 6px 14px -8px var(--shadow)}
+.dedale-root .num h2{color:var(--ink);letter-spacing:.01em}
+.dedale-root .chip{background:color-mix(in srgb,var(--era) 12%,transparent);padding:3px 12px;font-variant-numeric:tabular-nums}
+.dedale-root .text{margin-top:20px}
+.dedale-root .text p{text-align:justify;hyphens:auto;max-width:70ch}
+.dedale-root .text p:first-of-type::first-letter{float:left;font-family:"IM Fell English SC",serif;font-size:3.6em;line-height:.82;padding:6px 10px 0 0;color:var(--era);text-shadow:0 2px 0 color-mix(in srgb,var(--era) 25%,transparent)}
+.dedale-root .poem{border-left:none;border-radius:8px;background:color-mix(in srgb,var(--gold) 9%,transparent);border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);text-align:center;margin:1.2em auto;padding:16px 22px}
+.dedale-root .msg{border-radius:8px;background:color-mix(in srgb,var(--tone) 80%,transparent);font-style:italic;border-left:4px solid var(--gold)}
+.dedale-root .msg.good{background:color-mix(in srgb,var(--good) 10%,var(--card))}.dedale-root .msg.bad{background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+
+.dedale-root /* choix */
+.choices{gap:12px;margin-top:26px}
+.dedale-root .choices button{padding:12px 12px 12px 18px;border-left:4px solid var(--era);border-radius:8px;font-size:17px}
+.dedale-root .choices button:not(:disabled):hover{transform:translateX(4px);border-color:var(--era)}
+.dedale-root .choices button .go{display:grid;place-items:center;flex:none;min-width:46px;height:46px;padding:0 8px;border-radius:999px;font-size:19px;
+  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--era) 75%,#fff),var(--era));color:var(--card);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--era) 60%,#000),0 3px 8px -4px var(--shadow)}
+
+.dedale-root /* encarts : combat, .dedale-root test, .dedale-root cachette */
+.box{border:1px solid var(--line);border-radius:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--tone) 70%,transparent),transparent);padding:16px 18px;position:relative}
+.dedale-root .box h3{color:var(--gold);display:flex;align-items:center;gap:10px}
+.dedale-root .box h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent);opacity:.6}
+.dedale-root .foe{background:var(--card);border:1px solid var(--line)}
+.dedale-root .foe .hp{height:9px;box-shadow:inset 0 1px 2px var(--shadow)}
+.dedale-root .foe .hp i{background:linear-gradient(90deg,#7a1520,var(--bad));transition:width .4s}
+.dedale-root .die{background:linear-gradient(160deg,#fffaf0,#e9dfc8);border:1px solid #3b2c1c;border-radius:9px;box-shadow:0 3px 0 #5a4630,0 6px 12px -6px rgba(0,0,0,.5)}
+.dedale-root .die i{background:#2a1c10}
+.dedale-root .log div{border-bottom-style:dotted}
+.dedale-root .secret input{background:var(--card);letter-spacing:.1em}
+
+.dedale-root /* carnet latéral */
+aside{gap:0}
+.dedale-root .tabs{gap:4px;padding:0 10px;position:relative;z-index:1}
+.dedale-root .tabs button{border-radius:10px 10px 0 0;border-bottom:none;min-height:40px;background:var(--tone);color:var(--mut)}
+.dedale-root .tabs button.on{background:var(--card);color:var(--era);border-color:var(--gold);border-bottom:none;font-weight:600;box-shadow:0 1px 0 var(--card)}
+.dedale-root .panel{border:1px solid var(--gold);border-radius:8px;box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px color-mix(in srgb,var(--gold) 35%,transparent),0 20px 40px -26px var(--shadow);padding:18px}
+.dedale-root .stat{background:radial-gradient(circle at 50% 25%,color-mix(in srgb,var(--era) 14%,var(--card)),var(--tone));border:1px solid var(--line)}
+.dedale-root .stat b{color:var(--era);font-size:30px}
+.dedale-root .inv li{background:var(--card);border:1px solid var(--line)}
+.dedale-root h4{color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:3px}
+.dedale-root .auto{background:color-mix(in srgb,var(--gold) 9%,transparent);border-left:3px solid var(--gold)}
+.dedale-root textarea{background:var(--card);background-image:repeating-linear-gradient(180deg,transparent 0 25px,color-mix(in srgb,var(--line) 70%,transparent) 25px 26px);line-height:26px}
+
+.dedale-root /* écrans titre et fin */
+.ov{background:radial-gradient(ellipse 80% 50% at 50% 0%,color-mix(in srgb,var(--era) 18%,transparent),transparent 70%),var(--bg)}
+.dedale-root .ov h1{color:var(--gold);text-align:center}
+.dedale-root .ov .art{max-width:760px}
+.dedale-root .ov .sub{text-align:center}
+.dedale-root .ov .in > h2.fell{text-align:center;color:var(--gold);margin-top:28px}
+.dedale-root .ov .in > h2.fell::before, .dedale-root .ov .in > h2.fell::after{content:" ❦ ";font-size:.7em;opacity:.7}
+.dedale-root .hero-img{border:1px solid var(--gold);box-shadow:0 0 0 6px var(--bg),0 0 0 7px color-mix(in srgb,var(--gold) 45%,transparent),0 30px 50px -28px var(--shadow);border-radius:6px}
+.dedale-root details{background:var(--card);border-color:var(--line);border-radius:8px}
+.dedale-root summary{color:var(--gold)}
+.dedale-root .potions button{border-radius:10px;padding:14px}
+.dedale-root .potions button.on{border:2px solid var(--era);background:color-mix(in srgb,var(--era) 12%,var(--card))}

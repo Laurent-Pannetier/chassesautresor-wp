@@ -20675,3 +20675,49 @@ body.auth-gate {
     transition: none;
   }
 }
+/* Couleurs du site pour le livre. Le script de construction ne touche pas ce fichier.
+   Le mode sombre reprend la nuit du site, le mode clair reprend le jour du shell. */
+.dedale-root.dedale-root {
+  --bg: var(--color-background);
+  --ink: var(--color-text-primary);
+  --mut: var(--color-text-muted);
+  --card: #152033;
+  --tone: var(--color-filter-accent);
+  --line: rgba(255, 215, 0, 0.28);
+  --gold: var(--color-primary);
+  --acc: var(--color-accent);
+  --glow: var(--color-secondary);
+  --bad: var(--color-error);
+  --good: var(--color-success);
+  --shadow: rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+.dedale-root.dedale-root[data-mode=light] {
+  --bg: #f4f7fb;
+  --ink: #152033;
+  --mut: #5d6b7e;
+  --card: var(--color-white);
+  --tone: #eef3f8;
+  --line: rgba(21, 32, 51, 0.12);
+  --gold: var(--color-primary-dark);
+  --acc: var(--color-accent);
+  --glow: var(--color-secondary);
+  --bad: var(--color-error-on-light);
+  --good: var(--color-success-on-light);
+  --shadow: rgba(21, 32, 51, 0.12);
+  color-scheme: light;
+}
+
+.dedale-root.dedale-root > header {
+  padding-right: 12.5rem;
+}
+
+.dedale-root .text,
+.dedale-root .body {
+  overflow-wrap: anywhere;
+}
+
+.dedale-root .ov {
+  z-index: 80;
+}
