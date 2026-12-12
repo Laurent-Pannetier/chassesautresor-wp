@@ -4,6 +4,7 @@
     overlay.className = 'indice-modal-overlay';
     var titre = indicesCreate.texts.indiceTitre.replace('%d', btn.dataset.indiceRang || '');
     var needRiddle = btn.dataset.objetType === 'enigme' && !btn.dataset.indiceId;
+    var showStep = (btn.dataset.indiceCible || btn.dataset.objetType) === 'enigme';
     var objetTypeLabel =
       btn.dataset.objetType === 'chasse'
         ? indicesCreate.texts.laChasse
@@ -22,6 +23,7 @@
           <input type="hidden" name="action" value="creer_indice_modal" />
           <input type="hidden" name="objet_type" value="${btn.dataset.objetType}" />
           ${riddleField}
+          ${showStep ? `<p class="indice-etape-field"><label>${indicesCreate.texts.stepLabel}<br><select name="indice_etape_linked"><option value="0">${indicesCreate.texts.stepWhole}</option></select></label></p><p class="indice-acces-help indice-etape-lock" hidden></p>` : ''}
           <input type="hidden" name="objet_id" value="${btn.dataset.objetId || ''}" />
           <input type="hidden" name="indice_image" value="" />
           <p class="image-field"><button type="button" class="select-image">${indicesCreate.texts.image}</button><span class="image-preview"></span></p>
@@ -109,7 +111,83 @@
     var prereqRequest = 0;
     var anchorRestored = false;
     syncAnchor();
-    loadPrerequisites(btn.dataset.objetType, btn.dataset.objetId, btn.dataset.indiceId || '');
+    if (showStep) {
+      loadSteps(scopeId());
+    } else {
+      loadPrerequisites(scopeType(), scopeId(), btn.dataset.indiceId || '');
+    }
+
+    function scopeType() {
+      return btn.dataset.indiceCible || btn.dataset.objetType || '';
+    }
+
+    function scopeId() {
+      if (scopeType() === 'enigme' && btn.dataset.enigmeId) {
+        return btn.dataset.enigmeId;
+      }
+      var riddleSelect = overlay.querySelector('select[name="indice_enigme_linked"]');
+      if (riddleSelect && riddleSelect.value) {
+        return riddleSelect.value;
+      }
+      return btn.dataset.objetId || '';
+    }
+
+    function loadSteps(riddleId) {
+      var select = overlay.querySelector('select[name="indice_etape_linked"]');
+      if (!select) {
+        loadPrerequisites(scopeType(), scopeId(), btn.dataset.indiceId || '');
+        return;
+      }
+      var lockNote = overlay.querySelector('.indice-etape-lock');
+      select.disabled = true;
+      var fd = new FormData();
+      fd.append('action', 'indice_lister_etapes');
+      fd.append('nonce', indicesCreate.nonce || '');
+      fd.append('objet_type', 'enigme');
+      fd.append('objet_id', riddleId || '');
+      fetch(indicesCreate.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: fd })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          var steps = res.success && res.data && res.data.steps ? res.data.steps : [];
+          var locked = !!(res.success && res.data && res.data.locked);
+          var selected = btn.dataset.indiceEtape || '0';
+          select.innerHTML = '';
+          var whole = document.createElement('option');
+          whole.value = '0';
+          whole.textContent = indicesCreate.texts.stepWhole;
+          select.appendChild(whole);
+          steps.forEach(function (step) {
+            var opt = document.createElement('option');
+            opt.value = String(step.id);
+            opt.textContent = (indicesCreate.texts.stepOption || 'Étape %1$d — %2$s')
+              .replace('%1$d', String(step.rank || ''))
+              .replace('%2$s', step.title || '');
+            select.appendChild(opt);
+          });
+          select.value = select.querySelector('option[value="' + selected + '"]') ? selected : '0';
+          select.disabled = locked;
+          if (lockNote) {
+            lockNote.hidden = !locked;
+            lockNote.textContent = indicesCreate.texts.stepLocked || '';
+          }
+          loadPrerequisites(scopeType(), riddleId || scopeId(), btn.dataset.indiceId || '');
+        })
+        .catch(function () {
+          if (lockNote) {
+            lockNote.hidden = false;
+            lockNote.textContent = indicesCreate.texts.ajaxError;
+          }
+        });
+    }
+
+    var stepSelect = overlay.querySelector('select[name="indice_etape_linked"]');
+    if (stepSelect) {
+      stepSelect.addEventListener('change', function () {
+        selectedPrereq = [];
+        btn.dataset.indiceEtape = stepSelect.value || '0';
+        loadPrerequisites('enigme', scopeId(), btn.dataset.indiceId || '');
+      });
+    }
 
     function selectedPrerequisiteIds() {
       return Array.prototype.map.call(
@@ -153,6 +231,10 @@
       fd.append('objet_id', objetId || '');
       if (indiceId) {
         fd.append('indice_id', indiceId);
+      }
+      var stepSelect = overlay.querySelector('select[name="indice_etape_linked"]');
+      if (stepSelect) {
+        fd.append('indice_etape_linked', stepSelect.value || '0');
       }
       fetch(indicesCreate.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: fd })
         .then(function (r) { return r.json(); })
@@ -340,7 +422,11 @@
               ? indicesCreate.texts.cycle
               : code === 'missing_prerequisites'
                 ? indicesCreate.texts.needPrereq
-                : indicesCreate.texts.ajaxError;
+                : code === 'etape_invalide'
+                  ? indicesCreate.texts.stepInvalid
+                  : code === 'parcours_fige'
+                    ? indicesCreate.texts.stepFrozen
+                    : indicesCreate.texts.ajaxError;
             validateBtn.disabled = false;
             return;
           }
@@ -426,7 +512,8 @@
           titleSpan.textContent = selected ? selected.text : '';
           titleEl.textContent = indicesCreate.texts.indiceTitre.replace('%d', btn.dataset.indiceRang || '');
           selectedPrereq = [];
-          loadPrerequisites('enigme', select.value, '');
+          btn.dataset.indiceEtape = '0';
+          loadSteps(select.value);
           refreshState();
         });
       select.addEventListener('change', function () {
@@ -437,7 +524,8 @@
         titleSpan.textContent = opt ? opt.text : '';
         titleEl.textContent = indicesCreate.texts.indiceTitre.replace('%d', btn.dataset.indiceRang || '');
         selectedPrereq = [];
-        loadPrerequisites('enigme', select.value, '');
+        btn.dataset.indiceEtape = '0';
+        loadSteps(select.value);
         refreshState();
       });
     }

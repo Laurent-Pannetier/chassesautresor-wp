@@ -204,6 +204,15 @@ function enqueue_core_edit_scripts(array $additional = [])
             'laChasse'         => __('la chasse', 'chassesautresor-com'),
             'lenigme'          => __('l’énigme', 'chassesautresor-com'),
             'enigmeLabel'      => __('Énigme', 'chassesautresor-com'),
+            'stepLabel'        => __('Étape', 'chassesautresor-com'),
+            'stepWhole'        => __('Énigme entière, après les étapes', 'chassesautresor-com'),
+            'stepOption'       => __('Étape %1$d — %2$s', 'chassesautresor-com'),
+            'stepLocked'       => __(
+                'Le parcours est figé : l’étape de cet indice ne peut plus changer.',
+                'chassesautresor-com'
+            ),
+            'stepInvalid'      => __('Cette étape n’appartient pas à l’énigme.', 'chassesautresor-com'),
+            'stepFrozen'       => __('Le rattachement à une étape est figé.', 'chassesautresor-com'),
             'enigmePlaceholder'=> __('Sélectionner une énigme', 'chassesautresor-com'),
             'needEnigme'       => __('Sélectionnez une énigme', 'chassesautresor-com'),
             'loading'          => __('Chargement…', 'chassesautresor-com'),

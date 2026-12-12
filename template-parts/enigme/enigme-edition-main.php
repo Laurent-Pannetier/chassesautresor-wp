@@ -487,6 +487,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
             ?>
 
             <?php
+            $est_dedale = (string) get_post_meta($enigme_id, 'enigme_livre', true) === 'dedale';
+            get_template_part(
+                'template-parts/common/edition-row',
+                null,
+                [
+                    'class'      => 'champ-enigme champ-dedale' . ($peut_editer ? '' : ' champ-desactive'),
+                    'attributes' => [
+                        'data-champ'   => 'enigme_livre',
+                        'data-cpt'     => 'enigme',
+                        'data-post-id' => $enigme_id,
+                        'data-no-icon' => '1',
+                    ],
+                    'label' => function () {
+                        ?>
+                        <label for="enigme_livre"><?= esc_html__('Livre-jeu', 'chassesautresor-com'); ?></label>
+                        <?php
+                    },
+                    'content' => function () use ($est_dedale, $peut_editer) {
+                        ?>
+                        <label class="dedale-switch">
+                            <input id="enigme_livre" type="checkbox" <?= $est_dedale ? 'checked' : ''; ?> <?= $peut_editer ? '' : 'disabled'; ?>>
+                            <?= esc_html__('Cette énigme est le Dédale des trois âges', 'chassesautresor-com'); ?>
+                        </label>
+                        <?php
+                    },
+                ]
+            );
+            ?>
+
+            <?php
             get_template_part(
                 'template-parts/common/edition-row',
                 null,

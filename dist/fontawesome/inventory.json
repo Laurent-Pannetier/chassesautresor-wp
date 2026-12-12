@@ -167,7 +167,7 @@
     },
     {
       "file": "wp-content/themes/chassesautresor/assets/js/indices-deblocage.js",
-      "line": 129,
+      "line": 147,
       "icons": [
         "eye",
         "hourglass",
@@ -178,7 +178,7 @@
     },
     {
       "file": "wp-content/themes/chassesautresor/assets/js/indices-deblocage.js",
-      "line": 130,
+      "line": 148,
       "icons": [
         "check"
       ]
@@ -342,7 +342,7 @@
     },
     {
       "file": "wp-content/plugins/chassesautresor-core/src/Progress/RiddlePlayerPanelRenderer.php",
-      "line": 165,
+      "line": 398,
       "icons": [
         "check",
         "lightbulb"
@@ -350,7 +350,7 @@
     },
     {
       "file": "wp-content/plugins/chassesautresor-core/src/Progress/RiddlePlayerPanelRenderer.php",
-      "line": 251,
+      "line": 484,
       "icons": [
         "check",
         "hourglass",

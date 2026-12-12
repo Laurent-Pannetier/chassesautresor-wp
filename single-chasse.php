@@ -206,6 +206,11 @@ echo '<div class="container container--xl-full chasse-layout">';
                 <div class="separateur-3"></div>
             </div>
         <?php endif; ?>
+        <?php
+        if ($est_engage_chasse && function_exists('cat_render_engaged_hunt_hints')) {
+            cat_render_engaged_hunt_hints((int) $chasse_id, (int) $user_id);
+        }
+        ?>
         <div id="liste-enigmes" class="chasse-enigmes-liste">
             <?php
             get_template_part('template-parts/enigme/chasse-partial-boucle-enigmes', null, [

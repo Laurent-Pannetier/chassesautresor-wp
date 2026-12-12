@@ -333,6 +333,9 @@ function initEnigmeEdit() {
   document.querySelectorAll('[data-champ="enigme_reponse_casse"]').forEach(bloc => {
     if (typeof initChampBooleen === 'function') initChampBooleen(bloc);
   });
+  document.querySelectorAll('[data-champ="enigme_livre"]').forEach(bloc => {
+    if (typeof initChampBooleen === 'function') initChampBooleen(bloc);
+  });
   initChampNbTentatives();
   initChampRadioAjax('acf[enigme_mode_validation]');
   mettreAJourCartesStats();

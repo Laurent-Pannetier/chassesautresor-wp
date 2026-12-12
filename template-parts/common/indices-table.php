@@ -144,6 +144,8 @@ if (empty($indices)) {
                 ? __('Énigme', 'chassesautresor-com')
                 : __('Chasse', 'chassesautresor-com');
             $linked_html = '';
+            $enigme_id = 0;
+            $step_id = $cible_type === 'enigme' ? (int) get_field('indice_etape_linked', $indice->ID) : 0;
             $linked      = $cible_type === 'enigme'
                 ? get_field('indice_enigme_linked', $indice->ID)
                 : get_field('indice_chasse_linked', $indice->ID);
@@ -155,10 +157,17 @@ if (empty($indices)) {
                     $linked_id = $linked;
                 }
                 if (!empty($linked_id)) {
+                    if ($cible_type === 'enigme') {
+                        $enigme_id = (int) $linked_id;
+                    }
                     $linked_title = get_the_title($linked_id);
                     $linked_html  = '<a href="' . esc_url(get_permalink($linked_id)) . '">' .
                         esc_html($linked_title) . '</a>';
                 }
+            }
+            if ($step_id > 0) {
+                $cible_label = __('Étape', 'chassesautresor-com');
+                $linked_html = '<span>' . esc_html((string) get_the_title($step_id)) . '</span>';
             }
         ?>
         <tr>
@@ -193,6 +202,9 @@ if (empty($indices)) {
                         data-indice-prerequis="<?= esc_attr(implode(',', $prereq_ids)); ?>"
                         data-indice-delai="<?= esc_attr((string) $delay_minutes); ?>"
                         data-indice-delai-ancrage="<?= esc_attr($delay_anchor); ?>"
+                        data-indice-cible="<?= esc_attr($cible_type); ?>"
+                        data-enigme-id="<?= esc_attr((string) $enigme_id); ?>"
+                        data-indice-etape="<?= esc_attr((string) $step_id); ?>"
                         title="<?= esc_attr__('Éditer', 'chassesautresor-com'); ?>"
                     >
                         <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>

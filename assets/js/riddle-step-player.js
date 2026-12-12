@@ -279,10 +279,18 @@ const unlockRiddleStepContent = (form, data) => {
   closeLightboxIfOpen();
   if (form.isConnected) form.remove();
 
+  const hintZone = parsed.querySelector('.zone-indices[data-hint-scope="enigme"]');
+  const dock = document.querySelector('.participation-dock');
+  if (hintZone && dock && !dock.querySelector('.zone-indices[data-hint-scope="enigme"]')) {
+    dock.append(hintZone);
+  }
+
   if (currentArticle?.isConnected) {
     currentArticle.classList.remove('is-current');
     currentArticle.classList.add('is-completed');
-    if (!hasMeaningfulStepContent(currentArticle)) currentArticle.remove();
+    if (!hasMeaningfulStepContent(currentArticle) && !currentArticle.querySelector('.zone-indices')) {
+      currentArticle.remove();
+    }
   }
 
   if (!player) return null;

@@ -39,6 +39,14 @@
   flex: 1 1 14rem;
 }
 
+.zone-indices--step {
+  margin-top: var(--space-sm);
+}
+
+.zone-indices--hunt {
+  margin-bottom: var(--space-md);
+}
+
 .participation-dock .zone-indices-line__label {
   flex-basis: auto;
 }

@@ -58,9 +58,9 @@ function debloquer_indice(): void
 /**
  * Enqueue script for hint unlocking on enigma pages.
  */
-function charger_script_deblocage_indice(): void
+function cat_enqueue_hint_unlock_script(): void
 {
-    if (!is_singular('enigme')) {
+    if (!function_exists('wp_enqueue_script') || wp_script_is('indices-deblocage', 'enqueued')) {
         return;
     }
 
@@ -87,3 +87,31 @@ function charger_script_deblocage_indice(): void
     ]);
 }
 add_action('wp_enqueue_scripts', 'charger_script_deblocage_indice');
+
+function charger_script_deblocage_indice(): void
+{
+    if (!is_singular('enigme')) {
+        return;
+    }
+
+    cat_enqueue_hint_unlock_script();
+}
+
+/**
+ * Hunt hints for a player who has joined the hunt.
+ */
+function cat_render_engaged_hunt_hints(int $huntId, int $userId): void
+{
+    if ($huntId <= 0 || $userId <= 0 || !is_user_logged_in()) {
+        return;
+    }
+    if (
+        !function_exists('utilisateur_est_engage_dans_chasse')
+        || !utilisateur_est_engage_dans_chasse($userId, $huntId)
+    ) {
+        return;
+    }
+
+    cat_enqueue_hint_unlock_script();
+    echo (new ChassesAuTresor\Core\Progress\RiddlePlayerPanelRenderer())->renderHuntHints($huntId, $userId);
+}

@@ -69,8 +69,14 @@ if ($riddleId <= 0 || $visibleIds === []) {
     </div>
         <?php
     endif;
-    // Une étape terminée sans texte n’a plus rien à montrer hors de la BD.
-    if ($completed && !$hasText) {
+    $stepHints = (new ChassesAuTresor\Core\Progress\RiddlePlayerPanelRenderer())->renderStepHints(
+        $riddleId,
+        (int) $stepId,
+        (int) get_current_user_id()
+    );
+    // Une étape terminée sans texte n’a plus rien à montrer hors de la BD,
+    // sauf les indices qui restent relisibles sur leur étape.
+    if ($completed && !$hasText && $stepHints === '') {
         continue;
     }
     $isWidgetOnly = !$completed && !$hasText;
@@ -89,6 +95,9 @@ if ($riddleId <= 0 || $visibleIds === []) {
     >
       <?php if (trim($content) !== '') : ?>
         <div class="riddle-player-step__content"><?= wp_kses_post($content); ?></div>
+      <?php endif; ?>
+      <?php if ($stepHints !== '') : ?>
+        <?= $stepHints; ?>
       <?php endif; ?>
       <?php if (!$completed && $stepId === $currentId) : ?>
         <?php

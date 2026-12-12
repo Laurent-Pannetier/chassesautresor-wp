@@ -113,6 +113,24 @@ document.addEventListener('DOMContentLoaded', function () {
     if (zone && zone.dataset.enigmeId) {
       fd.append('enigme_id', zone.dataset.enigmeId);
     }
+    if (zone && zone.dataset.chasseId) {
+      fd.append('chasse_id', zone.dataset.chasseId);
+    }
+    if (zone && zone.dataset.etapeId) {
+      fd.append('etape_id', zone.dataset.etapeId);
+    }
+    if (zone && zone.dataset.hintScope) {
+      fd.append('hint_scope', zone.dataset.hintScope);
+    }
+    var shownSteps = [];
+    document.querySelectorAll('[data-player-step-id]').forEach(function (node) {
+      if (node.dataset.playerStepId) {
+        shownSteps.push(node.dataset.playerStepId);
+      }
+    });
+    if (shownSteps.length) {
+      fd.append('etapes_affichees', shownSteps.join(','));
+    }
     fetch(indicesUnlock.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: fd })
       .then(function (r) { return r.json(); })
       .then(function (res) {

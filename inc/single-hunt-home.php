@@ -363,6 +363,9 @@ function cat_render_single_hunt_home_enigmas(): void
     if (function_exists('cat_hunt_winner_notice_html')) {
         echo cat_hunt_winner_notice_html($huntId);
     }
+    if (function_exists('cat_render_engaged_hunt_hints')) {
+        cat_render_engaged_hunt_hints($huntId, $userId);
+    }
     echo '<div id="liste-enigmes" class="chasse-enigmes-liste">';
     get_template_part(
         'template-parts/enigme/chasse-partial-sommaire-enigmes',

@@ -177,6 +177,11 @@ require_once __DIR__ . '/indices.php';
             echo $statut_data['message_html'];
         }
 
+        if (function_exists('cat_enigme_est_dedale') && cat_enigme_est_dedale($enigme_id)) {
+            cat_enigme_afficher_dedale($enigme_id);
+            return;
+        }
+
         $user_id   = get_current_user_id();
         $style     = get_field('enigme_style_affichage', $enigme_id) ?? 'defaut';
         $chasse_id = recuperer_id_chasse_associee($enigme_id);
