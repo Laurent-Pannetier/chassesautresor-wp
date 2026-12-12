@@ -57,8 +57,15 @@
   overflow: clip;
 }
 
-.dedale-root.dedale-root .body {
-  padding: 2.75rem 1.5rem 2rem;
+.dedale-root.dedale-root h1,
+.dedale-root.dedale-root h2,
+.dedale-root.dedale-root h3,
+.dedale-root.dedale-root h4 {
+  text-transform: none;
+}
+
+.dedale-root.dedale-root .text p {
+  margin: 0 0 1em;
 }
 
 .dedale-root.dedale-root .box,
@@ -90,15 +97,37 @@
   overflow-wrap: break-word;
 }
 
-.dedale-root.dedale-root .text p:first-of-type::first-letter {
-  float: left;
-  font-size: 2.6em;
-  line-height: 1;
-  padding: 0.08em 0.15em 0 0;
+.dedale-root.dedale-root > header {
+  padding-top: calc(3.1rem + env(safe-area-inset-top, 0px));
+  padding-right: max(4vw, 14px);
 }
 
-.dedale-root.dedale-root > header {
-  padding-right: 12.5rem;
+.dedale-root.dedale-root > header > h1 {
+  flex: 1 0 100%;
+  min-width: 0;
+  text-wrap: wrap;
+}
+
+.dedale-root.dedale-root > header > .dial,
+.dedale-root.dedale-root > header > .para,
+.dedale-root.dedale-root > header > .mini,
+.dedale-root.dedale-root > header > button {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: max-content;
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  .dedale-root.dedale-root > header {
+    padding-top: 14px;
+    padding-right: 13rem;
+  }
+
+  .dedale-root.dedale-root > header > h1 {
+    flex: 0 0 auto;
+    min-width: max-content;
+  }
 }
 
 .dedale-root.dedale-root .ov.on {

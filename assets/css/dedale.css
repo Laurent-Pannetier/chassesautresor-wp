@@ -1,9 +1,9 @@
 
-.dedale-root /* VOICE: un vieux livre-jeu lu à la lanterne, .dedale-root grave et nocturne.
-   IDEA: le livre d'ébène aux cordes d'argent ; chaque paragraphe est une page numérotée, .dedale-root la fiche est le carnet de l'héroïne.
-   PICTURE: une gravure à l'encre en tête de chaque paragraphe, .dedale-root teintée par l'époque.
-   COLOUR and TYPE: ébène violacé, .dedale-root argent, .dedale-root clair de lune ; 1860 sépia, .dedale-root 1890 vert de gaz, .dedale-root 1920 bleu électrique. IM Fell + Spectral.
-   LAYOUT: page à gauche, .dedale-root carnet à droite ; tout s'empile sous 900px. */
+/* VOICE: un vieux livre-jeu lu à la lanterne, grave et nocturne.
+   IDEA: le livre d'ébène aux cordes d'argent ; chaque paragraphe est une page numérotée, la fiche est le carnet de l'héroïne.
+   PICTURE: une gravure à l'encre en tête de chaque paragraphe, teintée par l'époque.
+   COLOUR and TYPE: ébène violacé, argent, clair de lune ; 1860 sépia, 1890 vert de gaz, 1920 bleu électrique. IM Fell + Spectral.
+   LAYOUT: page à gauche, carnet à droite ; tout s'empile sous 900px. */
 .dedale-root{color-scheme:light dark;--bg:light-dark(#efedf3,#141119);--ink:light-dark(#1c1823,#e9e5f0);--mut:light-dark(#5d566a,#a49cb3);
 --card:light-dark(#fbfaf8,#1d1924);--line:light-dark(#d4cede,#342e40);--tone:light-dark(#e1dbea,#2c2638);--glow:light-dark(#b98a2e,#ecd9a2);
 --acc:light-dark(#4e3591,#c2b1ea);--bad:light-dark(#a3242f,#ff8a8a);--good:light-dark(#2b7a4b,#8fd6a6);--era:#c9a46a}
@@ -122,7 +122,7 @@
 .dedale-root .big{font-size:18px;padding:12px 22px;background:var(--era);color:var(--bg);border-color:var(--era);font-weight:600}
 
 
-.dedale-root /* ===== Habillage : grimoire relié, .dedale-root lu à la lanterne ===== */
+/* ===== Habillage : grimoire relié, lu à la lanterne ===== */
 .dedale-root[data-mode=dark], .dedale-root[data-mode=dark] .dedale-root{color-scheme:dark!important}
 .dedale-root[data-mode=light], .dedale-root[data-mode=light] .dedale-root{color-scheme:light!important}
 .dedale-root{--bg:light-dark(#e6dcc5,#0f0c0a);--ink:light-dark(#2a2016,#ede4d1);--mut:light-dark(#6e5f4a,#a8997f);
@@ -134,8 +134,8 @@
   var(--bg);background-attachment:fixed;transition:background-color .6s}
 .dedale-root::selection{background:color-mix(in srgb,var(--era) 40%,transparent)}
 
-.dedale-root /* bandeau */
-header{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--gold);box-shadow:0 3px 0 -1px var(--bg),0 4px 0 -1px color-mix(in srgb,var(--gold) 45%,transparent),0 10px 30px -18px var(--shadow)}
+/* bandeau */
+.dedale-root header{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--gold);box-shadow:0 3px 0 -1px var(--bg),0 4px 0 -1px color-mix(in srgb,var(--gold) 45%,transparent),0 10px 30px -18px var(--shadow)}
 .dedale-root header h1{color:var(--gold);letter-spacing:.04em;text-shadow:0 1px 0 color-mix(in srgb,var(--bg) 60%,transparent)}
 .dedale-root header h1::before{content:"❦ ";font-size:.8em;opacity:.8}
 .dedale-root .dial{gap:4px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
@@ -144,15 +144,15 @@ header{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:b
 .dedale-root .para .bar i{border-radius:3px;height:16px;box-shadow:inset 0 1px 2px var(--shadow)}
 .dedale-root .para .bar i.on{background:linear-gradient(180deg,#e04a4a,var(--bad));box-shadow:0 0 6px -1px var(--bad)}
 
-.dedale-root /* boutons */
-button{background:linear-gradient(180deg,var(--card),var(--tone));border-color:var(--line);transition:border-color .2s,transform .15s,box-shadow .2s}
+/* boutons */
+.dedale-root button{background:linear-gradient(180deg,var(--card),var(--tone));border-color:var(--line);transition:border-color .2s,transform .15s,box-shadow .2s}
 .dedale-root button:not(:disabled):hover{border-color:var(--gold);box-shadow:0 4px 14px -8px var(--shadow)}
 .dedale-root button:not(:disabled):active{transform:translateY(1px)}
 .dedale-root .big{background:linear-gradient(180deg,color-mix(in srgb,var(--era) 85%,#fff),var(--era));border:1px solid color-mix(in srgb,var(--era) 70%,#000);box-shadow:0 2px 0 color-mix(in srgb,var(--era) 60%,#000),0 8px 20px -10px var(--era);letter-spacing:.02em}
 .dedale-root .cheat{box-shadow:0 2px 0 #9a0012,0 0 16px -4px #ff1a33!important}
 
-.dedale-root /* la page */
-main{gap:32px;padding-top:30px}
+/* la page */
+.dedale-root main{gap:32px;padding-top:30px}
 .dedale-root .page{position:relative;background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 92%,var(--era)));border:1px solid var(--gold);border-radius:6px;
   box-shadow:inset 0 0 0 6px var(--card),inset 0 0 0 7px color-mix(in srgb,var(--gold) 45%,transparent),0 30px 60px -30px var(--shadow),0 2px 0 var(--line)}
 .dedale-root .page::before, .dedale-root .page::after{content:"❧";position:absolute;top:12px;font-size:22px;color:var(--gold);opacity:.7;z-index:1;pointer-events:none}
@@ -174,15 +174,15 @@ main{gap:32px;padding-top:30px}
 .dedale-root .msg{border-radius:8px;background:color-mix(in srgb,var(--tone) 80%,transparent);font-style:italic;border-left:4px solid var(--gold)}
 .dedale-root .msg.good{background:color-mix(in srgb,var(--good) 10%,var(--card))}.dedale-root .msg.bad{background:color-mix(in srgb,var(--bad) 10%,var(--card))}
 
-.dedale-root /* choix */
-.choices{gap:12px;margin-top:26px}
+/* choix */
+.dedale-root .choices{gap:12px;margin-top:26px}
 .dedale-root .choices button{padding:12px 12px 12px 18px;border-left:4px solid var(--era);border-radius:8px;font-size:17px}
 .dedale-root .choices button:not(:disabled):hover{transform:translateX(4px);border-color:var(--era)}
 .dedale-root .choices button .go{display:grid;place-items:center;flex:none;min-width:46px;height:46px;padding:0 8px;border-radius:999px;font-size:19px;
   background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--era) 75%,#fff),var(--era));color:var(--card);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--era) 60%,#000),0 3px 8px -4px var(--shadow)}
 
-.dedale-root /* encarts : combat, .dedale-root test, .dedale-root cachette */
-.box{border:1px solid var(--line);border-radius:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--tone) 70%,transparent),transparent);padding:16px 18px;position:relative}
+/* encarts : combat, test, cachette */
+.dedale-root .box{border:1px solid var(--line);border-radius:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--tone) 70%,transparent),transparent);padding:16px 18px;position:relative}
 .dedale-root .box h3{color:var(--gold);display:flex;align-items:center;gap:10px}
 .dedale-root .box h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent);opacity:.6}
 .dedale-root .foe{background:var(--card);border:1px solid var(--line)}
@@ -193,8 +193,8 @@ main{gap:32px;padding-top:30px}
 .dedale-root .log div{border-bottom-style:dotted}
 .dedale-root .secret input{background:var(--card);letter-spacing:.1em}
 
-.dedale-root /* carnet latéral */
-aside{gap:0}
+/* carnet latéral */
+.dedale-root aside{gap:0}
 .dedale-root .tabs{gap:4px;padding:0 10px;position:relative;z-index:1}
 .dedale-root .tabs button{border-radius:10px 10px 0 0;border-bottom:none;min-height:40px;background:var(--tone);color:var(--mut)}
 .dedale-root .tabs button.on{background:var(--card);color:var(--era);border-color:var(--gold);border-bottom:none;font-weight:600;box-shadow:0 1px 0 var(--card)}
@@ -206,8 +206,8 @@ aside{gap:0}
 .dedale-root .auto{background:color-mix(in srgb,var(--gold) 9%,transparent);border-left:3px solid var(--gold)}
 .dedale-root textarea{background:var(--card);background-image:repeating-linear-gradient(180deg,transparent 0 25px,color-mix(in srgb,var(--line) 70%,transparent) 25px 26px);line-height:26px}
 
-.dedale-root /* écrans titre et fin */
-.ov{background:radial-gradient(ellipse 80% 50% at 50% 0%,color-mix(in srgb,var(--era) 18%,transparent),transparent 70%),var(--bg)}
+/* écrans titre et fin */
+.dedale-root .ov{background:radial-gradient(ellipse 80% 50% at 50% 0%,color-mix(in srgb,var(--era) 18%,transparent),transparent 70%),var(--bg)}
 .dedale-root .ov h1{color:var(--gold);text-align:center}
 .dedale-root .ov .art{max-width:760px}
 .dedale-root .ov .sub{text-align:center}
