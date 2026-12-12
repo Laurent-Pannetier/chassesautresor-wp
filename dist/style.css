@@ -20678,6 +20678,8 @@ body.auth-gate {
 /* Couleurs du site pour le livre. Le script de construction ne touche pas ce fichier.
    Le mode sombre reprend la nuit du site, le mode clair reprend le jour du shell. */
 .dedale-root.dedale-root {
+  text-align: left;
+  hyphens: manual;
   --bg: var(--color-background);
   --ink: var(--color-text-primary);
   --mut: var(--color-text-muted);
@@ -20735,16 +20737,34 @@ body.auth-gate {
   padding: 2.75rem 1.5rem 2rem;
 }
 
-.dedale-root.dedale-root .text,
-.dedale-root.dedale-root .body,
-.dedale-root.dedale-root .choices button,
 .dedale-root.dedale-root .box,
-.dedale-root.dedale-root .msg {
-  overflow-wrap: anywhere;
+.dedale-root.dedale-root .box p,
+.dedale-root.dedale-root .panel,
+.dedale-root.dedale-root .panel p,
+.dedale-root.dedale-root .secret p {
+  text-align: left;
+  hyphens: manual;
+  overflow-wrap: break-word;
+}
+
+.dedale-root.dedale-root .inv li > span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dedale-root.dedale-root .inv li button {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: -moz-max-content;
+  min-width: max-content;
+  white-space: nowrap;
+  hyphens: manual;
+  overflow-wrap: normal;
 }
 
 .dedale-root.dedale-root .choices button {
   white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .dedale-root.dedale-root .text p:first-of-type::first-letter {

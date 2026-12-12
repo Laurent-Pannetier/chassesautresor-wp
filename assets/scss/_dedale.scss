@@ -2,6 +2,8 @@
    Le mode sombre reprend la nuit du site, le mode clair reprend le jour du shell. */
 
 .dedale-root.dedale-root {
+  text-align: left;
+  hyphens: manual;
   --bg: var(--color-background);
   --ink: var(--color-text-primary);
   --mut: var(--color-text-muted);
@@ -33,15 +35,104 @@
   color-scheme: light;
 }
 
+.dedale-root.dedale-root,
+.dedale-root.dedale-root main,
+.dedale-root.dedale-root .page,
+.dedale-root.dedale-root .body,
+.dedale-root.dedale-root .box,
+.dedale-root.dedale-root .choices,
+.dedale-root.dedale-root .text,
+.dedale-root.dedale-root .text p,
+.dedale-root.dedale-root .msg {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.dedale-root.dedale-root main {
+  width: min(100%, 77.5rem);
+}
+
+.dedale-root.dedale-root .page {
+  overflow: clip;
+}
+
+.dedale-root.dedale-root .body {
+  padding: 2.75rem 1.5rem 2rem;
+}
+
+.dedale-root.dedale-root .box,
+.dedale-root.dedale-root .box p,
+.dedale-root.dedale-root .panel,
+.dedale-root.dedale-root .panel p,
+.dedale-root.dedale-root .secret p {
+  text-align: left;
+  hyphens: manual;
+  overflow-wrap: break-word;
+}
+
+.dedale-root.dedale-root .inv li > span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dedale-root.dedale-root .inv li button {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: max-content;
+  white-space: nowrap;
+  hyphens: manual;
+  overflow-wrap: normal;
+}
+
+.dedale-root.dedale-root .choices button {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.dedale-root.dedale-root .text p:first-of-type::first-letter {
+  float: left;
+  font-size: 2.6em;
+  line-height: 1;
+  padding: 0.08em 0.15em 0 0;
+}
+
 .dedale-root.dedale-root > header {
   padding-right: 12.5rem;
 }
 
-.dedale-root .text,
-.dedale-root .body {
-  overflow-wrap: anywhere;
+.dedale-root.dedale-root .ov.on {
+  z-index: 100003;
 }
 
-.dedale-root .ov {
-  z-index: 80;
+body:has(.dedale-root) .galerie-enigme__home,
+body:has(.dedale-root) .enigme-edit-toggle--desktop,
+body:has(.dedale-root) .enigme-mobile-edit {
+  z-index: 100002;
+  border: 1px solid var(--color-primary);
+}
+
+body:has(.dedale-root) .galerie-enigme__home,
+body:has(.dedale-root) .enigme-edit-toggle--desktop {
+  top: calc(0.75rem + env(safe-area-inset-top, 0px));
+}
+
+body.admin-bar:has(.dedale-root) .galerie-enigme__home,
+body.admin-bar:has(.dedale-root) .enigme-edit-toggle--desktop {
+  top: calc(32px + 0.75rem);
+}
+
+body.admin-bar .dedale-root.dedale-root > header {
+  top: 32px;
+}
+
+@media (max-width: 782px) {
+  body.admin-bar:has(.dedale-root) .galerie-enigme__home,
+  body.admin-bar:has(.dedale-root) .enigme-edit-toggle--desktop {
+    top: calc(46px + 0.75rem);
+  }
+
+  body.admin-bar .dedale-root.dedale-root > header {
+    top: 46px;
+  }
 }
