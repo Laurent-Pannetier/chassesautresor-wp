@@ -54,8 +54,7 @@ $focus_uid = isset($args['focus_uid']) ? (string) $args['focus_uid'] : '';
       <td><?= esc_html($login); ?></td>
       <td><?= esc_html($origin); ?></td>
       <?php
-      $options = $uid !== '' ? cta_prepare_masked_proposition_options($uid) : [];
-      echo cta_render_proposition_cell($uid !== '' ? '' : ($tent->reponse_saisie ?? ''), false, 39, $options);
+      echo cta_render_proposition_cell((string) ($tent->reponse_saisie ?? ''));
       ?>
       <td>
         <?php

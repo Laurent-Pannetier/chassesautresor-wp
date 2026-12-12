@@ -1,5 +1,17 @@
 /* Couleurs du site pour le livre. Le script de construction ne touche pas ce fichier.
-   Le mode sombre reprend la nuit du site, le mode clair reprend le jour du shell. */
+   Le mode sombre reprend la nuit du site, le mode clair reprend le jour du shell.
+
+   Ce fichier ne redessine pas le grimoire. Il ne change ni les tailles,
+   ni la lettrine, ni le médaillon. Il fait trois choses :
+   1. les couleurs du site (variables ci-dessous) ;
+   2. annuler ce que le site impose à toute énigme (texte centré,
+      titres en capitales, césure au milieu des mots) ;
+   3. garder le texte dans le cadre doré, et Accueil hors du bandeau.
+
+   Le livre calcule son retrait horizontal en vw, comme s'il occupait
+   toute la fenêtre. Ici la page est une colonne. Sans un plancher,
+   la lettrine (qui déborde d'environ 1.4rem à gauche de sa ligne)
+   traverse le filet d'or. Ne pas retirer ce plancher. */
 
 .dedale-root.dedale-root {
   text-align: left;
@@ -55,6 +67,11 @@
 
 .dedale-root.dedale-root .page {
   overflow: clip;
+}
+
+.dedale-root.dedale-root .body {
+  padding-left: 2.75rem;
+  padding-right: 2.75rem;
 }
 
 .dedale-root.dedale-root h1,
