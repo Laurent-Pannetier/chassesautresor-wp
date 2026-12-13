@@ -745,6 +745,8 @@ msgid "Afficher les statistiques"
 msgstr ""
 
 #: inc/enigme/affichage.php:651
+#: template-parts/common/edition-animation.php:536
+#: template-parts/common/edition-animation.php:541
 msgid "Indices"
 msgstr ""
 
@@ -1830,12 +1832,6 @@ msgstr ""
 msgid "Indices pour %s"
 msgstr ""
 
-#: template-parts/common/edition-animation.php:456
-#: template-parts/common/edition-animation.php:462
-#, php-format
-msgid "Indices pour toute la chasse %s"
-msgstr ""
-
 #: template-parts/common/edition-animation.php:493
 msgid "Sécurité des PDF de solution"
 msgstr ""
@@ -1904,7 +1900,7 @@ msgid "Texte"
 msgstr ""
 
 #: template-parts/common/indices-table.php:66
-msgid "Indice pour"
+msgid "Concerne"
 msgstr ""
 
 #: template-parts/common/indices-table.php:67

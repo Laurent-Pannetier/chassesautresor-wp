@@ -165,9 +165,10 @@
             select.appendChild(opt);
           });
           select.value = select.querySelector('option[value="' + selected + '"]') ? selected : '0';
-          select.disabled = locked;
+          var freezeStep = locked && isEdit;
+          select.disabled = freezeStep;
           if (lockNote) {
-            lockNote.hidden = !locked;
+            lockNote.hidden = !freezeStep;
             lockNote.textContent = indicesCreate.texts.stepLocked || '';
           }
           loadPrerequisites(scopeType(), riddleId || scopeId(), btn.dataset.indiceId || '');
@@ -410,6 +411,10 @@
       e.preventDefault();
       var form = e.target;
       var data = new FormData(form);
+      var stepSelect = form.querySelector('select[name="indice_etape_linked"]');
+      if (stepSelect && stepSelect.disabled) {
+        data.set('indice_etape_linked', stepSelect.value || '0');
+      }
       data.append('nonce', indicesCreate.nonce || '');
       validateBtn.disabled = true;
       stateMessage.textContent = '';

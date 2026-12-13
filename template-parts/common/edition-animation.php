@@ -533,12 +533,12 @@ if ($objet_type === 'chasse') {
           <h3
             id="<?= esc_attr($objet_type); ?>-section-indices"
             data-titre-enigme="<?= esc_attr__('Indices pour %s', 'chassesautresor-com'); ?>"
-            data-titre-chasse="<?= esc_attr__('Indices pour toute la chasse %s', 'chassesautresor-com'); ?>"
+            data-titre-chasse="<?= esc_attr__('Indices', 'chassesautresor-com'); ?>"
             data-enigme-title="<?= esc_attr($enigme_title); ?>"
             data-chasse-title="<?= esc_attr($chasse_title); ?>"
           >
             <?php if ($indices_objet_type === 'chasse') : ?>
-              <?= esc_html(sprintf(__('Indices pour toute la chasse %s', 'chassesautresor-com'), $chasse_title)); ?>
+              <?= esc_html__('Indices', 'chassesautresor-com'); ?>
             <?php else : ?>
               <?= esc_html(sprintf(__('Indices pour %s', 'chassesautresor-com'), $enigme_title)); ?>
             <?php endif; ?>

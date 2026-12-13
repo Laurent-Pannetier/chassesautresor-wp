@@ -63,7 +63,7 @@ if (empty($indices)) {
             <th><?= esc_html__('Date', 'chassesautresor-com'); ?></th>
             <th><?= esc_html__('Indice', 'chassesautresor-com'); ?></th>
             <th class="indice-text"><?= esc_html__('Texte', 'chassesautresor-com'); ?></th>
-            <th><?= esc_html__('Indice pour', 'chassesautresor-com'); ?></th>
+            <th><?= esc_html__('Concerne', 'chassesautresor-com'); ?></th>
             <th class="indice-actions"><?= esc_html__('Action', 'chassesautresor-com'); ?></th>
         </tr>
     </thead>
