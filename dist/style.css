@@ -20685,11 +20685,16 @@ body.auth-gate {
    - les règles du site qui s'appliquent quand même, parce que le livre
      ne les redit pas : texte centré des énigmes, titres en capitales,
      césure, marges des titres, des paragraphes et des listes ;
-   - Accueil et la roue, au-dessus du bandeau, pour qu'ils restent
-     visibles sans changer le retrait du livre.
+   - le livre collé aux bords de l'écran : la colonne du site ajoute
+     un retrait que l'artefact n'a pas ;
+   - Accueil et la roue, par-dessus le coin du bandeau. Sur un petit
+     écran, Accueil n'est que la flèche, et le bandeau garde juste
+     assez de place à droite pour ne pas passer dessous.
 
-   Ne pas ajouter ici de retrait, de largeur, de flex, de taille
-   de police, ni de coupure de mot. Ces valeurs sont celles du livre. */
+   Ne pas ajouter de retrait au texte, de largeur, de flex, de taille
+   de police, ni de coupure de mot. Ces valeurs sont celles du livre.
+   Ne pas descendre le bandeau pour dégager Accueil : ça laisse un
+   vide au-dessus du titre. */
 .dedale-root.dedale-root {
   --bg: var(--color-background);
   --ink: var(--color-text-primary);
@@ -20760,8 +20765,13 @@ body.auth-gate {
   margin: 0;
 }
 
-.dedale-root.dedale-root > header {
-  top: calc(3.1rem + env(safe-area-inset-top, 0px));
+body:has(.dedale-root) .app-shell #content.site-content {
+  padding: 0;
+}
+
+body:has(.dedale-root) .page-enigme.page-enigme--reader {
+  gap: 0;
+  margin-top: 0;
 }
 
 .dedale-root.dedale-root .ov.on {
@@ -20781,20 +20791,58 @@ body:has(.dedale-root) .enigme-edit-toggle--desktop {
 }
 
 body.admin-bar:has(.dedale-root) .galerie-enigme__home,
-body.admin-bar:has(.dedale-root) .enigme-edit-toggle--desktop {
+body.admin-bar:has(.dedale-root) .enigme-edit-toggle--desktop,
+body.admin-bar:has(.dedale-root) .enigme-mobile-header--no-back {
   top: calc(32px + 0.75rem);
 }
 
 body.admin-bar .dedale-root.dedale-root > header {
-  top: calc(32px + 3.1rem);
+  top: 32px;
 }
 
+@media not all and (min-width: 1024px) {
+  body:has(.dedale-root) .galerie-enigme__home-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  body:has(.dedale-root) .galerie-enigme__home {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+    right: calc(0.5rem + env(safe-area-inset-right, 0px));
+  }
+  body:has(.dedale-root) .enigme-mobile-header--no-back {
+    position: fixed;
+    z-index: 100002;
+    top: calc(0.75rem + env(safe-area-inset-top, 0px));
+    right: calc(3.4rem + env(safe-area-inset-right, 0px));
+    margin: 0;
+    padding: 0;
+    background: transparent;
+  }
+  .dedale-root.dedale-root > header {
+    padding-right: calc(3.4rem + env(safe-area-inset-right, 0px));
+  }
+  body:has(.enigme-mobile-header) .dedale-root.dedale-root > header {
+    padding-right: calc(6.2rem + env(safe-area-inset-right, 0px));
+  }
+}
 @media (max-width: 782px) {
   body.admin-bar:has(.dedale-root) .galerie-enigme__home,
-  body.admin-bar:has(.dedale-root) .enigme-edit-toggle--desktop {
+  body.admin-bar:has(.dedale-root) .enigme-edit-toggle--desktop,
+  body.admin-bar:has(.dedale-root) .enigme-mobile-header--no-back {
     top: calc(46px + 0.75rem);
   }
   body.admin-bar .dedale-root.dedale-root > header {
-    top: calc(46px + 3.1rem);
+    top: 46px;
   }
 }
