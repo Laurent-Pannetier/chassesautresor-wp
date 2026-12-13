@@ -7570,40 +7570,20 @@ body.shell-edition .edition-tab.active:focus-visible {
 }
 .zone-indices .indice-display:not(:empty) {
   display: block;
-  width: 100%;
-  box-sizing: border-box;
   margin-top: var(--space-md);
-  margin-bottom: var(--space-md);
   position: relative;
-  padding: var(--space-sm) 2.75rem var(--space-sm) var(--space-sm);
+  padding: var(--space-sm);
   border: 1px solid var(--color-gris-3);
   border-radius: 4px;
   text-align: left;
 }
 .zone-indices .indice-display .indice-close {
   position: absolute;
-  z-index: 2;
   top: var(--space-xs);
   right: var(--space-xs);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  padding: 0;
-  color: var(--color-text-primary);
-  background-color: var(--color-background);
-  border: 1px solid var(--color-gris-3);
-  border-radius: 4px;
-  line-height: 1;
-  font-size: 1.25rem;
+  background: none;
+  border: 0;
   cursor: pointer;
-}
-.zone-indices .indice-display .indice-contenu__texte p {
-  margin: 0;
-}
-.zone-indices .indice-display .indice-contenu__texte p + p {
-  margin-top: 0.5em;
 }
 .zone-indices .zone-indices-line {
   display: flex;
@@ -9561,63 +9541,21 @@ form.is-reply-widget.is-immersive-open:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-/* Lecture webtoon : la colonne de jeu fait l’écran, pas la largeur des indices.
-   Sans largeur imposée, le flex se cale sur les 36 rem de la réponse et la
-   planche reste un bloc étroit à gauche. */
-body:has(.page-enigme--reader) .app-main {
-  width: 100vw;
-  max-width: 100vw;
-  min-width: 0;
-  align-self: stretch;
-}
-
-body:has(.page-enigme--reader) #page,
-body:has(.page-enigme--reader) #content.site-content,
-body:has(.page-enigme--reader) .ast-container,
-body:has(.page-enigme--reader) #primary,
-body:has(.page-enigme--reader) .site-main,
-body:has(.page-enigme--reader) .enigme-wrapper,
-body:has(.page-enigme--reader) .enigme-layout {
-  align-self: stretch;
-  width: 100%;
-  max-width: none;
-  min-width: 0;
-  margin-left: 0;
-  margin-right: 0;
-}
-
-body:has(.page-enigme--reader) #content.site-content,
-body:has(.page-enigme--reader) .enigme-layout {
-  padding-left: 0;
-  padding-right: 0;
-}
-
+/* Lecture webtoon : colonne 1380 px, bords à bord sous cette largeur, défilement de page. */
 .page-enigme.page-enigme--reader {
-  align-self: stretch;
-  align-items: stretch;
-  width: 100%;
-  max-width: none;
-  min-width: 0;
-  margin: 0;
-  padding-inline: 0;
   gap: 48px;
+  margin-top: 0;
 }
 
 body:has(.page-enigme--reader) .app-topbar {
   display: none;
 }
 
-.page-enigme.page-enigme--reader .enigme-header,
-.page-enigme.page-enigme--reader .hero-visuel,
-.page-enigme.page-enigme--reader .contenu-principal {
-  align-self: center;
-  width: min(100%, 1380px);
-  max-width: 1380px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
 .page-enigme.page-enigme--reader .hero-visuel {
+  width: min(100vw, 1380px);
+  max-width: 1380px;
+  margin-left: calc(50% - min(50vw, 690px));
+  margin-right: calc(50% - min(50vw, 690px));
   border-radius: 0;
   box-shadow: none;
   background: transparent;
@@ -9753,7 +9691,6 @@ body:has(.page-enigme--reader) .app-topbar {
   display: block;
   width: 100%;
   max-width: 100%;
-  min-width: 0;
   height: auto;
   max-height: none;
   margin: 0;
@@ -9835,7 +9772,6 @@ body:has(.page-enigme--reader) {
 .page-enigme.page-enigme--reader .participation {
   width: min(100%, 36rem);
   max-width: 36rem;
-  min-width: 0;
   margin-inline: auto;
   padding: 0;
   border: 0;
@@ -9856,10 +9792,7 @@ body:has(.page-enigme--reader) {
 .page-enigme.page-enigme--reader .participation-dock > .zone-reponse,
 .page-enigme.page-enigme--reader .participation-dock > .zone-indices {
   flex: 0 0 auto;
-  align-self: stretch;
-  width: auto;
-  max-width: 100%;
-  min-width: 0;
+  width: 100%;
 }
 
 .page-enigme.page-enigme--reader .participation-dock > .zone-reponse {
@@ -9902,18 +9835,8 @@ body:has(.page-enigme--reader) {
 .page-enigme.page-enigme--reader .riddle-player-step {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-md);
-  min-width: 0;
+  align-items: center;
   text-align: center;
-}
-
-.page-enigme.page-enigme--reader .zone-indices,
-.page-enigme.page-enigme--reader .riddle-player-step > .zone-indices {
-  align-self: stretch;
-  width: auto;
-  max-width: 100%;
-  min-width: 0;
 }
 
 .page-enigme.page-enigme--reader .riddle-player-step__content,

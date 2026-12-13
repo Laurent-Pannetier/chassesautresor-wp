@@ -450,10 +450,6 @@ msgstr ""
 msgid "Indice #%d"
 msgstr ""
 
-#, php-format
-msgid "Indice %d"
-msgstr ""
-
 #: inc/edition/edition-core.php:157
 #: inc/edition/edition-core.php:196
 msgid "liée à"

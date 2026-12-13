@@ -342,7 +342,7 @@
     },
     {
       "file": "wp-content/plugins/chassesautresor-core/src/Progress/RiddlePlayerPanelRenderer.php",
-      "line": 435,
+      "line": 434,
       "icons": [
         "check",
         "lightbulb"
@@ -350,7 +350,7 @@
     },
     {
       "file": "wp-content/plugins/chassesautresor-core/src/Progress/RiddlePlayerPanelRenderer.php",
-      "line": 521,
+      "line": 520,
       "icons": [
         "check",
         "hourglass",

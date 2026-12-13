@@ -449,10 +449,6 @@ msgstr "Select a riddle"
 msgid "Indice #%d"
 msgstr "Hint #%d"
 
-#, php-format
-msgid "Indice %d"
-msgstr "Hint %d"
-
 #: inc/edition/edition-core.php:157 inc/edition/edition-core.php:196
 msgid "liée à"
 msgstr "linked to"
