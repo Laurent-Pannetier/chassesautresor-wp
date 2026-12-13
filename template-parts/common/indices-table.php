@@ -23,6 +23,9 @@ $count_total  = isset($args['count_total']) ? (int) $args['count_total'] : 0;
 $count_chasse = isset($args['count_chasse']) ? (int) $args['count_chasse'] : 0;
 $count_enigme = isset($args['count_enigme']) ? (int) $args['count_enigme'] : 0;
 $toggle       = $args['toggle'] ?? null;
+$order_ids    = isset($args['order_ids']) && is_array($args['order_ids'])
+    ? array_values(array_filter(array_map('intval', $args['order_ids'])))
+    : [];
 
 if (empty($indices)) {
     $titre = get_the_title($objet_id);
@@ -57,7 +60,7 @@ if (empty($indices)) {
 </div>
 <?php endif; ?>
 
-<table class="stats-table indices-table">
+<table class="stats-table indices-table" data-order-ids="<?= esc_attr(implode(',', $order_ids)); ?>">
     <thead>
         <tr>
             <th><?= esc_html__('Date', 'chassesautresor-com'); ?></th>
@@ -140,6 +143,7 @@ if (empty($indices)) {
             }
 
             $cible_type  = get_field('indice_cible_type', $indice->ID) === 'enigme' ? 'enigme' : 'chasse';
+            $linked_id   = 0;
             $cible_label = $cible_type === 'enigme'
                 ? __('Énigme', 'chassesautresor-com')
                 : __('Chasse', 'chassesautresor-com');
@@ -169,8 +173,19 @@ if (empty($indices)) {
                 $cible_label = __('Étape', 'chassesautresor-com');
                 $linked_html = '<span>' . esc_html((string) get_the_title($step_id)) . '</span>';
             }
+            $group_id = $enigme_id;
+            if ($cible_type !== 'enigme') {
+                if (is_object($linked_id) && isset($linked_id->ID)) {
+                    $group_id = (int) $linked_id->ID;
+                } elseif (is_numeric($linked_id)) {
+                    $group_id = (int) $linked_id;
+                } else {
+                    $group_id = 0;
+                }
+            }
+            $order_group = ($cible_type === 'enigme' ? 'enigme:' : 'chasse:') . $group_id;
         ?>
-        <tr>
+        <tr data-indice-id="<?= esc_attr((string) $indice->ID); ?>" data-order-group="<?= esc_attr($order_group); ?>">
             <td>
                 <div><?= esc_html($date_value); ?></div>
                 <div><?= esc_html(sprintf(__('à %s', 'chassesautresor-com'), $time_value)); ?></div>
@@ -186,6 +201,15 @@ if (empty($indices)) {
             </td>
             <td class="indice-actions">
                 <div class="indice-action-buttons">
+                    <button
+                        type="button"
+                        class="indice-reorder-handle"
+                        draggable="true"
+                        title="<?= esc_attr__('Glisser pour changer l’ordre', 'chassesautresor-com'); ?>"
+                        aria-label="<?= esc_attr__('Glisser pour changer l’ordre', 'chassesautresor-com'); ?>"
+                    >
+                        <span aria-hidden="true">⋮⋮</span>
+                    </button>
                     <button
                         type="button"
                         class="badge-action edit"

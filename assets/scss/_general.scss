@@ -377,7 +377,22 @@ button.participant-hints {
 .indices-table .indice-action-buttons {
   display: flex;
   justify-content: center;
+  align-items: center;
   flex-wrap: nowrap;
+}
+
+.indices-table .indice-reorder-handle {
+  cursor: grab;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0 0.35rem 0 0;
+  font: inherit;
+  line-height: 1;
+}
+
+.indices-table tr.is-dragging {
+  opacity: 0.45;
 }
 
 .indices-table-header,

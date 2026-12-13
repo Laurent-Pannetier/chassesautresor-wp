@@ -451,6 +451,10 @@ msgstr "Sélectionner une image"
 msgid "Indice #%d"
 msgstr "Indice #%d"
 
+#, php-format
+msgid "Indice %d"
+msgstr "Indice %d"
+
 #: inc/edition/edition-core.php:157 inc/edition/edition-core.php:196
 msgid "liée à"
 msgstr "liée à"
@@ -3321,3 +3325,7 @@ msgstr "Connectez-vous pour accéder aux énigmes."
 #: template-parts/shell/sidebar.php
 msgid "Chasse et énigmes"
 msgstr "Chasse et énigmes"
+
+#: template-parts/common/indices-table.php
+msgid "Glisser pour changer l’ordre"
+msgstr "Glisser pour changer l’ordre"

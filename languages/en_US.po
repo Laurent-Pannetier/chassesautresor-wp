@@ -449,6 +449,10 @@ msgstr "Select a riddle"
 msgid "Indice #%d"
 msgstr "Hint #%d"
 
+#, php-format
+msgid "Indice %d"
+msgstr "Hint %d"
+
 #: inc/edition/edition-core.php:157 inc/edition/edition-core.php:196
 msgid "liée à"
 msgstr "linked to"
@@ -3360,3 +3364,7 @@ msgstr "Log in to access the riddles."
 #: template-parts/shell/sidebar.php
 msgid "Chasse et énigmes"
 msgstr "Hunt and riddles"
+
+#: template-parts/common/indices-table.php
+msgid "Glisser pour changer l’ordre"
+msgstr "Drag to change the order"

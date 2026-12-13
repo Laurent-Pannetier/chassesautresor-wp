@@ -93,6 +93,11 @@ $trophy_count = $logged_in && function_exists('cat_user_trophy_count')
     </div>
     <?php if ($logged_in) : ?>
         <div class="app-topbar__meta">
+            <?php
+            if (function_exists('cta_shell_render_visitor_tools')) {
+                cta_shell_render_visitor_tools();
+            }
+            ?>
             <span class="app-topbar__team">
                 <span class="app-topbar__team-label"><?php esc_html_e('Équipe', 'chassesautresor-com'); ?></span>
                 <span class="app-topbar__team-value"><?php esc_html_e('solo', 'chassesautresor-com'); ?></span>
@@ -138,6 +143,11 @@ $trophy_count = $logged_in && function_exists('cat_user_trophy_count')
         </div>
     <?php else : ?>
         <div class="app-topbar__meta">
+            <?php
+            if (function_exists('cta_shell_render_visitor_tools')) {
+                cta_shell_render_visitor_tools();
+            }
+            ?>
             <a class="app-topbar__login" href="<?php echo esc_url($login_url); ?>">
                 <?php esc_html_e('Connexion', 'chassesautresor-com'); ?>
             </a>

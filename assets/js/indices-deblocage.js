@@ -97,6 +97,43 @@ document.addEventListener('DOMContentLoaded', function () {
     tickCountdowns();
   }
 
+  function zoneMatches(node, item) {
+    if (!node || !item || (item.scope || '') !== (node.dataset.hintScope || '')) {
+      return false;
+    }
+    if (item.etape_id && String(node.dataset.etapeId || '') !== String(item.etape_id)) {
+      return false;
+    }
+    if (item.enigme_id && String(node.dataset.enigmeId || '') !== String(item.enigme_id)) {
+      return false;
+    }
+    if (item.chasse_id && String(node.dataset.chasseId || '') !== String(item.chasse_id)) {
+      return false;
+    }
+    return true;
+  }
+
+  function applyHintRefresh(fallbackZone, data) {
+    var zones = data && data.hint_zones;
+    if (zones && zones.length) {
+      var nodes = document.querySelectorAll('.zone-indices');
+      zones.forEach(function (item) {
+        if (!item || !item.html) {
+          return;
+        }
+        for (var i = 0; i < nodes.length; i++) {
+          if (zoneMatches(nodes[i], item)) {
+            replaceHintLists(nodes[i], item.html);
+          }
+        }
+      });
+      return;
+    }
+    if (data && data.hints_html) {
+      replaceHintLists(fallbackZone, data.hints_html);
+    }
+  }
+
   function errorCode(data) {
     if (typeof data === 'string') {
       return data;
@@ -154,11 +191,9 @@ document.addEventListener('DOMContentLoaded', function () {
               solde.textContent = indicesUnlock.texts.solde + ' : ' + res.data.points + ' ' + indicesUnlock.texts.pts;
             }
           }
-          if (res.data.hints_html) {
-            replaceHintLists(zone, res.data.hints_html);
-          }
-        } else if (errorCode(res.data) === 'indice_indisponible' && res.data && res.data.hints_html) {
-          replaceHintLists(zone, res.data.hints_html);
+          applyHintRefresh(zone, res.data);
+        } else if (errorCode(res.data) === 'indice_indisponible') {
+          applyHintRefresh(zone, res.data);
         } else if (container) {
           displayContent(container, '<p>' + indicesUnlock.texts.unavailable + '</p>');
         }

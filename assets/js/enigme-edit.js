@@ -162,27 +162,6 @@ function initEnigmeEdit() {
   updateIndiceHeading(indicesWrapper?.dataset.objetType || 'enigme');
 
   // ==============================
-  // 🔀 Toggle indices table between enigme and chasse
-  // ==============================
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('.indices-toggle');
-    if (!btn || !indicesWrapper) return;
-    const isEnigme = indicesWrapper.dataset.objetType === 'enigme';
-    indicesWrapper.dataset.objetType = isEnigme ? 'chasse' : 'enigme';
-    indicesWrapper.dataset.objetId = isEnigme
-      ? indicesWrapper.dataset.chasseId
-      : indicesWrapper.dataset.enigmeId;
-    indicesWrapper.dataset.page = '1';
-    btn.textContent = isEnigme
-      ? wp.i18n.__('Voir les indices de cette énigme', 'chassesautresor-com')
-      : wp.i18n.__('Voir tous les indices de la chasse', 'chassesautresor-com');
-    updateIndiceHeading(indicesWrapper.dataset.objetType);
-    if (typeof window.reloadIndicesTable === 'function') {
-      window.reloadIndicesTable(indicesWrapper);
-    }
-  });
-
-  // ==============================
   // 🏷️ Titre dynamique du tableau des solutions
   // ==============================
   solutionHeading = document.getElementById('enigme-section-solutions');

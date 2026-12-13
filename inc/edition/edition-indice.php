@@ -112,6 +112,7 @@ add_filter('chassesautresor_render_hint_card', 'rendre_carte_indices', 10, 2);
  * @param object[] $hints
  * @param array{total:int,hunt:int,riddle:int} $counts
  * @param array<string, mixed>|null $toggle
+ * @param int[] $orderIds
  */
 function rendre_table_indices(
     string $html,
@@ -121,7 +122,8 @@ function rendre_table_indices(
     string $targetType,
     int $targetId,
     array $counts,
-    ?array $toggle
+    ?array $toggle = null,
+    array $orderIds = []
 ): string {
     ob_start();
     get_template_part('template-parts/common/indices-table', null, [
@@ -134,8 +136,9 @@ function rendre_table_indices(
         'count_chasse' => $counts['hunt'],
         'count_enigme' => $counts['riddle'],
         'toggle' => $toggle,
+        'order_ids' => $orderIds,
     ]);
 
     return (string) ob_get_clean();
 }
-add_filter('chassesautresor_render_hint_table', 'rendre_table_indices', 10, 9);
+add_filter('chassesautresor_render_hint_table', 'rendre_table_indices', 10, 10);

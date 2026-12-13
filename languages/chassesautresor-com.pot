@@ -450,6 +450,10 @@ msgstr ""
 msgid "Indice #%d"
 msgstr ""
 
+#, php-format
+msgid "Indice %d"
+msgstr ""
+
 #: inc/edition/edition-core.php:157
 #: inc/edition/edition-core.php:196
 msgid "liée à"
@@ -3044,4 +3048,8 @@ msgstr ""
 
 #: inc/edition/edition-chasse.php:784
 msgid "Votre chasse a été supprimée. Vous pouvez en créer une nouvelle quand vous le souhaitez."
+msgstr ""
+
+#: template-parts/common/indices-table.php
+msgid "Glisser pour changer l’ordre"
 msgstr ""

@@ -262,37 +262,15 @@ if ($objet_type === 'chasse') {
 
         <?php if ($objet_type !== 'organisateur') : ?>
           <?php
-          $par_page_indices = 5;
+          $par_page_indices = (new ChassesAuTresor\Core\Content\HintManagementService())->managementPageSize();
           $page_indices     = 1;
 
           $indices_objet_type = $objet_type;
           $indices_objet_id   = $objet_id;
           $chasse_id          = 0;
-          $has_enigme_indices = false;
 
           if ($objet_type === 'enigme') {
               $chasse_id = (int) recuperer_id_chasse_associee($objet_id);
-              $has_enigme_indices = function_exists('get_posts') ? count(get_posts([
-                  'post_type'   => 'indice',
-                  'post_status' => ['publish', 'pending', 'draft'],
-                  'fields'      => 'ids',
-                  'nopaging'    => true,
-                  'meta_query'  => [
-                      [
-                          'key'   => 'indice_cible_type',
-                          'value' => 'enigme',
-                      ],
-                      [
-                          'key'   => 'indice_enigme_linked',
-                          'value' => $objet_id,
-                      ],
-                  ],
-              ])) > 0 : false;
-
-              if (!$has_enigme_indices && $chasse_id) {
-                  $indices_objet_type = 'chasse';
-                  $indices_objet_id   = $chasse_id;
-              }
           }
 
           if ($indices_objet_type === 'chasse') {
@@ -348,10 +326,31 @@ if ($objet_type === 'chasse') {
               'meta_query'     => $meta,
           ];
 
-          $indices_query_args = apply_filters('chassesautresor/edition_animation_indices_query_args', $indices_query_args, $args);
-          $indices_query      = new WP_Query($indices_query_args);
-          $indices_list       = $indices_query->posts;
-          $pages_indices      = (int) $indices_query->max_num_pages;
+          $indices_query_args = apply_filters(
+              'chassesautresor/edition_animation_indices_query_args',
+              $indices_query_args,
+              $args
+          );
+          $id_args = $indices_query_args;
+          $id_args['fields'] = 'ids';
+          $id_args['nopaging'] = true;
+          unset($id_args['paged'], $id_args['posts_per_page'], $id_args['orderby'], $id_args['order']);
+          $order_ids = function_exists('get_posts') ? get_posts($id_args) : [];
+          $order_ids = (new ChassesAuTresor\Core\Content\HintDisplayOrder())->sort(
+              is_array($order_ids) ? $order_ids : []
+          );
+          $pages_indices = $par_page_indices > 0
+              ? (int) ceil(count($order_ids) / $par_page_indices)
+              : 0;
+          $page_ids = array_slice($order_ids, ($page_indices - 1) * $par_page_indices, $par_page_indices);
+          $indices_query = new WP_Query([
+              'post_type' => 'indice',
+              'post_status' => ['publish', 'pending', 'draft'],
+              'post__in' => $page_ids !== [] ? $page_ids : [0],
+              'orderby' => 'post__in',
+              'posts_per_page' => max(1, count($page_ids)),
+          ]);
+          $indices_list = $indices_query->posts;
 
           if ($indices_objet_type === 'chasse') {
               $count_chasse = function_exists('get_posts') ? count(get_posts([
@@ -543,7 +542,7 @@ if ($objet_type === 'chasse') {
               <?= esc_html(sprintf(__('Indices pour %s', 'chassesautresor-com'), $enigme_title)); ?>
             <?php endif; ?>
           </h3>
-          <div class="liste-indices" data-page="1" data-pages="<?= esc_attr($pages_indices); ?>" data-objet-type="<?= esc_attr($indices_objet_type); ?>" data-objet-id="<?= esc_attr($indices_objet_id); ?>" data-enigme-id="<?= esc_attr($objet_id); ?>" data-chasse-id="<?= esc_attr($chasse_id); ?>" data-ajax-url="<?= esc_url(admin_url('admin-ajax.php')); ?>" data-has-enigme-indices="<?= esc_attr($has_enigme_indices ? '1' : '0'); ?>">
+          <div class="liste-indices" data-page="1" data-pages="<?= esc_attr($pages_indices); ?>" data-objet-type="<?= esc_attr($indices_objet_type); ?>" data-objet-id="<?= esc_attr($indices_objet_id); ?>" data-enigme-id="<?= esc_attr($objet_id); ?>" data-chasse-id="<?= esc_attr($chasse_id); ?>" data-ajax-url="<?= esc_url(admin_url('admin-ajax.php')); ?>">
             <?php
             get_template_part('template-parts/common/indices-table', null, [
                 'indices'      => $indices_list,
@@ -554,11 +553,8 @@ if ($objet_type === 'chasse') {
                 'count_total'  => $count_total,
                 'count_chasse' => $count_chasse,
                 'count_enigme' => $count_enigme,
-                'toggle'       => $has_enigme_indices ? [
-                    'chasse_id' => $chasse_id,
-                    'enigme_id' => $objet_id,
-                    'label'     => __('Voir tous les indices de la chasse', 'chassesautresor-com'),
-                ] : null,
+                'toggle'       => null,
+                'order_ids'    => $order_ids,
             ]);
             ?>
           </div>

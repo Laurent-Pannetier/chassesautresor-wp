@@ -38,13 +38,13 @@ body.accueil-fullscreen {
 .home.cat-single-hunt.has-hero .bandeau-hero--latest-chasse {
     position: relative;
     top: auto;
-    height: auto;
-    min-height: 100svh;
+    height: calc(100svh - var(--shell-topbar-height));
+    min-height: calc(100svh - var(--shell-topbar-height));
 }
 
 .home.cat-single-hunt.has-hero .hero-overlay {
-    height: 100svh;
-    min-height: 100svh;
+    height: calc(100svh - var(--shell-topbar-height));
+    min-height: calc(100svh - var(--shell-topbar-height));
     border-radius: 0;
     background-color: rgba(6, 10, 31, 0.45);
 }
@@ -52,6 +52,20 @@ body.accueil-fullscreen {
 .home.cat-single-hunt.has-hero #content,
 .home.cat-single-hunt.has-hero .homepage-hero-wrapper + #content {
     padding-top: 0;
+}
+
+body.admin-bar.home.cat-single-hunt.has-hero .bandeau-hero--latest-chasse,
+body.admin-bar.home.cat-single-hunt.has-hero .hero-overlay {
+    height: calc(100svh - var(--shell-topbar-height) - 32px);
+    min-height: calc(100svh - var(--shell-topbar-height) - 32px);
+}
+
+@media (--bp-wp-admin) {
+    body.admin-bar.home.cat-single-hunt.has-hero .bandeau-hero--latest-chasse,
+    body.admin-bar.home.cat-single-hunt.has-hero .hero-overlay {
+        height: calc(100svh - var(--shell-topbar-height) - 46px);
+        min-height: calc(100svh - var(--shell-topbar-height) - 46px);
+    }
 }
 
 .hero-start {

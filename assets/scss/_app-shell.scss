@@ -122,6 +122,8 @@ body.app-shell-active #masthead {
 .app-topbar__hunt,
 .app-topbar__logout,
 .app-topbar__login,
+.app-topbar__rules,
+.app-topbar__tools,
 .app-nav-toggle,
 .app-frame,
 .app-main,
@@ -307,6 +309,13 @@ html[data-theme="day"] .app-topbar__hunt {
   margin-left: 0;
 }
 
+.app-topbar__tools {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 0.4rem;
+}
+
 .app-topbar__team,
 .app-topbar__player,
 .app-topbar__trophies {
@@ -460,6 +469,48 @@ img.avatar-pirate {
   background: var(--shell-accent);
   color: var(--shell-accent-text);
   font-size: 0.9rem;
+}
+
+.app-topbar__rules {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.15rem;
+  padding: 0 0.55rem;
+  border: 1px solid var(--shell-border);
+  border-radius: 999px;
+  background: var(--shell-surface);
+  color: var(--shell-text);
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.app-topbar__rules-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 1.05rem;
+  height: 1.05rem;
+  color: var(--shell-icon-rules);
+}
+
+.app-topbar__rules-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.app-topbar__rules-label {
+  display: none;
+}
+
+.app-topbar__rules.is-active,
+.app-topbar__rules[aria-current="page"] {
+  background: var(--shell-accent-soft);
+  color: var(--shell-accent-strong);
 }
 
 .app-frame {
@@ -698,6 +749,18 @@ img.avatar-pirate {
   display: inline-flex;
   width: 0.95rem;
   height: 0.95rem;
+}
+
+.app-theme--compact {
+  display: inline-flex;
+  flex: 0 0 auto;
+  grid-template-columns: none;
+}
+
+.app-theme--compact .app-theme__option {
+  width: 2.15rem;
+  min-height: 2.15rem;
+  padding: 0;
 }
 
 .app-personal {
@@ -2037,6 +2100,56 @@ html[data-theme="day"] .home-enigmas-preserve {
   vertical-align: -0.05rem;
 }
 
+.progression-path {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progression-path__step {
+  display: flex;
+  flex: 1 1 2.75rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-width: 0;
+  max-width: 4.5rem;
+  padding: 0.35rem 0.15rem 0.3rem;
+  border-radius: 0.35rem;
+  background: var(--shell-track);
+  color: var(--shell-text);
+  text-align: center;
+}
+
+.progression-path__step--busy {
+  background: var(--shell-accent);
+  color: var(--shell-accent-text);
+}
+
+.progression-path__step--solved {
+  background: var(--shell-icon-rules);
+  color: var(--shell-accent-text);
+}
+
+.progression-path__count {
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.progression-path__label {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
 .progression-series__swatch--total {
   background: var(--shell-accent);
 }
@@ -2342,6 +2455,7 @@ html[data-theme="day"] .home-enigmas-preserve {
 }
 
 .app-topbar__login:focus-visible,
+.app-topbar__rules:focus-visible,
 .app-topbar__logout:focus-visible,
 .app-topbar__profile:focus-visible,
 .app-topbar__trophies:focus-visible,
@@ -2482,6 +2596,26 @@ html[data-theme="day"] .home-enigmas-preserve {
     min-height: 3rem;
     padding: 0.5rem 1.2rem;
     font-size: 1.15rem;
+  }
+
+  .app-topbar__rules {
+    min-height: 3rem;
+    padding: 0 1rem;
+    font-size: 1.05rem;
+  }
+
+  .app-topbar__rules-label {
+    display: inline;
+  }
+
+  .app-topbar__rules-icon {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+
+  .app-theme--compact .app-theme__option {
+    width: 3rem;
+    min-height: 3rem;
   }
 
   .team-stats__grid {

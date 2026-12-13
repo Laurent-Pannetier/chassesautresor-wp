@@ -162,10 +162,15 @@
   .indice-display {
     display: none;
 
+    /* La croix est une colonne à part : pas de position absolue, le texte
+       ne passe plus dessous. Pas de width en pourcentage : ça décale la planche. */
     &:not(:empty) {
-      display: block;
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      max-width: 100%;
       margin-top: var(--space-md);
-      position: relative;
       padding: var(--space-sm);
       border: 1px solid var(--color-gris-3);
       border-radius: 4px;
@@ -173,12 +178,37 @@
     }
 
     .indice-close {
-      position: absolute;
-      top: var(--space-xs);
-      right: var(--space-xs);
+      position: static;
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      margin: 0;
+      padding: 0;
       background: none;
       border: 0;
+      line-height: 1;
+      font-size: 1.25rem;
       cursor: pointer;
+    }
+
+    .indice-contenu {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .indice-contenu__texte {
+      overflow-wrap: break-word;
+    }
+
+    .indice-contenu__texte p {
+      margin: 0;
+    }
+
+    .indice-contenu__texte p + p {
+      margin-top: 0.5em;
     }
   }
 
@@ -2441,6 +2471,13 @@ body:has(.page-enigme--reader) {
   flex-direction: column;
   align-items: center;
   text-align: center;
+}
+
+.page-enigme.page-enigme--reader .riddle-player-step > .zone-indices {
+  align-self: stretch;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: var(--space-md);
 }
 
 .page-enigme.page-enigme--reader .riddle-player-step__content,

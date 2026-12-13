@@ -96,9 +96,6 @@ if ($riddleId <= 0 || $visibleIds === []) {
       <?php if (trim($content) !== '') : ?>
         <div class="riddle-player-step__content"><?= wp_kses_post($content); ?></div>
       <?php endif; ?>
-      <?php if ($stepHints !== '') : ?>
-        <?= $stepHints; ?>
-      <?php endif; ?>
       <?php if (!$completed && $stepId === $currentId) : ?>
         <?php
         $configuration = (new ChassesAuTresor\Core\Progress\AnswerWidgetConfigurationService())->forStep($stepId);
@@ -145,6 +142,9 @@ if ($riddleId <= 0 || $visibleIds === []) {
           <p class="riddle-step-click-form__feedback" role="status" aria-live="polite"></p>
         </form>
         <?php echo cat_reponse_launcher_close(); ?>
+      <?php endif; ?>
+      <?php if ($stepHints !== '') : ?>
+        <?= $stepHints; ?>
       <?php endif; ?>
     </article>
   <?php endforeach; ?>

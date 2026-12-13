@@ -148,11 +148,106 @@ function cta_shell_is_virtual_request(): bool
 }
 
 /**
- * The home navigation stays on the cockpit. An enigma page has its own menu.
+ * Cockpit navigation. An enigma page has its own menu. A visitor who has
+ * not joined the hunt — anonymous, or logged in but not engaged — gets the
+ * presentation shell instead: top bar only.
  */
 function cta_shell_shows_sidebar(): bool
 {
-    return cta_shell_is_enigma_page() === false;
+    if (cta_shell_is_enigma_page()) {
+        return false;
+    }
+
+    return cta_shell_visitor_needs_cockpit();
+}
+
+/**
+ * Engaged players, organizers and administrators keep the sidebar.
+ * Outside single-hunt mode the account shell stays as it is.
+ */
+function cta_shell_visitor_needs_cockpit(): bool
+{
+    if (!function_exists('cat_is_single_hunt_mode') || !cat_is_single_hunt_mode()) {
+        return true;
+    }
+
+    if (!function_exists('is_user_logged_in') || !is_user_logged_in()) {
+        return false;
+    }
+
+    if (!function_exists('cat_single_hunt_home_audience')) {
+        return true;
+    }
+
+    return cat_single_hunt_home_audience() !== 'presentation';
+}
+
+/**
+ * Day and night switch. Compact form drops the labels for the top bar.
+ */
+function cta_shell_render_theme_switch(bool $compact = false): void
+{
+    $theme = cta_shell_theme();
+    $class = 'app-theme' . ($compact ? ' app-theme--compact' : '');
+
+    echo '<div class="' . esc_attr($class) . '" role="group" aria-label="'
+        . esc_attr__('Thème', 'chassesautresor-com') . '">';
+
+    foreach (
+        [
+            'day' => __('Jour', 'chassesautresor-com'),
+            'night' => __('Nuit', 'chassesautresor-com'),
+        ] as $value => $label
+    ) {
+        $active = $theme === $value;
+        echo '<button type="button" class="app-theme__option' . ($active ? ' is-active' : '') . '"';
+        echo ' data-theme-value="' . esc_attr($value) . '"';
+        echo ' aria-pressed="' . ($active ? 'true' : 'false') . '">';
+        echo '<span class="app-theme__icon" aria-hidden="true">';
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        echo cta_shell_icon($value === 'day' ? 'sun' : 'moon');
+        echo '</span>';
+        if ($compact) {
+            echo '<span class="screen-reader-text">' . esc_html($label) . '</span>';
+        } else {
+            echo '<span>' . esc_html($label) . '</span>';
+        }
+        echo '</button>';
+    }
+
+    echo '</div>';
+}
+
+/**
+ * Theme switch and rules link shown when the sidebar is absent.
+ */
+function cta_shell_render_visitor_tools(): void
+{
+    if (cta_shell_shows_sidebar()) {
+        return;
+    }
+
+    $rulesUrl = function_exists('cta_shell_location_url')
+        ? cta_shell_location_url('reglement')
+        : (function_exists('home_url') ? home_url('/reglement/') : '/reglement/');
+    $current = function_exists('cta_shell_location_is_current')
+        && cta_shell_location_is_current('reglement');
+
+    echo '<div class="app-topbar__tools">';
+    cta_shell_render_theme_switch(true);
+    echo '<a class="app-topbar__rules' . ($current ? ' is-active' : '') . '" href="'
+        . esc_url($rulesUrl) . '"';
+    if ($current) {
+        echo ' aria-current="page"';
+    }
+    echo ' aria-label="' . esc_attr__('Règlement', 'chassesautresor-com') . '">';
+    echo '<span class="app-topbar__rules-icon" aria-hidden="true">';
+    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    echo cta_shell_icon('rules');
+    echo '</span>';
+    echo '<span class="app-topbar__rules-label">' . esc_html__('Règlement', 'chassesautresor-com') . '</span>';
+    echo '</a>';
+    echo '</div>';
 }
 
 /**
