@@ -52,6 +52,33 @@
         });
     }
 
+    function setAttemptsOpen(card, open) {
+      var toggle = card.querySelector("[data-riddle-attempts]");
+      var panel = card.querySelector("[data-riddle-attempts-panel]");
+      var panelRow = card.querySelector("[data-riddle-attempts-row]");
+      if (!panel || !panelRow) {
+        return;
+      }
+      card.classList.toggle("is-open", open);
+      if (toggle) {
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      panelRow.hidden = !open;
+      if (!open || panel.hasAttribute("data-loaded")) {
+        return;
+      }
+      panel.setAttribute("data-loaded", "true");
+      panel.setAttribute(
+        "data-riddle-id",
+        (toggle && toggle.getAttribute("data-riddle-attempts")) || "0"
+      );
+      request(
+        "cat_player_progression_attempts",
+        { riddle_id: panel.getAttribute("data-riddle-id"), page: 1 },
+        panel
+      );
+    }
+
     root.addEventListener("click", function (event) {
       var expand = event.target.closest("[data-ranking-expand]");
       if (expand) {
@@ -114,25 +141,20 @@
         return;
       }
 
+      var closeAttempts = event.target.closest("[data-riddle-attempts-close]");
+      if (closeAttempts) {
+        var closingCard = closeAttempts.closest(".progression-riddle");
+        if (closingCard) {
+          setAttemptsOpen(closingCard, false);
+        }
+        return;
+      }
+
       var toggle = event.target.closest("[data-riddle-attempts]");
       if (toggle) {
         var card = toggle.closest(".progression-riddle");
-        var panel = card ? card.querySelector("[data-riddle-attempts-panel]") : null;
-        var panelRow = card ? card.querySelector("[data-riddle-attempts-row]") : null;
-        if (!panel || !panelRow) {
-          return;
-        }
-        var expanded = toggle.getAttribute("aria-expanded") === "true";
-        toggle.setAttribute("aria-expanded", expanded ? "false" : "true");
-        panelRow.hidden = expanded;
-        if (!expanded && !panel.hasAttribute("data-loaded")) {
-          panel.setAttribute("data-loaded", "true");
-          panel.setAttribute("data-riddle-id", toggle.getAttribute("data-riddle-attempts") || "0");
-          request(
-            "cat_player_progression_attempts",
-            { riddle_id: panel.getAttribute("data-riddle-id"), page: 1 },
-            panel
-          );
+        if (card) {
+          setAttemptsOpen(card, toggle.getAttribute("aria-expanded") !== "true");
         }
         return;
       }

@@ -1273,7 +1273,8 @@ html[data-theme="day"] .home-enigmas-preserve {
 }
 
 .progression-riddle__status--resolue,
-.progression-riddle__status--terminee {
+.progression-riddle__status--terminee,
+.progression-riddle__status--consultee {
   color: var(--shell-accent-strong);
 }
 
@@ -1487,6 +1488,15 @@ html[data-theme="day"] .home-enigmas-preserve {
   margin-top: 0.8rem;
 }
 
+.progression-attempts__page {
+  min-width: 5.5rem;
+  color: var(--shell-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
 .progression-leaderboard__pager button,
 .equipe-ranking__pager button,
 .progression-attempts__pager button,
@@ -1560,11 +1570,6 @@ html[data-theme="day"] .home-enigmas-preserve {
 
 .progression-riddle__rank {
   font-weight: 800;
-}
-
-.progression-riddle__attempts {
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--shell-border);
 }
 
 .progression-attempts__table-wrap {
@@ -1958,10 +1963,67 @@ html[data-theme="day"] .home-enigmas-preserve {
   display: none !important;
 }
 
+.progression-riddle__attempts-wrap {
+  margin: 0 0.65rem 0.75rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--shell-accent) 28%, var(--shell-border));
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--shell-bg) 55%, var(--shell-surface));
+}
+
+.progression-riddle__attempts-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem 0.35rem;
+}
+
+.progression-riddle__attempts-title {
+  margin: 0;
+  color: var(--shell-muted);
+  font-size: var(--font-xs);
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.progression-riddle__attempts-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--shell-border);
+  border-radius: 999px;
+  background: var(--shell-surface-2);
+  color: var(--shell-text);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.progression-riddle__attempts-close:hover,
+.progression-riddle__attempts-close:focus-visible {
+  border-color: var(--shell-accent);
+  color: var(--shell-accent-strong);
+}
+
+.progression-data-table--riddles tbody.progression-riddle.is-open {
+  background: color-mix(in srgb, var(--shell-accent) 8%, var(--shell-surface));
+  box-shadow: inset 3px 0 0 var(--shell-accent);
+}
+
+.progression-riddle.is-open .progression-riddle__submissions {
+  border-color: transparent;
+  background: var(--shell-accent);
+  color: var(--shell-accent-text);
+}
+
 .progression-riddle__attempts {
-  padding: 0.85rem;
-  border-top: 1px solid var(--shell-border);
-  background: var(--shell-surface);
+  padding: 0 0.75rem 0.85rem;
+  background: transparent;
 }
 
 .equipe-performance__layout {
@@ -2651,6 +2713,15 @@ html[data-theme="day"] .home-enigmas-preserve {
     display: table-row-group;
   }
 
+  .progression-data-table--riddles tbody.progression-riddle.is-open .progression-riddle__row > *,
+  .progression-data-table--riddles tbody.progression-riddle.is-open .progression-riddle__attempts-row > * {
+    background: color-mix(in srgb, var(--shell-accent) 8%, var(--shell-surface));
+  }
+
+  .progression-data-table--riddles tbody.progression-riddle.is-open .progression-riddle__row > th {
+    box-shadow: inset 3px 0 0 var(--shell-accent);
+  }
+
   .progression-data-table--riddles tbody.progression-riddle + tbody.progression-riddle {
     border-top: 0;
   }
@@ -2693,20 +2764,18 @@ html[data-theme="day"] .home-enigmas-preserve {
   }
 
   .progression-data-table--riddles th:nth-child(3),
-  .progression-data-table--riddles th:nth-child(4),
-  .progression-data-table--riddles th:nth-child(7) {
+  .progression-data-table--riddles th:nth-child(4) {
     width: 9%;
     text-align: center;
   }
 
   .progression-data-table--riddles td:nth-child(3),
-  .progression-data-table--riddles td:nth-child(4),
-  .progression-data-table--riddles td:nth-child(7) {
+  .progression-data-table--riddles td:nth-child(4) {
     text-align: center;
   }
 
   .progression-data-table--riddles th:nth-child(5) {
-    width: 15%;
+    width: 24%;
   }
 
   .progression-data-table--riddles th:nth-child(6) {
