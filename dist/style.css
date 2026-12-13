@@ -9561,36 +9561,63 @@ form.is-reply-widget.is-immersive-open:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-/* Lecture webtoon : la planche prend la colonne disponible, 1380 px au plus.
-   Les indices ne doivent pas rétrécir cette colonne : un flex dont la
-   largeur dépend de son contenu décale le 100vw et rogne la planche. */
-.page-enigme.page-enigme--reader {
-  align-self: stretch;
-  width: 100%;
-  max-width: 100%;
+/* Lecture webtoon : la colonne de jeu fait l’écran, pas la largeur des indices.
+   Sans largeur imposée, le flex se cale sur les 36 rem de la réponse et la
+   planche reste un bloc étroit à gauche. */
+body:has(.page-enigme--reader) .app-main {
+  width: 100vw;
+  max-width: 100vw;
   min-width: 0;
-  gap: 48px;
-  margin-top: 0;
+  align-self: stretch;
 }
 
+body:has(.page-enigme--reader) #page,
+body:has(.page-enigme--reader) #content.site-content,
+body:has(.page-enigme--reader) .ast-container,
 body:has(.page-enigme--reader) #primary,
+body:has(.page-enigme--reader) .site-main,
 body:has(.page-enigme--reader) .enigme-wrapper,
 body:has(.page-enigme--reader) .enigme-layout {
   align-self: stretch;
   width: 100%;
+  max-width: none;
   min-width: 0;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+body:has(.page-enigme--reader) #content.site-content,
+body:has(.page-enigme--reader) .enigme-layout {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.page-enigme.page-enigme--reader {
+  align-self: stretch;
+  align-items: stretch;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding-inline: 0;
+  gap: 48px;
 }
 
 body:has(.page-enigme--reader) .app-topbar {
   display: none;
 }
 
-.page-enigme.page-enigme--reader .hero-visuel {
+.page-enigme.page-enigme--reader .enigme-header,
+.page-enigme.page-enigme--reader .hero-visuel,
+.page-enigme.page-enigme--reader .contenu-principal {
   align-self: center;
   width: min(100%, 1380px);
   max-width: 1380px;
   margin-left: auto;
   margin-right: auto;
+}
+
+.page-enigme.page-enigme--reader .hero-visuel {
   border-radius: 0;
   box-shadow: none;
   background: transparent;
