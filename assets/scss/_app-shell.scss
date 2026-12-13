@@ -1249,9 +1249,27 @@ html[data-theme="day"] .home-enigmas-preserve {
 
 .progression-riddle__main {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.35rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.85rem;
+}
+
+.progression-riddle__engaged {
+  margin: 0;
+  color: var(--shell-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.progression-riddle__last {
+  margin: 0 0 0 auto;
+  color: var(--shell-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  white-space: nowrap;
 }
 
 .progression-riddle__title {
@@ -2168,48 +2186,91 @@ html[data-theme="day"] .home-enigmas-preserve {
   gap: 0.35rem;
   margin: 0;
   padding: 0;
+  overflow-x: auto;
   list-style: none;
 }
 
 .progression-path__step {
   display: flex;
-  flex: 1 1 2.75rem;
+  flex: 1 1 2.4rem;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 0.15rem;
-  min-width: 0;
-  max-width: 4.5rem;
-  padding: 0.35rem 0.15rem 0.3rem;
-  border-radius: 0.35rem;
-  background: var(--shell-track);
+  justify-content: flex-start;
+  gap: 0.2rem;
+  min-width: 2.2rem;
+  max-width: 6.25rem;
+  padding: 0;
   color: var(--shell-text);
   text-align: center;
 }
 
-.progression-path__step--busy {
+.progression-path__index {
+  min-height: 0.85rem;
+  color: var(--shell-muted);
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.progression-path__filter,
+.progression-path__static {
+  display: flex;
+  width: 100%;
+  min-height: 3rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0.35rem 0.15rem 0.3rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: var(--shell-track);
+  color: inherit;
+}
+
+.progression-path__filter {
+  cursor: pointer;
+}
+
+.progression-path__filter:hover,
+.progression-path__filter:focus-visible,
+.progression-path__filter[aria-pressed="true"] {
+  outline: 2px solid var(--shell-accent-strong);
+  outline-offset: 2px;
+}
+
+.progression-path__step--busy .progression-path__filter,
+.progression-path__step--busy .progression-path__static {
   background: var(--shell-accent);
   color: var(--shell-accent-text);
 }
 
 .progression-path__step--solved {
+  flex: 0 1 3.25rem;
+  max-width: 4.5rem;
+}
+
+.progression-path__step--solved .progression-path__filter,
+.progression-path__step--solved .progression-path__static {
   background: var(--shell-icon-rules);
   color: var(--shell-accent-text);
+}
+
+.progression-path__count,
+.progression-path__attempts {
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .progression-path__count {
   font-size: 0.95rem;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
 }
 
-.progression-path__label {
-  max-width: 100%;
-  overflow-wrap: anywhere;
+.progression-path__attempts {
   font-size: 0.65rem;
-  font-weight: 700;
-  line-height: 1.15;
+  font-weight: 600;
+  opacity: 0.85;
 }
 
 .progression-series__swatch--total {
@@ -2401,6 +2462,121 @@ html[data-theme="day"] .home-enigmas-preserve {
 
 .progression-series .progression-dropoff {
   margin-top: 0.85rem;
+}
+
+.progression-activity {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--shell-border);
+}
+
+.progression-activity__heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.65rem;
+}
+
+.progression-activity__heading h4,
+.progression-activity__heading p {
+  margin: 0;
+}
+
+.progression-activity__heading p {
+  color: var(--shell-muted);
+  font-size: 0.78rem;
+}
+
+.progression-activity__reset,
+.progression-activity__pager button {
+  min-height: 2rem;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--shell-border);
+  border-radius: 999px;
+  background: var(--shell-surface-2);
+  color: var(--shell-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.progression-activity__reset {
+  border-color: var(--shell-accent);
+  color: var(--shell-accent-strong);
+}
+
+.progression-activity__table-wrap {
+  overflow-x: auto;
+}
+
+.progression-activity__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.progression-activity__table th,
+.progression-activity__table td {
+  padding: 0.55rem 0.5rem;
+  border-bottom: 1px solid var(--shell-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.progression-activity__table th {
+  color: var(--shell-muted);
+  font-size: var(--font-xs);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.progression-activity__sort {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.progression-activity__pager {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.75rem;
+}
+
+.progression-activity__pager button {
+  width: 2rem;
+  padding: 0;
+  font-size: 1rem;
+}
+
+.progression-activity__pager button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.progression-activity__page {
+  min-width: 6rem;
+  color: var(--shell-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.progression-activity__empty,
+.progression-activity__placeholder {
+  margin: 0.75rem 0;
+  color: var(--shell-muted);
+  font-size: 0.82rem;
 }
 
 .progression-columns {

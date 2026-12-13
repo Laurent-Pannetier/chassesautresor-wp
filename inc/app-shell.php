@@ -1082,6 +1082,16 @@ function cta_shell_enqueue(): void
                 true
             );
         }
+        $organizerProgressionPath = get_stylesheet_directory() . '/assets/js/organizer-progression.js';
+        if ($shellSlug === 'progression' && file_exists($organizerProgressionPath)) {
+            wp_enqueue_script(
+                'cta-organizer-progression',
+                get_stylesheet_directory_uri() . '/assets/js/organizer-progression.js',
+                [],
+                (string) filemtime($organizerProgressionPath),
+                true
+            );
+        }
     }
 
     if ($shellSlug === 'classement') {

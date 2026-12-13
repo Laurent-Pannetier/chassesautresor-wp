@@ -58,5 +58,11 @@ $stats_renderer = new ChassesAuTresor\Core\Messages\AccountHuntRiddleStatisticsR
     null,
     $dashboard_provider
 );
+$activity_ajax = [
+    'url' => function_exists('admin_url') ? admin_url('admin-ajax.php') : '',
+    'nonce' => function_exists('wp_create_nonce')
+        ? wp_create_nonce('cat_organizer_riddle_activity')
+        : '',
+];
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-echo $stats_renderer->render($hunt_id, $period, $page_url);
+echo $stats_renderer->render($hunt_id, $period, $page_url, $activity_ajax);
