@@ -9561,10 +9561,24 @@ form.is-reply-widget.is-immersive-open:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-/* Lecture webtoon : colonne 1380 px, bords à bord sous cette largeur, défilement de page. */
+/* Lecture webtoon : la planche prend la colonne disponible, 1380 px au plus.
+   Les indices ne doivent pas rétrécir cette colonne : un flex dont la
+   largeur dépend de son contenu décale le 100vw et rogne la planche. */
 .page-enigme.page-enigme--reader {
+  align-self: stretch;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   gap: 48px;
   margin-top: 0;
+}
+
+body:has(.page-enigme--reader) #primary,
+body:has(.page-enigme--reader) .enigme-wrapper,
+body:has(.page-enigme--reader) .enigme-layout {
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
 }
 
 body:has(.page-enigme--reader) .app-topbar {
@@ -9572,10 +9586,11 @@ body:has(.page-enigme--reader) .app-topbar {
 }
 
 .page-enigme.page-enigme--reader .hero-visuel {
-  width: min(100vw, 1380px);
+  align-self: center;
+  width: min(100%, 1380px);
   max-width: 1380px;
-  margin-left: calc(50% - min(50vw, 690px));
-  margin-right: calc(50% - min(50vw, 690px));
+  margin-left: auto;
+  margin-right: auto;
   border-radius: 0;
   box-shadow: none;
   background: transparent;
@@ -9711,6 +9726,7 @@ body:has(.page-enigme--reader) .app-topbar {
   display: block;
   width: 100%;
   max-width: 100%;
+  min-width: 0;
   height: auto;
   max-height: none;
   margin: 0;
@@ -9792,6 +9808,7 @@ body:has(.page-enigme--reader) {
 .page-enigme.page-enigme--reader .participation {
   width: min(100%, 36rem);
   max-width: 36rem;
+  min-width: 0;
   margin-inline: auto;
   padding: 0;
   border: 0;
@@ -9812,7 +9829,10 @@ body:has(.page-enigme--reader) {
 .page-enigme.page-enigme--reader .participation-dock > .zone-reponse,
 .page-enigme.page-enigme--reader .participation-dock > .zone-indices {
   flex: 0 0 auto;
-  width: 100%;
+  align-self: stretch;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .page-enigme.page-enigme--reader .participation-dock > .zone-reponse {
@@ -9855,14 +9875,18 @@ body:has(.page-enigme--reader) {
 .page-enigme.page-enigme--reader .riddle-player-step {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: var(--space-md);
+  min-width: 0;
   text-align: center;
 }
 
+.page-enigme.page-enigme--reader .zone-indices,
 .page-enigme.page-enigme--reader .riddle-player-step > .zone-indices {
-  width: 100%;
   align-self: stretch;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .page-enigme.page-enigme--reader .riddle-player-step__content,
