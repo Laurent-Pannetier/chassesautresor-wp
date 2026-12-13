@@ -7570,20 +7570,40 @@ body.shell-edition .edition-tab.active:focus-visible {
 }
 .zone-indices .indice-display:not(:empty) {
   display: block;
+  width: 100%;
+  box-sizing: border-box;
   margin-top: var(--space-md);
+  margin-bottom: var(--space-md);
   position: relative;
-  padding: var(--space-sm);
+  padding: var(--space-sm) 2.75rem var(--space-sm) var(--space-sm);
   border: 1px solid var(--color-gris-3);
   border-radius: 4px;
   text-align: left;
 }
 .zone-indices .indice-display .indice-close {
   position: absolute;
+  z-index: 2;
   top: var(--space-xs);
   right: var(--space-xs);
-  background: none;
-  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  color: var(--color-text-primary);
+  background-color: var(--color-background);
+  border: 1px solid var(--color-gris-3);
+  border-radius: 4px;
+  line-height: 1;
+  font-size: 1.25rem;
   cursor: pointer;
+}
+.zone-indices .indice-display .indice-contenu__texte p {
+  margin: 0;
+}
+.zone-indices .indice-display .indice-contenu__texte p + p {
+  margin-top: 0.5em;
 }
 .zone-indices .zone-indices-line {
   display: flex;
@@ -9836,7 +9856,13 @@ body:has(.page-enigme--reader) {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: var(--space-md);
   text-align: center;
+}
+
+.page-enigme.page-enigme--reader .riddle-player-step > .zone-indices {
+  width: 100%;
+  align-self: stretch;
 }
 
 .page-enigme.page-enigme--reader .riddle-player-step__content,

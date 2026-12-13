@@ -451,6 +451,10 @@ msgstr "Sélectionner une image"
 msgid "Indice #%d"
 msgstr "Indice #%d"
 
+#, php-format
+msgid "Indice %d"
+msgstr "Indice %d"
+
 #: inc/edition/edition-core.php:157 inc/edition/edition-core.php:196
 msgid "liée à"
 msgstr "liée à"
