@@ -205,6 +205,7 @@ if ($riddleId > 0) {
                     type="checkbox"
                     name="<?= esc_attr($field['name']); ?>"
                     value="1"
+                    <?= !empty($field['checked']) ? 'checked' : ''; ?>
                     <?= esc_attr($widgetReadonly); ?>
                   >
                   <?= esc_html($field['label']); ?>

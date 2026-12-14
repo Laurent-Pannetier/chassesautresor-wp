@@ -630,8 +630,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
                                     <?php $fieldId = 'riddle-final-' . str_replace('_', '-', $field['name']); ?>
                                     <?php
                                     $fieldValue = $finalAnswerValues[$field['name']] ?? ($field['default'] ?? '');
-                                    if ($field['name'] === 'case_sensitive') {
-                                        $fieldChecked = !empty($finalAnswerValues['case_sensitive']);
+                                    if (array_key_exists($field['name'], $finalAnswerValues)) {
+                                        $fieldChecked = !empty($finalAnswerValues[$field['name']]);
+                                    } else {
+                                        $fieldChecked = !empty($field['checked']);
                                     }
                                     ?>
                                     <?php if ($field['control'] === 'checkbox') : ?>

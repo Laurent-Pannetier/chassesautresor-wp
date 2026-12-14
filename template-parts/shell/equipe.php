@@ -74,7 +74,14 @@ if (
         ];
     }
     $performance['hunts'] = $teamHunts;
-    $rankingBase = function_exists('cta_shell_location_url') ? cta_shell_location_url('classement') : '';
+    $rankingBase = '';
+    if (
+        function_exists('cta_shell_user_sees_classement')
+        && cta_shell_user_sees_classement()
+        && function_exists('cta_shell_location_url')
+    ) {
+        $rankingBase = cta_shell_location_url('classement');
+    }
     $performance['ranking_url'] = $rankingBase !== '' && function_exists('add_query_arg')
         ? (string) add_query_arg(
             ['chasse' => (string) $huntId, 'vue' => 'equipes'],

@@ -36,6 +36,9 @@ function resetInteractiveFinalAnswerWidget(form) {
   form.querySelectorAll('.riddle-numbers .riddle-widget-reset, .riddle-step-numbers-form .riddle-widget-reset')
     .forEach(button => button.click());
   form.querySelector('.riddle-step-safe_dial-form .riddle-widget-reset, .riddle-widget-reset')?.click();
+  form.querySelectorAll('.riddle-keys__input').forEach(input => {
+    input.value = '';
+  });
   form.querySelector('.riddle-directions__sequence')?.replaceChildren();
   form.querySelector('.riddle-colors__sequence')?.replaceChildren();
   form.querySelector('.riddle-numbers__sequence')?.replaceChildren();
@@ -73,6 +76,11 @@ function initFormulaireAutomatique() {
           .replace('%2$d', soldeApres)
       );
       if (!ok) return;
+    }
+    if (form.classList.contains('riddle-step-keys-form')) {
+      const hiddenAnswer = form.querySelector('input[name="reponse"]');
+      const keyValues = [...form.querySelectorAll('.riddle-keys__input')].map(input => input.value);
+      if (hiddenAnswer) hiddenAnswer.value = JSON.stringify(keyValues);
     }
     const data = new URLSearchParams(new FormData(form));
     data.append('action', form.dataset.widgetAction || 'soumettre_reponse_automatique');

@@ -144,6 +144,16 @@ function cta_shell_is_virtual_request(): bool
         }
     }
 
+    if (
+        $slug === 'classement'
+        && (
+            !function_exists('cta_shell_user_sees_classement')
+            || !cta_shell_user_sees_classement()
+        )
+    ) {
+        return false;
+    }
+
     return true;
 }
 
@@ -790,6 +800,10 @@ function cta_shell_render_hunt_sphere_switch(): string
  */
 function cta_shell_render_player_ranking(): void
 {
+    if (!function_exists('cta_shell_user_sees_classement') || !cta_shell_user_sees_classement()) {
+        return;
+    }
+
     $user_id = function_exists('get_current_user_id') ? (int) get_current_user_id() : 0;
     $hunts = cta_shell_player_hunts($user_id, 'classement');
     if ($hunts === [] && $user_id > 0 && function_exists('cat_get_managed_hunt_id_for_user')) {
@@ -1071,7 +1085,10 @@ function cta_shell_enqueue(): void
     );
 
     $shellSlug = function_exists('cta_shell_request_slug') ? cta_shell_request_slug() : '';
-    if (in_array($shellSlug, ['progression', 'classement'], true)) {
+    $showRanking = $shellSlug === 'classement'
+        && function_exists('cta_shell_user_sees_classement')
+        && cta_shell_user_sees_classement();
+    if ($shellSlug === 'progression' || $showRanking) {
         $progressionPath = get_stylesheet_directory() . '/assets/js/player-progression.js';
         if (file_exists($progressionPath)) {
             wp_enqueue_script(
@@ -1094,7 +1111,7 @@ function cta_shell_enqueue(): void
         }
     }
 
-    if ($shellSlug === 'classement') {
+    if ($showRanking) {
         $teamPath = get_stylesheet_directory() . '/assets/js/team-performance.js';
         if (file_exists($teamPath)) {
             wp_enqueue_script(
@@ -1193,6 +1210,31 @@ function cta_shell_redirect_canonical($redirect)
     return $redirect;
 }
 add_filter('redirect_canonical', 'cta_shell_redirect_canonical');
+
+/**
+ * Classement is a staff page. Anyone else receives a 404, including by URL.
+ */
+function cta_shell_guard_classement_page(): void
+{
+    if (!function_exists('cta_shell_request_slug') || cta_shell_request_slug() !== 'classement') {
+        return;
+    }
+    if (function_exists('cta_shell_user_sees_classement') && cta_shell_user_sees_classement()) {
+        return;
+    }
+
+    global $wp_query;
+    if (is_object($wp_query) && method_exists($wp_query, 'set_404')) {
+        $wp_query->set_404();
+    }
+    if (function_exists('status_header')) {
+        status_header(404);
+    }
+    if (function_exists('nocache_headers')) {
+        nocache_headers();
+    }
+}
+add_action('template_redirect', 'cta_shell_guard_classement_page', 0);
 
 /**
  * Serves the placeholder template for virtual shell pages.

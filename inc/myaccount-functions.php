@@ -49,6 +49,18 @@ function cta_shell_user_sees_outils(?WP_User $user = null): bool
 }
 
 /**
+ * Classement stays in the sidebar, and on its URL, for organizers and administrators.
+ */
+function cta_shell_user_sees_classement(?WP_User $user = null): bool
+{
+    if (function_exists('cat_user_may_view_classement')) {
+        return cat_user_may_view_classement($user);
+    }
+
+    return cta_shell_user_sees_outils($user);
+}
+
+/**
  * Whether the current account user is an administrator.
  */
 function cta_shell_user_is_administrator(?WP_User $user = null): bool
@@ -267,15 +279,18 @@ function myaccount_get_sidebar_nav_items(?WP_User $user = null): array
             cta_shell_location_is_current('equipe'),
             'primary'
         ),
-        cta_shell_nav_item(
+    ];
+
+    if (cta_shell_user_sees_classement($user)) {
+        $items[] = cta_shell_nav_item(
             'classement',
             __('Classement', 'chassesautresor-com'),
             'ranking',
             cta_shell_location_url('classement'),
             cta_shell_location_is_current('classement'),
             'primary'
-        ),
-    ];
+        );
+    }
 
     if (cta_shell_user_sees_outils($user)) {
         $outilsOpen = cta_shell_location_is_current('outils');

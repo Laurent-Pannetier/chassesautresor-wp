@@ -391,6 +391,11 @@ document.addEventListener('submit', async event => {
   const button = form.querySelector('button[type="submit"]');
   const feedback = form.querySelector('.riddle-step-click-form__feedback');
   const hintStorageKey = window.buildRiddleHintStorageKey?.(form) || '';
+  if (form.classList.contains('riddle-step-keys-form')) {
+    const hiddenAnswer = form.querySelector('input[name="reponse"]');
+    const keyValues = [...form.querySelectorAll('.riddle-keys__input')].map(input => input.value);
+    if (hiddenAnswer) hiddenAnswer.value = JSON.stringify(keyValues);
+  }
   const data = new FormData(form);
   data.append('action', form.dataset.widgetAction);
   form.setAttribute('aria-busy', 'true');
@@ -425,6 +430,9 @@ document.addEventListener('submit', async event => {
       });
       const answerInput = form.querySelector('input[name="reponse"]');
       if (answerInput) answerInput.value = '';
+      form.querySelectorAll('.riddle-keys__input').forEach(input => {
+        input.value = '';
+      });
       form.querySelector('.riddle-gps-reset')?.click();
       if (form.classList.contains('riddle-step-piano-form')) form.querySelector('.riddle-widget-reset')?.click();
       form.querySelector('.riddle-directions__sequence')?.replaceChildren();

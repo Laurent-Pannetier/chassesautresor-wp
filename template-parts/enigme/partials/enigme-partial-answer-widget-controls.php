@@ -258,6 +258,29 @@ if (($widget_view['type'] ?? '') === '') {
                 <?= esc_html__('Aucune position personnelle n’est demandée ni partagée.', 'chassesautresor-com'); ?>
               </p>
             <?php endif; ?>
+          <?php elseif ($widget_view['type'] === 'keys') : ?>
+            <?php if ($widget_view['limit_reached']) : ?>
+              <p class="message-limite"><?= esc_html__('Limite quotidienne atteinte.', 'chassesautresor-com'); ?></p>
+            <?php else : ?>
+              <div class="riddle-keys" role="group" aria-label="<?= esc_attr__('Clés', 'chassesautresor-com'); ?>">
+                <?php foreach ((array) ($widget_view['fields'] ?? []) as $field) : ?>
+                  <?php $keyColor = (string) ($field['color'] ?? ''); ?>
+                  <label class="riddle-keys__field riddle-keys__field--<?= esc_attr($keyColor); ?>">
+                    <span class="riddle-keys__swatch riddle-color--<?= esc_attr($keyColor); ?>" aria-hidden="true"></span>
+                    <input
+                      class="riddle-keys__input"
+                      type="text"
+                      autocomplete="off"
+                      spellcheck="false"
+                      maxlength="80"
+                      aria-label="<?= esc_attr((string) ($field['label'] ?? '')); ?>"
+                    >
+                  </label>
+                <?php endforeach; ?>
+              </div>
+              <input type="hidden" name="reponse" value="">
+              <button type="submit" class="bouton-cta bouton-cta--color"><?= esc_html($submit_label); ?></button>
+            <?php endif; ?>
           <?php elseif ($widget_view['type'] === 'text') : ?>
             <?php if ($widget_view['limit_reached']) : ?>
               <p class="message-limite"><?= esc_html__('Limite quotidienne atteinte.', 'chassesautresor-com'); ?></p>

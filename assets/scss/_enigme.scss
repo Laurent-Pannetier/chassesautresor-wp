@@ -1822,6 +1822,59 @@ form.is-reply-widget.is-immersive-open:focus-visible {
 .riddle-color-dot { width: 1.25rem; height: 1.25rem; border-radius: 50%; }
 .riddle-colors__actions { display: flex; justify-content: center; align-items: center; gap: var(--space-md); width: 100%; }
 
+.zone-reponse form.riddle-step-keys-form,
+.riddle-step-text-form.riddle-step-keys-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  box-sizing: border-box;
+  width: min(100%, 22rem);
+  max-width: 22rem;
+  margin-inline: auto;
+  gap: var(--space-sm);
+}
+
+.riddle-keys {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  width: 100%;
+}
+
+.riddle-keys__field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+}
+
+.riddle-keys__swatch {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+}
+
+.riddle-keys__input {
+  width: 100%;
+  min-width: 0;
+  border: 2px solid currentColor;
+  border-radius: 0.4rem;
+}
+
+.riddle-keys__field--red .riddle-keys__input { border-color: var(--riddle-color-red, #e53935); }
+.riddle-keys__field--orange .riddle-keys__input { border-color: var(--riddle-color-orange, #fb8c00); }
+.riddle-keys__field--yellow .riddle-keys__input { border-color: var(--riddle-color-yellow, #fdd835); }
+.riddle-keys__field--green .riddle-keys__input { border-color: var(--riddle-color-green, #43a047); }
+.riddle-keys__field--blue .riddle-keys__input { border-color: var(--riddle-color-blue, #1e88e5); }
+.riddle-keys__field--purple .riddle-keys__input { border-color: var(--riddle-color-purple, #8e24aa); }
+.riddle-keys__field--indigo .riddle-keys__input { border-color: var(--riddle-color-indigo, #3949ab); }
+.riddle-keys__field--pink .riddle-keys__input { border-color: var(--riddle-color-pink, #ec5f91); }
+.riddle-keys__field--brown .riddle-keys__input { border-color: var(--riddle-color-brown, #795548); }
+.riddle-keys__field--grey .riddle-keys__input { border-color: var(--riddle-color-grey, #808080); }
+.riddle-keys__field--black .riddle-keys__input { border-color: var(--riddle-color-black, #000); }
+.riddle-keys__field--white .riddle-keys__input { border-color: #68717d; }
+
 .riddle-numbers {
   --number-key-bg: #1976d2;
   --number-key-color: #fff;
@@ -2562,7 +2615,7 @@ body:has(.page-enigme--reader) {
   outline-offset: 2px;
 }
 
-.page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form) {
+.page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form):not(.riddle-step-keys-form) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
@@ -2594,28 +2647,28 @@ body:has(.page-enigme--reader) {
 }
 
 @media (--bp-small) {
-  .page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form) {
+  .page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form):not(.riddle-step-keys-form) {
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: var(--space-sm);
   }
 
-  .page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form) > h3,
-  .page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form) > label,
-  .page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form) > .reponse-feedback,
-  .page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form) > .message-limite,
-  .page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form) > .points-sousligne,
-  .page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form) > .riddle-step-click-form__feedback {
+  .page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form):not(.riddle-step-keys-form) > h3,
+  .page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form):not(.riddle-step-keys-form) > label,
+  .page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form):not(.riddle-step-keys-form) > .reponse-feedback,
+  .page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form):not(.riddle-step-keys-form) > .message-limite,
+  .page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form):not(.riddle-step-keys-form) > .points-sousligne,
+  .page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form):not(.riddle-step-keys-form) > .riddle-step-click-form__feedback {
     grid-column: 1 / -1;
   }
 
-  .page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form) > input[type='text'],
-  .page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form) > textarea {
+  .page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form):not(.riddle-step-keys-form) > input[type='text'],
+  .page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form):not(.riddle-step-keys-form) > textarea {
     grid-column: 1;
     grid-row: 2;
   }
 
-  .page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form) > .reponse-cta-row,
-  .page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form) > button[type='submit'] {
+  .page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form):not(.riddle-step-keys-form) > .reponse-cta-row,
+  .page-enigme.page-enigme--reader form.is-reply-widget:not(.riddle-step-directions-form):not(.riddle-step-numbers-form):not(.riddle-step-colors-form):not(.riddle-step-safe_dial-form):not(.riddle-step-gps-form):not(.riddle-step-piano-form):not(.riddle-step-click-form):not(.riddle-step-keys-form) > button[type='submit'] {
     grid-column: 2;
     grid-row: 2;
   }

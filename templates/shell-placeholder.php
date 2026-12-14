@@ -15,6 +15,9 @@ $title = $titles[$slug] ?? '';
 $show_outils = $slug === 'outils'
     && function_exists('cta_shell_user_sees_outils')
     && cta_shell_user_sees_outils();
+$show_classement = $slug === 'classement'
+    && function_exists('cta_shell_user_sees_classement')
+    && cta_shell_user_sees_classement();
 $edition = function_exists('cta_shell_edition_target') ? cta_shell_edition_target() : null;
 if ($show_outils && is_array($edition) && function_exists('cta_shell_render_edition')) :
     ?>
@@ -45,7 +48,7 @@ if ($slug === 'equipe') :
     get_footer();
     return;
 endif;
-if ($slug === 'classement') :
+if ($show_classement) :
     ?>
     <main class="app-page app-classement" id="app-classement">
         <h1 class="app-placeholder__title"><?php echo esc_html($title); ?></h1>

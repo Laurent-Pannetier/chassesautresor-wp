@@ -253,6 +253,14 @@ document.addEventListener('DOMContentLoaded', () => {
           form.querySelector('[name="piano_sequences"]').value = step.piano_sequences || '';
           form.querySelector('[name="gps_coordinates"]').value = step.gps_coordinates || '';
           form.querySelector('[name="gps_tolerance"]').value = step.gps_tolerance || '25';
+          const keyLines = form.querySelector('[name="key_lines"]');
+          if (keyLines) keyLines.value = step.key_lines || '';
+          const freeOrder = form.querySelector('[name="free_order"]');
+          if (freeOrder) {
+            freeOrder.checked = step.free_order === true
+              || step.free_order === 1
+              || step.free_order === '1';
+          }
           updateWidgetConfig();
         }
       } catch (error) {
