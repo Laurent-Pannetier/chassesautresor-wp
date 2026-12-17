@@ -18695,6 +18695,16 @@ html[data-theme=day] .home-enigmas-preserve {
   max-width: 4.5rem;
 }
 
+.progression-path__step--final {
+  flex: 0 0 auto;
+  min-width: 3.25rem;
+  max-width: none;
+}
+
+.progression-path__step--final .progression-path__index {
+  white-space: nowrap;
+}
+
 .progression-path__step--solved .progression-path__filter,
 .progression-path__step--solved .progression-path__static {
   background: var(--shell-icon-rules);
