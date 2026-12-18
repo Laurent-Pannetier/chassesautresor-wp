@@ -20857,6 +20857,42 @@ body.shell-edition .edition-animation-table .pager-info {
   color: var(--shell-muted);
 }
 
+/* Generic pages keep the fallback banner. In the shell it stays in the
+   document flow: the old absolute banner covered the start of the page
+   once the content padding no longer reserved its height. */
+body.app-shell-active.has-hero.page:not(.home) .bandeau-hero.fallback-header {
+  position: relative;
+  top: auto;
+  left: auto;
+  z-index: auto;
+  width: auto;
+  margin: 1rem 1rem 0;
+}
+
+body.app-shell-active.has-hero.page:not(.home) .bandeau-hero.fallback-header::after {
+  background: linear-gradient(to bottom, transparent, var(--shell-bg));
+}
+
+body.app-shell-active.has-hero.page:not(.home) #content.site-content {
+  padding-top: 1rem;
+}
+
+@media (min-width: 768px) {
+  body.app-shell-active.has-hero.page:not(.home) .bandeau-hero.fallback-header {
+    margin: 1.5rem 1.75rem 0;
+  }
+  body.app-shell-active.has-hero.page:not(.home) #content.site-content {
+    padding-top: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  body.app-shell-active.has-hero.page:not(.home) .bandeau-hero.fallback-header {
+    margin: 1.75rem 2.25rem 0;
+  }
+  body.app-shell-active.has-hero.page:not(.home) #content.site-content {
+    padding-top: 1.75rem;
+  }
+}
 /* Écran de connexion. Le cadre photo est 16/9 : l'image de chasse n'est pas étirée en portrait. */
 .auth-gate {
   --auth-bg: #0c1016;
