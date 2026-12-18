@@ -44,7 +44,7 @@ function cond(c) {
   if (c.all) return c.all.every(cond); if (c.any) return c.any.some(cond); if (c.not) return !cond(c.not);
   if (c.never) return false; if (c.kw) return st.kw.includes(c.kw); if (c.flag) return !!st.flags[c.flag];
   if (c.item) return has(c.item); if (c.visited) return !!st.visited[c.visited]; if (c.era) return st.era === c.era;
-  if (c.won) return !!st.done["f" + c.won]; if (c.again) return (st.visited[c.again] || 0) >= 2; if (c.gold) return st.gold >= c.gold; if (c.meals) return st.meals >= c.meals; return true;
+  if (c.won) return !!st.done["f" + c.won]; if (c.wonbefore) { const v = st.done["f" + c.wonbefore]; return v > 1 && v < st.era; } if (c.again) return (st.visited[c.again] || 0) >= 2; if (c.gold) return st.gold >= c.gold; if (c.meals) return st.meals >= c.meals; return true;
 }
 function clamp() { st.hab = Math.min(st.hab, st.hab0); st.end = Math.min(st.end, st.end0); st.cha = Math.min(st.cha, st.cha0); st.para = Math.max(0, st.para); st.gold = Math.max(0, st.gold); st.meals = Math.max(0, st.meals); }
 function fx(f) {
@@ -53,7 +53,7 @@ function fx(f) {
     if (k === "end") { if (v < 90) { st.end += v; flash.push([v < 0 ? "bad" : "good", (v > 0 ? "+" : "") + v + " Endurance"]); } else { const g = st.end0 - st.end; st.end = st.end0; flash.push(["good", "+" + g + " Endurance (retour à " + st.end0 + ")"]); } }
     else if (k === "hab") { if (v < 90) { st.hab += v; flash.push(["good", "+" + v + " Habileté"]); } else { const g = st.hab0 - st.hab; st.hab = st.hab0; flash.push(["good", "+" + g + " Habileté (retour à " + st.hab0 + ")"]); } }
     else if (k === "cha") { if (v < 90) { st.cha += v; flash.push([v < 0 ? "bad" : "good", (v > 0 ? "+" : "") + v + " Chance"]); } else { const g = st.cha0 - st.cha; st.cha = st.cha0; flash.push(["good", "+" + g + " Chance (retour à " + st.cha0 + ")"]); } }
-    else if (k === "cha0") { st.cha0 += v; }
+    else if (k === "cha0") { st.cha0 += v; } else if (k === "hab0") { st.hab0 += v; flash.push(["good", "+" + v + " Habileté de départ (maintenant " + st.hab0 + ")"]); }
     else if (k === "para") { st.para += v; flash.push([v > 0 ? "bad" : "good", (v > 0 ? "+" : "") + v + " Paradoxe"]); }
     else if (k === "gold") { st.gold += v; flash.push([v < 0 ? "bad" : "good", (v > 0 ? "+" : "") + v + " pièces d'or"]); }
     else if (k === "meals") { st.meals += v; flash.push([v < 0 ? "bad" : "good", (v > 0 ? "+" : "") + v + " Repas"]); }
@@ -80,6 +80,7 @@ async function goto(n, f) {
   if (!p) return;
   if (p.era) st.era = p.era;
   fx(p.fx); if (data.first) fx(p.once);
+  if (p.jump && p.loc) { st.echo = st.echo || {}; if (!st.echo[p.loc]) { st.echo[p.loc] = true; const g = Math.min(1, st.cha0 - st.cha); if (g > 0) { st.cha += g; flash.push(["good", "Le diapason frémit au contact de cette Pierre-Écho, que vous découvrez pour la première fois : +1 Chance."]); } } }
   if (p.beast) addBeast(p.beast);
   check();
   if (!st.over && META && st.para >= 10 && st.cur !== META.efface) return goto(META.efface);
@@ -213,12 +214,25 @@ function luck(p) {
   else { if (ok) { st.end += 1; F.log.push("Chance (" + (a + b) + ") : vous récupérez 1 point."); } else { st.end -= 1; F.log.push("Malchance (" + (a + b) + ") : 1 point de plus perdu."); } }
   clamp(); afterRound(p);
 }
+function xpBonus(n) {
+  if (!st.roll || st.roll[0] + 6 > 8) return;
+  st.xp = st.xp || {};
+  const wins = Object.keys(st.done).filter((k) => /^f\d+$/.test(k)).length;
+  const tiers = [["t1", 3, [6, 160]], ["t2", 8, [60, 216]]];
+  for (const [id, need, foes] of tiers) {
+    if (st.xp[id]) continue;
+    if (wins >= need || foes.includes(n)) {
+      st.xp[id] = true; st.hab0 += 1; st.hab += 1;
+      flash.push(["good", "L'expérience a affûté vos réflexes : +1 Habileté de départ (maintenant " + st.hab0 + ")."]);
+    }
+  }
+}
 function afterRound(p) {
   const F = st.fight, x = F.foes[F.i];
   if (x.e <= (x.stop || 0)) { F.log.push(x.n + (x.stop ? " recule." : " est vaincu.")); F.i++; F.luck = false; }
   check();
   if (!st.over && META && st.para >= 10 && st.cur !== META.efface) return goto(META.efface);
-  if (!st.over && F.i >= F.foes.length) { st.done["f" + p.n] = 1; st.fight = null; save(); if (p.fight.win) return goto(p.fight.win); return render(); }
+  if (!st.over && F.i >= F.foes.length) { st.done["f" + p.n] = st.era || 1; st.fight = null; xpBonus(p.n); save(); if (p.fight.win) return goto(p.fight.win); return render(); }
   save(); render();
 }
 
@@ -262,7 +276,7 @@ function bind(p) {
   const sf = $("#sf"); if (sf) sf.onsubmit = async (e) => { e.preventDefault(); const v = $("#sv").value.trim(); if (!v) return;
     clearTimeout(saveTimer); dedaleGen++;
     const data = await dedaleApi("/secret", {value: v});
-    if (data) { flash.push(["good", "Le passage s'ouvre."]); absorb(data); const opened = PAR[st.cur]; if (opened && opened.era) st.era = opened.era; if (opened) { fx(opened.fx); if (data.first) fx(opened.once); if (opened.beast) addBeast(opened.beast); } check(); await seal(); return; }
+    if (data) { flash.push(["good", "Le passage s'ouvre."]); absorb(data); const opened = PAR[st.cur]; if (opened && opened.era) st.era = opened.era; if (opened) { fx(opened.fx); if (data.first) fx(opened.once); if (opened.jump && opened.loc) { st.echo = st.echo || {}; if (!st.echo[opened.loc]) { st.echo[opened.loc] = true; const g = Math.min(1, st.cha0 - st.cha); if (g > 0) { st.cha += g; flash.push(["good", "Le diapason frémit au contact de cette Pierre-Écho, que vous découvrez pour la première fois : +1 Chance."]); } } } if (opened.beast) addBeast(opened.beast); } check(); await seal(); return; }
     const pen = (p.secret && p.secret.pen) || {end: -2}; flash.push(["bad", "Le paragraphe " + v + " n'a aucun rapport avec votre situation. Vous revenez sur vos pas."]); fx(pen); check(); await seal(); };
 }
 
@@ -319,16 +333,16 @@ $("#cfyes").onclick = async () => { clearInterval(tick); tick = null; $("#confir
 /* ---------- écrans ---------- */
 function showTitle() {
   const I = META.intro, ov = $("#ov"); ov.classList.add("on");
-  let h = '<img class="hero-img" src="' + (META.prologue || "") + '" alt="Un Van Baten joue de l\'Éventaille-violon, l\'archet-lame posé sur les quatre cordes d\'argent" width="1200" height="800"><h1>' + esc(I.title) + '</h1><p class="sub">' + esc(I.subtitle) + "</p>";
+  let h = '<img class="hero-img" src="' + (META.prologue || "") + '" alt="Un Van Baten joue de l\'éventail-violon, l\'archet-lame posé sur les quatre cordes d\'argent" width="1200" height="800"><h1>' + esc(I.title) + '</h1><p class="sub">' + esc(I.subtitle) + "</p>";
   h += "<details open><summary>Prologue</summary>" + I.prologue.map((p) => "<p>" + esc(p) + "</p>").join("") + "</details>";
-  h += "<details><summary>Règles du jeu</summary>" + I.rules.map((r) => "<h4>" + esc(r[0]) + "</h4><p>" + esc(r[1]) + "</p>").join("") + "</details>";
+  h += "<details open><summary>Règles du jeu</summary>" + I.rules.map((r) => "<h4>" + esc(r[0]) + "</h4><p>" + esc(r[1]) + "</p>").join("") + "</details>";
   h += '<h2 class="fell">Votre héroïne</h2>';
   if (!st.roll) h += "<p>Les dés vont fixer une fois pour toutes votre Habileté, votre Endurance et votre Chance. Il n'y aura pas de second tirage.</p><button class=\"big\" id=\"roll\">Lancer les dés</button>";
   else {
     const r = st.roll;
     h += '<div class="dice"><span>Habileté</span>' + dieHTML(r[0], true) + "<b>= " + (r[0] + 6) + '</b></div><div class="dice"><span>Endurance</span>' + pairHTML(r[1], r[2], true) + "<b>= " + (r[1] + r[2] + 12) + '</b></div><div class="dice"><span>Chance</span>' + dieHTML(r[3], true) + "<b>= " + (r[3] + 6) + "</b></div>";
     h += '<p class="lock">🔒 Tirage enregistré et verrouillé.</p><h3 class="fell">Choisissez votre potion</h3><div class="potions">' +
-      [["adresse", "Potion d'Adresse", "Rend toute votre Habileté de départ."], ["vigueur", "Potion de Vigueur", "Rend toute votre Endurance de départ."], ["fortune", "Potion de Bonne Fortune", "Rend toute votre Chance et augmente sa valeur de départ de 1."]]
+      [["adresse", "Potion d'Adresse", r[0] + 6 <= 8 ? "Rend toute votre Habileté et, comme votre tirage est faible, augmente sa valeur de départ de 1." : "Rend toute votre Habileté de départ."], ["vigueur", "Potion de Vigueur", "Rend toute votre Endurance de départ."], ["fortune", "Potion de Bonne Fortune", "Rend toute votre Chance et augmente sa valeur de départ de 1."]]
       .map((x) => '<button data-p="' + x[0] + '" class="' + (st.potion === x[0] ? "on" : "") + '"><b>' + x[1] + "</b><br><small>" + x[2] + "</small></button>").join("") + "</div>";
     h += '<label class="cheatbox"><input type="checkbox" id="cheat"' + (st.cheat ? " checked" : "") + '><span>Mode triche : revenir en arrière d\'un cran après une mort, et récupérer toute son Endurance à tout moment</span></label>';
     h += '<button class="big" id="go"' + (st.potion ? "" : " disabled") + ">Commencer : rendez-vous au 1</button>";
@@ -339,8 +353,8 @@ function showTitle() {
   const ck = $("#cheat"); if (ck) ck.onchange = () => { st.cheat = ck.checked; save(); };
   const g = $("#go"); if (g) g.onclick = () => {
     const r = st.roll; st.hab0 = st.hab = r[0] + 6; st.end0 = st.end = r[1] + r[2] + 12; st.cha0 = st.cha = r[3] + 6;
-    const P = {adresse: ["Potion d'Adresse", {hab: 99}], vigueur: ["Potion de Vigueur", {end: 99}], fortune: ["Potion de Bonne Fortune", {cha0: 1, cha: 99}]}[st.potion];
-    st.items.push({n: P[0], use: P[1], desc: "Une seule utilisation"}); st.created = true; ov.classList.remove("on"); goto(META.start);
+    const weak = r[0] + 6 <= 8, P = {adresse: ["Potion d'Adresse", weak ? {hab0: 1, hab: 99} : {hab: 99}], vigueur: ["Potion de Vigueur", {end: 99}], fortune: ["Potion de Bonne Fortune", {cha0: 1, cha: 99}]}[st.potion];
+    st.items.push({n: P[0], use: P[1], desc: weak && st.potion === "adresse" ? "Une seule utilisation. Rend toute votre Habileté et augmente sa valeur de départ de 1" : "Une seule utilisation"}); st.created = true; ov.classList.remove("on"); goto(META.start);
   };
 }
 function showEnd() {
