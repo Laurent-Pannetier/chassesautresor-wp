@@ -3308,6 +3308,13 @@ body.admin-bar.shell-edition .app-sidebar {
   border-color: var(--shell-accent);
 }
 
+.app-shell .myaccount-main .dashboard-card select {
+  display: block;
+  width: 100%;
+  margin: 0.5rem 0 0.75rem;
+  min-height: 2.5rem;
+}
+
 .app-shell .myaccount-main .dashboard-card .bouton-primaire,
 .app-shell .myaccount-main .dashboard-card .bouton-secondaire,
 .app-shell .myaccount-main .dashboard-card .btn-danger {

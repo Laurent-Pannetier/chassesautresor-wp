@@ -22,6 +22,11 @@ $can_reset = $is_admin || (
     && is_user_logged_in()
 );
 $can_seed = function_exists('cat_user_can_seed_statistics') && cat_user_can_seed_statistics($hunt_id);
+$can_reset_riddle = function_exists('cat_user_can_reset_riddle_statistics')
+    && cat_user_can_reset_riddle_statistics($hunt_id);
+$riddle_reset_catalog = $can_reset_riddle && function_exists('cat_riddle_statistics_reset_catalog')
+    ? cat_riddle_statistics_reset_catalog($hunt_id)
+    : [];
 $fixture_total = class_exists(ChassesAuTresor\Core\Admin\StatisticsFixtureService::class)
     ? ChassesAuTresor\Core\Admin\StatisticsFixtureService::PLAYER_COUNT
     : 48;
@@ -55,6 +60,53 @@ if ($is_admin && class_exists(ChassesAuTresor\Core\Messages\AccountToolsRenderer
                         <button type="button" class="btn-danger" data-reset-stats>
                             <?php esc_html_e('Effacer', 'chassesautresor-com'); ?>
                         </button>
+                    </div>
+                </div>
+            <?php endif; ?>
+            <?php if ($can_reset_riddle) : ?>
+                <div class="dashboard-card" data-riddle-reset>
+                    <div class="dashboard-card-header">
+                        <i class="fas fa-undo" aria-hidden="true"></i>
+                        <h3><?php esc_html_e('Réinitialiser une énigme', 'chassesautresor-com'); ?></h3>
+                    </div>
+                    <div class="dashboard-card-content">
+                        <p>
+                            <?php
+                            esc_html_e(
+                                'Efface cette énigme, ses indices, et les énigmes qui en dépendent.',
+                                'chassesautresor-com'
+                            );
+                            echo ' ';
+                            esc_html_e(
+                                'Les joueurs restent engagés dans la chasse.',
+                                'chassesautresor-com'
+                            );
+                            ?>
+                        </p>
+                        <?php if ($riddle_reset_catalog === []) : ?>
+                            <p><?php esc_html_e('Cette chasse n’a pas encore d’énigme.', 'chassesautresor-com'); ?></p>
+                        <?php else : ?>
+                            <label for="cat-riddle-reset-select">
+                                <?php esc_html_e('Énigme', 'chassesautresor-com'); ?>
+                            </label>
+                            <select id="cat-riddle-reset-select" data-riddle-reset-select>
+                                <option value="">
+                                    <?php esc_html_e('Choisir une énigme', 'chassesautresor-com'); ?>
+                                </option>
+                                <?php foreach ($riddle_reset_catalog as $riddle) : ?>
+                                    <option
+                                        value="<?php echo esc_attr((string) $riddle['id']); ?>"
+                                        data-title="<?php echo esc_attr($riddle['title']); ?>"
+                                        data-dependents="<?php echo esc_attr(implode('|', $riddle['dependents'])); ?>"
+                                    >
+                                        <?php echo esc_html($riddle['title']); ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                            <button type="button" class="btn-danger" data-riddle-reset-submit disabled>
+                                <?php esc_html_e('Réinitialiser', 'chassesautresor-com'); ?>
+                            </button>
+                        <?php endif; ?>
                     </div>
                 </div>
             <?php endif; ?>

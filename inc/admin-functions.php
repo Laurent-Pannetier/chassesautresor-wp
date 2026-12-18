@@ -414,6 +414,42 @@ function charger_script_reset_stats_card() {
 }
 add_action('wp_enqueue_scripts', 'charger_script_reset_stats_card');
 
+function charger_script_riddle_reset_stats_card(): void
+{
+    $is_account_area = preg_match('#^/mon-compte(?:/|$|\\?)#', $_SERVER['REQUEST_URI'] ?? '');
+    $on_outils = function_exists('cta_shell_request_slug') && cta_shell_request_slug() === 'outils';
+    if ((!$is_account_area && !$on_outils) || !function_exists('cat_user_can_reset_riddle_statistics')) {
+        return;
+    }
+    if (!cat_user_can_reset_riddle_statistics()) {
+        return;
+    }
+
+    wp_enqueue_script(
+        'riddle-reset-stats-card',
+        get_stylesheet_directory_uri() . '/assets/js/riddle-reset-stats-card.js',
+        [],
+        filemtime(get_stylesheet_directory() . '/assets/js/riddle-reset-stats-card.js'),
+        true
+    );
+    wp_localize_script('riddle-reset-stats-card', 'riddleResetStatsCard', [
+        'ajax_url' => admin_url('admin-ajax.php'),
+        'nonce' => wp_create_nonce('cta_reset_riddle_stats'),
+        'confirm' => __(
+            'Réinitialiser « %s » et ses indices ? Les joueurs restent engagés dans la chasse.',
+            'chassesautresor-com'
+        ),
+        'confirmDependents' => __(
+            'Réinitialiser « %s » et ses indices ? Les énigmes qui en dépendent seront aussi vidées : %s.',
+            'chassesautresor-com'
+        ),
+        'success' => __('Énigme réinitialisée.', 'chassesautresor-com'),
+        'error' => __('La réinitialisation a échoué.', 'chassesautresor-com'),
+        'ajaxError' => __('Impossible de contacter le serveur.', 'chassesautresor-com'),
+    ]);
+}
+add_action('wp_enqueue_scripts', 'charger_script_riddle_reset_stats_card');
+
 function charger_script_stats_fixtures_card(): void
 {
     $on_outils = function_exists('cta_shell_request_slug') && cta_shell_request_slug() === 'outils';

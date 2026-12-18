@@ -2,13 +2,29 @@
 let META = null, PAR = {}, st = null, tab = "fiche", flash = [];
 const root = document.getElementById("dedale");
 const $ = (s) => root.querySelector(s);
+const DEDALE_STALE = { dedaleStale: true };
+let dedaleGen = 0, saveTimer = null, passage = 0;
+function beginPassage() {
+  if (passage) return false;
+  clearTimeout(saveTimer);
+  passage = 1;
+  return true;
+}
+function endPassage() { passage = 0; }
+function sameSpot(a, b) {
+  if (a == null || b == null) return a == null && b == null;
+  return Number(a) === Number(b);
+}
 async function dedaleApi(path, body) {
-  const gen = ++dedaleGen;
+  const travel = path === "/move" || path === "/secret" || path === "/undo" || path === "/reset" || path === "";
+  const gen = travel ? ++dedaleGen : dedaleGen;
   const headers = {"X-WP-Nonce": (window.DEDALE || {}).nonce || ""};
   const opt = {credentials: "same-origin", headers};
   if (body) { opt.method = "POST"; headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
-  const res = await fetch(((window.DEDALE || {}).rest || "") + path, opt);
-  if (gen !== dedaleGen && path !== "/state") return null;
+  let res;
+  try { res = await fetch(((window.DEDALE || {}).rest || "") + path, opt); }
+  catch (e) { return travel && gen !== dedaleGen ? DEDALE_STALE : null; }
+  if (travel && gen !== dedaleGen) return DEDALE_STALE;
   if (!res.ok) return null;
   return res.json();
 }
@@ -18,9 +34,17 @@ function absorb(data) {
   (data.paragraphs || []).forEach((p) => { PAR[p.n] = p; });
   if (data.st) st = data.st;
 }
-let dedaleGen = 0, saveTimer = null;
 function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { dedaleApi("/state", {st}); }, 400); }
 function load() { return null; }
+async function reopen(left) {
+  let data = null;
+  try { data = await dedaleApi("", null); } catch (e) { data = null; }
+  if (data && data.dedaleStale) return;
+  if (data && data.st) absorb(data);
+  if (sameSpot(st && st.cur, left)) flash.push(["bad", "Ce passage reste fermé."]);
+  render();
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const d6 = () => 1 + Math.floor(Math.random() * 6);
 const ERAS = [1860, 1890, 1920];
@@ -68,23 +92,26 @@ function fx(f) {
 }
 
 /* ---------- navigation ---------- */
-async function goto(n, f) {
+async function goto(n, f, nested) {
   if (n === "__prev") n = st.prev || META.start;
-  clearTimeout(saveTimer); dedaleGen++;
-  const data = await dedaleApi("/move", {to: n, st});
-  if (!data) { flash.push(["bad", "Ce passage reste fermé."]); render(); return; }
-  const landed = data.st && data.st.cur;
-  absorb(data);
-  if (f) fx(f);
-  const p = PAR[st.cur];
-  if (!p) return;
-  if (p.era) st.era = p.era;
-  fx(p.fx); if (data.first) fx(p.once);
-  if (p.jump && p.loc) { st.echo = st.echo || {}; if (!st.echo[p.loc]) { st.echo[p.loc] = true; const g = Math.min(1, st.cha0 - st.cha); if (g > 0) { st.cha += g; flash.push(["good", "Le diapason frémit au contact de cette Pierre-Écho, que vous découvrez pour la première fois : +1 Chance."]); } } }
-  if (p.beast) addBeast(p.beast);
-  check();
-  if (!st.over && META && st.para >= 10 && st.cur !== META.efface) return goto(META.efface);
-  save(); render(); window.scrollTo({top: 0, behavior: "smooth"});
+  if (!nested && !beginPassage()) return;
+  const left = st && st.cur;
+  try {
+    let data = null;
+    try { data = await dedaleApi("/move", {to: n, st}); } catch (e) { data = null; }
+    if (!data || data.dedaleStale || !data.st) { await reopen(left); return; }
+    absorb(data);
+    if (f) fx(f);
+    const p = PAR[st.cur];
+    if (!p) return;
+    if (p.era) st.era = p.era;
+    fx(p.fx); if (data.first) fx(p.once);
+    if (p.jump && p.loc) { st.echo = st.echo || {}; if (!st.echo[p.loc]) { st.echo[p.loc] = true; const g = Math.min(1, st.cha0 - st.cha); if (g > 0) { st.cha += g; flash.push(["good", "Le diapason frémit au contact de cette Pierre-Écho, que vous découvrez pour la première fois : +1 Chance."]); } } }
+    if (p.beast) addBeast(p.beast);
+    check();
+    if (!st.over && META && st.para >= 10 && st.cur !== META.efface) return goto(META.efface, null, true);
+    save(); render(); window.scrollTo({top: 0, behavior: "smooth"});
+  } finally { if (!nested) endPassage(); }
 }
 function check() {
   if (st.over) return;
@@ -93,7 +120,7 @@ function check() {
   const p = PAR[st.cur]; if (p && p.end) st.over = p.end === "victory" ? "won" : "dead";
 }
 async function seal() {
-  if (st && !st.over && META && st.para >= 10 && st.cur !== META.efface) return goto(META.efface);
+  if (st && !st.over && META && st.para >= 10 && st.cur !== META.efface) return goto(META.efface, null, !!passage);
   save();
   render();
 }
@@ -273,11 +300,14 @@ function bind(p) {
   on("cget", () => { const c = st.caches[p.cache]; const here = c.filter((x) => x.era <= st.era); here.forEach((x) => { x.it.era = st.era; st.items.push(x.it); }); st.caches[p.cache] = c.filter((x) => !here.includes(x)); flash.push(["good", "Récupéré : " + here.map((x) => x.it.n).join(", ")]); save(); render(); });
   on("cput", () => { const mine = st.items.filter((i) => i.t), it = mine[+$("#csel").value]; st.items = st.items.filter((i) => i !== it); (st.caches[p.cache] = st.caches[p.cache] || []).push({it, era: st.era}); flash.push(["", "Caché ici en " + st.era + " : " + it.n]); save(); render(); });
   on("gget", () => { const k = p.loc + "|" + st.era; st.items = st.items.concat(st.ground[k]); flash.push(["good", "Ramassé : " + st.ground[k].map((i) => i.n).join(", ")]); delete st.ground[k]; save(); render(); });
-  const sf = $("#sf"); if (sf) sf.onsubmit = async (e) => { e.preventDefault(); const v = $("#sv").value.trim(); if (!v) return;
-    clearTimeout(saveTimer); dedaleGen++;
-    const data = await dedaleApi("/secret", {value: v});
-    if (data) { flash.push(["good", "Le passage s'ouvre."]); absorb(data); const opened = PAR[st.cur]; if (opened && opened.era) st.era = opened.era; if (opened) { fx(opened.fx); if (data.first) fx(opened.once); if (opened.jump && opened.loc) { st.echo = st.echo || {}; if (!st.echo[opened.loc]) { st.echo[opened.loc] = true; const g = Math.min(1, st.cha0 - st.cha); if (g > 0) { st.cha += g; flash.push(["good", "Le diapason frémit au contact de cette Pierre-Écho, que vous découvrez pour la première fois : +1 Chance."]); } } } if (opened.beast) addBeast(opened.beast); } check(); await seal(); return; }
-    const pen = (p.secret && p.secret.pen) || {end: -2}; flash.push(["bad", "Le paragraphe " + v + " n'a aucun rapport avec votre situation. Vous revenez sur vos pas."]); fx(pen); check(); await seal(); };
+  const sf = $("#sf"); if (sf) sf.onsubmit = async (e) => { e.preventDefault(); const v = $("#sv").value.trim(); if (!v || !beginPassage()) return;
+    try {
+      const data = await dedaleApi("/secret", {value: v});
+      if (data && data.dedaleStale) return;
+      if (data && data.st) { flash.push(["good", "Le passage s'ouvre."]); absorb(data); const opened = PAR[st.cur]; if (opened && opened.era) st.era = opened.era; if (opened) { fx(opened.fx); if (data.first) fx(opened.once); if (opened.jump && opened.loc) { st.echo = st.echo || {}; if (!st.echo[opened.loc]) { st.echo[opened.loc] = true; const g = Math.min(1, st.cha0 - st.cha); if (g > 0) { st.cha += g; flash.push(["good", "Le diapason frémit au contact de cette Pierre-Écho, que vous découvrez pour la première fois : +1 Chance."]); } } } if (opened.beast) addBeast(opened.beast); } check(); await seal(); return; }
+      const pen = (p.secret && p.secret.pen) || {end: -2}; flash.push(["bad", "Le paragraphe " + v + " n'a aucun rapport avec votre situation. Vous revenez sur vos pas."]); fx(pen); check(); await seal();
+    } finally { endPassage(); }
+  };
 }
 
 /* ---------- carnet latéral ---------- */
@@ -328,7 +358,7 @@ $("#fullend").onclick = () => { if (!st || st.over) return; const g = st.end0 - 
 $("#newg").onclick = () => { $("#confirm").classList.add("on"); $("#cfno").focus(); };
 $("#cfno").onclick = () => $("#confirm").classList.remove("on");
 $("#confirm").onkeydown = (e) => { if (e.key === "Escape") $("#confirm").classList.remove("on"); };
-$("#cfyes").onclick = async () => { clearInterval(tick); tick = null; $("#confirm").classList.remove("on"); const data = await dedaleApi("/reset", {}); if (!data) return; PAR = {}; absorb(data); flash = []; window.scrollTo(0, 0); render(); };
+$("#cfyes").onclick = async () => { if (!beginPassage()) return; clearInterval(tick); tick = null; $("#confirm").classList.remove("on"); try { const data = await dedaleApi("/reset", {}); if (!data || data.dedaleStale || !data.st) return; PAR = {}; absorb(data); flash = []; window.scrollTo(0, 0); render(); } finally { endPassage(); } };
 
 /* ---------- écrans ---------- */
 function showTitle() {
@@ -364,10 +394,10 @@ function showEnd() {
   h += p && p.end ? '<p class="sub">Paragraphe ' + p.n + " · " + esc(p.ti) + "</p>" + textHTML(p.tx) : "<p>Votre Endurance est tombée à zéro" + (p ? " au paragraphe " + p.n + " (" + esc(p.ti) + ")" : "") + ". Le Dédale garde une volontaire de plus.</p>";
   h += "<p>Paragraphes parcourus : " + Object.keys(st.visited).length + " · Paradoxe : " + st.para + "</p>" + (!won && st.cheat && st.snaps && st.snaps.length ? '<div class="row" style="margin-bottom:10px"><button class="big cheat" id="undo">Revenir en arrière d\'un cran</button></div>' : "") + "<button class=\"big\" id=\"again\">Nouvelle aventure (nouveau tirage)</button>";
   $("#ovin").innerHTML = h;
-  $("#again").onclick = async () => { clearTimeout(saveTimer); const data = await dedaleApi("/reset", {}); if (!data) return; PAR = {}; absorb(data); flash = []; render(); };
-  const u = $("#undo"); if (u) u.onclick = async () => { clearTimeout(saveTimer); dedaleGen++; const data = await dedaleApi("/undo", {}); if (!data) return; absorb(data); flash.push(["good", "Mode triche : retour au paragraphe " + st.cur + "."]); window.scrollTo(0, 0); render(); };
+  $("#again").onclick = async () => { if (!beginPassage()) return; try { const data = await dedaleApi("/reset", {}); if (!data || data.dedaleStale || !data.st) return; PAR = {}; absorb(data); flash = []; render(); } finally { endPassage(); } };
+  const u = $("#undo"); if (u) u.onclick = async () => { if (!beginPassage()) return; try { const data = await dedaleApi("/undo", {}); if (!data || data.dedaleStale || !data.st) return; absorb(data); flash.push(["good", "Mode triche : retour au paragraphe " + st.cur + "."]); window.scrollTo(0, 0); render(); } finally { endPassage(); } };
 }
 
 /* ---------- chargement ---------- */
-dedaleApi("", null).then((data) => { if (!data) throw new Error("livre"); absorb(data); if (!st) st = fresh(); render(); }).catch((e) => { $("#page").innerHTML = '<div class="body"><p>Impossible d\'ouvrir le livre : ' + esc(e.message) + "</p></div>"; });
+dedaleApi("", null).then((data) => { if (!data || data.dedaleStale) throw new Error("livre"); absorb(data); if (!st) st = fresh(); render(); }).catch((e) => { $("#page").innerHTML = '<div class="body"><p>Impossible d\'ouvrir le livre : ' + esc(e.message) + "</p></div>"; });
 }
