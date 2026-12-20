@@ -132,21 +132,67 @@ function enigme_hero_picture_sizes(): string
 }
 
 /**
- * Dernier écran lu, posé par le script de lecture. `id:index`.
+ * Derniers écrans lus, posés par le script de lecture.
+ * Une entrée `id:index`, plusieurs séparées par `_`. La plus récente est en dernier.
+ *
+ * @return list<array{id:int,index:int}>
+ */
+function enigme_reader_foci(): array
+{
+    $raw = isset($_COOKIE['cta_band_focus']) ? (string) $_COOKIE['cta_band_focus'] : '';
+    if ($raw === '' || !preg_match('/^\d+:\d+(?:_\d+:\d+)*$/', $raw)) {
+        return [];
+    }
+
+    $foci = [];
+    foreach (explode('_', $raw) as $part) {
+        [$id, $index] = array_map('intval', explode(':', $part, 2));
+        $foci[] = [
+            'id' => $id,
+            'index' => $index,
+        ];
+    }
+
+    return $foci;
+}
+
+/**
+ * Dernier écran lu, toutes galeries confondues.
  *
  * @return array{id:int,index:int}|null
  */
 function enigme_reader_focus(): ?array
 {
-    $raw = isset($_COOKIE['cta_band_focus']) ? (string) $_COOKIE['cta_band_focus'] : '';
-    if (!preg_match('/^(\d+):(\d+)$/', $raw, $matches)) {
-        return null;
+    $foci = enigme_reader_foci();
+
+    return $foci === [] ? null : $foci[array_key_last($foci)];
+}
+
+/**
+ * Souvenir de lecture pour une image de cette galerie.
+ * Une autre énigme lue entre-temps reste dans le cookie, sans prendre cette place.
+ *
+ * @param array<int, array{image_id?:int, step_id?:int}> $pages
+ * @return array{id:int,index:int}|null
+ */
+function enigme_reader_focus_for_pages(array $pages): ?array
+{
+    $ids = [];
+    foreach ($pages as $page) {
+        $imageId = (int) ($page['image_id'] ?? 0);
+        if ($imageId > 0) {
+            $ids[$imageId] = true;
+        }
     }
 
-    return [
-        'id' => (int) $matches[1],
-        'index' => (int) $matches[2],
-    ];
+    $match = null;
+    foreach (enigme_reader_foci() as $focus) {
+        if (isset($ids[(int) $focus['id']])) {
+            $match = $focus;
+        }
+    }
+
+    return $match;
 }
 
 /**
@@ -275,8 +321,8 @@ function enigme_public_file_url(string $path, string $fullUrl, string $originalF
 
 /**
  * HTML des tranches. Une seule tranche a un src : celle du dernier
- * écran lu, ou la première quand ce souvenir manque. Seulement si son
- * fichier est déjà écrit.
+ * écran lu de cette galerie, ou la première quand ce souvenir manque.
+ * Seulement si son fichier est déjà écrit.
  *
  * Chaque tranche est dans un cadre à sa proportion. Sans src, ce cadre
  * reste visible : le navigateur ne peint pas l’icône d’image cassée.
@@ -991,6 +1037,10 @@ function afficher_visuels_enigme(
         . ' data-gallery-page-count="' . esc_attr((string) $pageCount) . '">';
     echo '<div class="galerie-enigme__stage">';
 
+    $focus = enigme_reader_focus_for_pages($pages);
+    $focusOnGallery = $focus !== null;
+    $canCut = class_exists(\ChassesAuTresor\Core\Media\RiddleReadingBandService::class);
+
     foreach ($pages as $index => $page) {
         $image_id = (int) $page['image_id'];
         $step_id = (int) $page['step_id'];
@@ -1045,18 +1095,16 @@ function afficher_visuels_enigme(
             . ' data-enigme-lightbox-src="' . esc_url($full_url) . '"'
             . ' data-enigme-lightbox-alt="' . esc_attr($alt) . '"'
             . ' aria-label="' . esc_attr__('Agrandir l’image en taille originale', 'chassesautresor-com') . '">';
-        $focus = enigme_reader_focus();
         $bandLimit = 0;
         $bandFocus = -1;
         $prime = false;
         $primeIndex = 0;
-        $canCut = class_exists(\ChassesAuTresor\Core\Media\RiddleReadingBandService::class);
         if ($canCut && is_array($focus) && (int) $focus['id'] === $image_id) {
             $bandLimit = \ChassesAuTresor\Core\Media\RiddleReadingBandService::HEAD_BANDS;
             $bandFocus = (int) $focus['index'];
             $prime = true;
             $primeIndex = $bandFocus;
-        } elseif ($canCut && $focus === null && $index === 0) {
+        } elseif ($canCut && !$focusOnGallery && $index === 0) {
             $bandLimit = \ChassesAuTresor\Core\Media\RiddleReadingBandService::HEAD_BANDS;
             $prime = true;
         }
@@ -1075,7 +1123,10 @@ function afficher_visuels_enigme(
         echo '</figure>';
     }
 
-    $home_url = function_exists('home_url') ? home_url('/') : '/';
+    $enigmeId = function_exists('get_the_ID') ? (int) get_the_ID() : 0;
+    $home_url = function_exists('cat_enigma_linked_hunt_url')
+        ? cat_enigma_linked_hunt_url($enigmeId)
+        : (function_exists('home_url') ? home_url('/') : '/');
     echo '<a class="galerie-enigme__home" href="' . esc_url($home_url) . '">'
         . '<span class="galerie-enigme__home-icon" aria-hidden="true">&larr;</span>'
         . '<span class="galerie-enigme__home-label">'

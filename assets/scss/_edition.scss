@@ -1710,6 +1710,99 @@ body.shell-edition .edition-panel-header-top h2 {
   flex: 1 1 12rem;
 }
 
+body.shell-edition .hunt-lifecycle-card--edition {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+body.shell-edition .hunt-lifecycle-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+body.shell-edition .hunt-lifecycle-card__control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+body.shell-edition .hunt-lifecycle-card__help {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+body.shell-edition .switch-control {
+  position: relative;
+  display: inline-block;
+  width: 42px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+body.shell-edition .switch-control input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+
+body.shell-edition .switch-slider {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+body.shell-edition .switch-slider::before {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  left: 2px;
+  top: 1px;
+  background-color: #fff;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+
+body.shell-edition .switch-control--lifecycle {
+  width: 56px;
+  height: 32px;
+}
+
+body.shell-edition .switch-control--lifecycle .switch-slider::before {
+  width: 26px;
+  height: 26px;
+  top: 2px;
+  left: 3px;
+}
+
+body.shell-edition .switch-control input:checked + .switch-slider {
+  background-color: var(--shell-accent, #2ec8e6);
+  border-color: var(--shell-accent, #2ec8e6);
+}
+
+body.shell-edition .switch-control--lifecycle input:checked + .switch-slider::before {
+  transform: translateX(24px);
+}
+
+body.shell-edition .switch-control input:disabled + .switch-slider {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .shell-edition-save {
   position: fixed;
   z-index: 20;

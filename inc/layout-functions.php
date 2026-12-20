@@ -474,7 +474,11 @@ function ajouter_class_has_hero_si_header_fallback(array $classes): array
         return array_values(array_unique($classes));
     }
 
-    if (is_front_page() || is_page()) {
+    $isHuntPresentation = function_exists('is_singular')
+        && is_singular('chasse')
+        && function_exists('cat_single_hunt_home_audience')
+        && cat_single_hunt_home_audience() === 'presentation';
+    if (is_front_page() || is_page() || $isHuntPresentation) {
         $classes[] = 'has-hero';
     }
 

@@ -38,6 +38,20 @@ if (!$autorise_boucle) {
     return;
 }
 
+$validation_chasse = (string) ($infos_chasse['statut_validation'] ?? '');
+if (
+    function_exists('cat_player_should_see_hunt_upcoming_notice')
+    && cat_player_should_see_hunt_upcoming_notice(
+        (bool) $est_privilegie,
+        $validation_chasse,
+        (string) $statut_metier
+    )
+    && function_exists('cat_render_hunt_upcoming_notice')
+) {
+    cat_render_hunt_upcoming_notice((int) $chasse_id);
+    return;
+}
+
 $ids_bruts = $infos_chasse['enigmes_associees'] ?? [];
 $ids_enigmes = is_array($ids_bruts) ? array_map('intval', $ids_bruts) : [];
 $posts = [];

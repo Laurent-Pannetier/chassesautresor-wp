@@ -460,137 +460,367 @@ function cta_shell_ordered_riddle_posts(int $huntId): array
 }
 
 /**
- * Hunt and riddle list under Outils, including the add action when it is allowed.
+ * Hunt ids the current organizer or administrator may open from Outils.
  *
- * @param bool $expanded False keeps the list out of view and out of tab order.
+ * @return array<int, int>
  */
-function cta_shell_render_outils_submenu(bool $expanded = true): void
+function cta_shell_outils_manageable_hunt_ids(): array
+{
+    if (function_exists('cta_outils_manageable_hunt_ids')) {
+        $ids = cta_outils_manageable_hunt_ids();
+
+        return array_values(array_filter(
+            array_map('intval', is_array($ids) ? $ids : []),
+            static fn (int $id): bool => $id > 0
+        ));
+    }
+
+    $fallback = function_exists('cat_get_managed_hunt_id_for_user')
+        ? (int) cat_get_managed_hunt_id_for_user()
+        : 0;
+
+    return $fallback > 0 ? [$fallback] : [];
+}
+
+/**
+ * Featured hunt shown to staff, including a draft still hidden from players.
+ */
+function cta_shell_outils_featured_hunt_id(): int
+{
+    if (function_exists('cat_get_designated_featured_hunt_id')) {
+        $featured = (int) cat_get_designated_featured_hunt_id();
+        if ($featured > 0) {
+            return $featured;
+        }
+    }
+    if (function_exists('cat_get_featured_hunt_id')) {
+        $featured = (int) cat_get_featured_hunt_id();
+        if ($featured > 0) {
+            return $featured;
+        }
+    }
+
+    return function_exists('cat_get_primary_hunt_id') ? (int) cat_get_primary_hunt_id() : 0;
+}
+
+/**
+ * Featured hunt first, then head hunts by rank, then the others, archives last.
+ *
+ * @param array<int, int> $ids
+ * @return array<int, int>
+ */
+function cta_shell_order_outils_hunt_ids(array $ids): array
+{
+    $ids = array_values(array_unique(array_filter(
+        array_map('intval', $ids),
+        static fn (int $id): bool => $id > 0
+    )));
+    if ($ids === []) {
+        return [];
+    }
+
+    $featuredId = cta_shell_outils_featured_hunt_id();
+    if ($featuredId > 0 && !in_array($featuredId, $ids, true)) {
+        $featuredId = 0;
+    }
+
+    $head = [];
+    $others = [];
+    $archives = [];
+    foreach ($ids as $huntId) {
+        $archived = function_exists('cat_hunt_is_archived') && cat_hunt_is_archived($huntId);
+        if ($archived) {
+            $archives[] = $huntId;
+            continue;
+        }
+        if ($huntId === $featuredId) {
+            continue;
+        }
+        $isHead = function_exists('cat_hunt_is_head') && cat_hunt_is_head($huntId);
+        if ($isHead) {
+            $head[] = $huntId;
+            continue;
+        }
+        $others[] = $huntId;
+    }
+
+    if ($head !== []) {
+        usort(
+            $head,
+            static function (int $left, int $right): int {
+                $leftOrder = function_exists('cat_hunt_head_order') ? cat_hunt_head_order($left) : 0;
+                $rightOrder = function_exists('cat_hunt_head_order') ? cat_hunt_head_order($right) : 0;
+                if ($leftOrder === $rightOrder) {
+                    return $left <=> $right;
+                }
+                if ($leftOrder <= 0) {
+                    return 1;
+                }
+                if ($rightOrder <= 0) {
+                    return -1;
+                }
+
+                return $leftOrder <=> $rightOrder;
+            }
+        );
+    }
+
+    $ordered = [];
+    if ($featuredId > 0) {
+        $ordered[] = $featuredId;
+    }
+
+    return array_merge($ordered, $head, $others, $archives);
+}
+
+/**
+ * Hunt whose riddles start expanded: the hunt being edited or viewed, otherwise the featured hunt.
+ *
+ * @param array<int, int> $huntIds
+ */
+function cta_shell_outils_open_hunt_id(array $huntIds): int
+{
+    if ($huntIds === []) {
+        return 0;
+    }
+
+    $current = function_exists('cta_shell_edition_target') ? cta_shell_edition_target() : null;
+    if (is_array($current)) {
+        $type = (string) ($current['type'] ?? '');
+        $id = (int) ($current['id'] ?? 0);
+        if ($type === 'chasse' && in_array($id, $huntIds, true)) {
+            return $id;
+        }
+        if ($type === 'enigme' && $id > 0 && function_exists('recuperer_id_chasse_associee')) {
+            $huntId = (int) recuperer_id_chasse_associee($id);
+            if (in_array($huntId, $huntIds, true)) {
+                return $huntId;
+            }
+        }
+    }
+
+    $slug = function_exists('cta_shell_request_slug') ? (string) cta_shell_request_slug() : '';
+    if (
+        $slug !== 'outils'
+        && function_exists('cta_shell_is_hunt_context')
+        && cta_shell_is_hunt_context()
+        && function_exists('cta_shell_current_hunt_id')
+    ) {
+        $huntId = (int) cta_shell_current_hunt_id();
+        if (in_array($huntId, $huntIds, true)) {
+            return $huntId;
+        }
+    }
+
+    $featuredId = cta_shell_outils_featured_hunt_id();
+    if (in_array($featuredId, $huntIds, true)) {
+        return $featuredId;
+    }
+
+    return (int) $huntIds[0];
+}
+
+/**
+ * Chevron used by each hunt accordion in the sidebar.
+ */
+function cta_shell_outils_disclosure_icon(): string
+{
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+        . '<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"'
+        . ' stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg>';
+}
+
+/**
+ * Hunt titles under Outils. One hunt may show its riddles at a time.
+ */
+function cta_shell_render_outils_submenu(): void
 {
     if (!function_exists('cta_shell_user_sees_outils') || !cta_shell_user_sees_outils()) {
         return;
     }
 
-    $huntId = function_exists('cat_get_managed_hunt_id_for_user')
-        ? (int) cat_get_managed_hunt_id_for_user()
-        : 0;
     $current = cta_shell_edition_target();
     $currentHuntId = ($current['type'] ?? '') === 'chasse' ? (int) $current['id'] : 0;
     $currentId = ($current['type'] ?? '') === 'enigme' ? (int) $current['id'] : 0;
     if ($currentId > 0 && function_exists('forcer_relation_enigme_dans_chasse_si_absente')) {
         forcer_relation_enigme_dans_chasse_si_absente($currentId);
     }
-    $riddles = cta_shell_ordered_riddle_posts($huntId);
-    $canEditHunt = $huntId > 0
-        && function_exists('utilisateur_peut_voir_panneau')
-        && utilisateur_peut_voir_panneau($huntId);
-    $hasIncomplete = false;
+    if ($currentId > 0 && $currentHuntId <= 0 && function_exists('recuperer_id_chasse_associee')) {
+        $currentHuntId = (int) recuperer_id_chasse_associee($currentId);
+    }
+
+    $huntIds = cta_shell_order_outils_hunt_ids(cta_shell_outils_manageable_hunt_ids());
+    $openHuntId = cta_shell_outils_open_hunt_id($huntIds);
     $userId = function_exists('get_current_user_id') ? (int) get_current_user_id() : 0;
-    $canAddNow = $huntId > 0
-        && function_exists('utilisateur_peut_ajouter_enigme')
-        && utilisateur_peut_ajouter_enigme($huntId, $userId);
-    if (!$canEditHunt && $riddles === [] && !$canAddNow) {
+    $groups = [];
+
+    foreach ($huntIds as $huntId) {
+        $riddles = cta_shell_ordered_riddle_posts($huntId);
+        $canEditHunt = function_exists('utilisateur_peut_voir_panneau')
+            && utilisateur_peut_voir_panneau($huntId);
+        $canAddNow = function_exists('utilisateur_peut_ajouter_enigme')
+            && utilisateur_peut_ajouter_enigme($huntId, $userId);
+        if (!$canEditHunt && $riddles === [] && !$canAddNow) {
+            continue;
+        }
+        $groups[] = [
+            'id' => $huntId,
+            'riddles' => $riddles,
+            'can_edit' => $canEditHunt,
+            'can_add' => $canAddNow,
+        ];
+    }
+
+    if ($groups === []) {
         return;
     }
 
-    echo '<ul class="app-nav__sub" id="app-nav-outils-enigmes"';
-    if (!$expanded) {
-        echo ' hidden';
-    }
-    echo '>';
-    if ($canEditHunt) {
+    echo '<ul class="app-nav__hunts" id="app-nav-outils-enigmes">';
+    foreach ($groups as $group) {
+        $huntId = (int) $group['id'];
+        $riddles = $group['riddles'];
+        $canEditHunt = (bool) $group['can_edit'];
+        $canAddNow = (bool) $group['can_add'];
+        $expanded = $huntId === $openHuntId;
+        $listId = 'app-nav-hunt-' . $huntId . '-enigmes';
         $isCurrentHunt = $huntId === $currentHuntId;
         $huntTitle = get_the_title($huntId);
         if (!is_string($huntTitle) || $huntTitle === '') {
             $huntTitle = __('Chasse', 'chassesautresor-com');
         }
-
-        echo '<li class="app-nav__subitem app-nav__subitem--hunt';
-        echo $isCurrentHunt ? ' is-current' : '';
-        echo '" data-nav-cpt="chasse" data-nav-id="' . esc_attr((string) $huntId) . '">';
-        echo '<a class="app-nav__sublink app-nav__sublink--hunt';
-        echo $isCurrentHunt ? ' is-active"' : '"';
-        echo ' href="' . esc_url(cta_shell_edition_url('chasse', $huntId, 'parametres')) . '"';
-        if ($isCurrentHunt) {
-            echo ' aria-current="page"';
-        }
-        echo '><span class="app-nav__subheading">';
-        echo '<span class="app-nav__subtype">' . esc_html__('Chasse', 'chassesautresor-com') . '</span>';
-        echo '<span class="app-nav__sublabel">' . esc_html($huntTitle) . '</span>';
-        echo '</span></a></li>';
-    }
-
-    foreach ($riddles as $riddle) {
-        $riddleId = (int) $riddle->ID;
-        $missing = function_exists('cat_riddle_missing_labels')
-            ? cat_riddle_missing_labels($riddleId)
-            : [];
-        if ($missing !== []) {
-            $hasIncomplete = true;
-        }
-        $isDraft = (string) $riddle->post_status !== 'publish';
-        $isCurrent = $riddleId === $currentId;
-        $title = get_the_title($riddleId);
-        if (!is_string($title) || $title === '') {
-            $title = __('Énigme', 'chassesautresor-com');
-        }
-
-        echo '<li class="app-nav__subitem app-nav__subitem--riddle';
-        echo $isCurrent ? ' is-current' : '';
-        echo '" data-nav-cpt="enigme" data-nav-id="' . esc_attr((string) $riddleId) . '"';
-        echo ' data-riddle-id="' . esc_attr((string) $riddleId) . '">';
-        echo '<a class="app-nav__sublink' . ($isCurrent ? ' is-active' : '') . '" href="';
-        echo esc_url(cta_shell_edition_url('enigme', $riddleId, 'parametres')) . '"';
-        if ($isCurrent) {
-            echo ' aria-current="page"';
-        }
-        echo '><span class="app-nav__sublabel">' . esc_html($title) . '</span></a>';
-        echo '<span class="app-nav__markers">';
-        if ($missing !== []) {
-            $popoverId = 'enigme-gaps-' . $riddleId;
-            $buttonId = 'enigme-gaps-btn-' . $riddleId;
-            $summary = sprintf(
-                /* translators: %s: blocking items, separated by semicolons. */
-                __('Énigme incomplète : %s', 'chassesautresor-com'),
-                implode(' ; ', $missing)
-            );
-            echo '<button type="button" class="app-nav__marker app-nav__marker--incomplete"';
-            echo ' id="' . esc_attr($buttonId) . '"';
-            echo ' popovertarget="' . esc_attr($popoverId) . '"';
-            echo ' title="' . esc_attr($summary) . '"';
-            echo ' aria-label="' . esc_attr($summary) . '">';
-            echo '<i class="fa-solid fa-exclamation" aria-hidden="true"></i></button>';
-            echo '<div id="' . esc_attr($popoverId) . '" popover class="app-nav__status-pop"';
-            echo ' anchor="' . esc_attr($buttonId) . '">';
-            echo '<p class="app-nav__status-pop-title">';
-            echo esc_html__('Cette énigme bloque l’activation :', 'chassesautresor-com');
-            echo '</p><ul>';
-            foreach ($missing as $label) {
-                echo '<li>' . esc_html($label) . '</li>';
-            }
-            echo '</ul></div>';
-        }
+        $isDraft = function_exists('get_post_status')
+            && in_array((string) get_post_status($huntId), ['draft', 'private', 'pending'], true);
+        $isArchived = function_exists('cat_hunt_is_archived') && cat_hunt_is_archived($huntId);
+        $status = [];
         if ($isDraft) {
-            echo '<span class="app-nav__marker app-nav__marker--draft"';
-            echo ' aria-label="' . esc_attr__('Brouillon', 'chassesautresor-com') . '">';
-            echo '<i class="fa-regular fa-file" aria-hidden="true"></i></span>';
+            $status[] = __('Brouillon', 'chassesautresor-com');
         }
-        echo '</span></li>';
-    }
+        if ($isArchived) {
+            $status[] = __('Archive', 'chassesautresor-com');
+        }
 
-    if ($canAddNow) {
-        $addUrl = add_query_arg(
-            [
-                'chasse_id' => $huntId,
-                'nonce' => wp_create_nonce('creer_enigme'),
-            ],
-            home_url('/creer-enigme/')
-        );
-        echo '<li class="app-nav__subitem app-nav__subitem--add"';
-        echo $hasIncomplete ? ' hidden>' : '>';
-        echo '<a class="app-nav__add" href="' . esc_url($addUrl) . '">';
-        echo '<i class="fa-solid fa-circle-plus" aria-hidden="true"></i>';
-        echo '<span>' . esc_html__('Ajouter une énigme', 'chassesautresor-com') . '</span>';
-        echo '</a></li>';
+        echo '<li class="app-nav__hunt';
+        echo $isCurrentHunt ? ' is-current' : '';
+        echo '" data-nav-cpt="chasse" data-nav-id="' . esc_attr((string) $huntId) . '"';
+        echo ' data-hunt-id="' . esc_attr((string) $huntId) . '">';
+        echo '<div class="app-nav__hunt-row">';
+        if ($canEditHunt) {
+            echo '<a class="app-nav__sublink app-nav__sublink--hunt';
+            echo $isCurrentHunt ? ' is-active"' : '"';
+            echo ' href="' . esc_url(cta_shell_edition_url('chasse', $huntId, 'parametres')) . '"';
+            if ($isCurrentHunt) {
+                echo ' aria-current="page"';
+            }
+            echo '><span class="app-nav__subheading">';
+            echo '<span class="app-nav__sublabel">' . esc_html($huntTitle) . '</span>';
+            if ($status !== []) {
+                echo '<span class="app-nav__subtype">' . esc_html(implode(' · ', $status)) . '</span>';
+            }
+            echo '</span></a>';
+        } else {
+            echo '<span class="app-nav__sublink app-nav__sublink--hunt">';
+            echo '<span class="app-nav__subheading">';
+            echo '<span class="app-nav__sublabel">' . esc_html($huntTitle) . '</span>';
+            if ($status !== []) {
+                echo '<span class="app-nav__subtype">' . esc_html(implode(' · ', $status)) . '</span>';
+            }
+            echo '</span></span>';
+        }
+        echo '<button type="button" class="app-nav__disclosure" data-hunt-accordion';
+        echo ' data-hunt-id="' . esc_attr((string) $huntId) . '"';
+        echo ' aria-expanded="' . ($expanded ? 'true' : 'false') . '"';
+        echo ' aria-controls="' . esc_attr($listId) . '"';
+        echo ' aria-label="' . esc_attr(sprintf(
+            /* translators: %s: hunt title. */
+            __('Énigmes de %s', 'chassesautresor-com'),
+            $huntTitle
+        )) . '">';
+        echo cta_shell_outils_disclosure_icon(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        echo '</button></div>';
+
+        echo '<ul class="app-nav__sub app-nav__hunt-riddles" id="' . esc_attr($listId) . '"';
+        echo ' data-hunt-id="' . esc_attr((string) $huntId) . '"';
+        if (!$expanded) {
+            echo ' hidden';
+        }
+        echo '>';
+
+        $hasIncomplete = false;
+        foreach ($riddles as $riddle) {
+            $riddleId = (int) $riddle->ID;
+            $missing = function_exists('cat_riddle_missing_labels')
+                ? cat_riddle_missing_labels($riddleId)
+                : [];
+            if ($missing !== []) {
+                $hasIncomplete = true;
+            }
+            $isDraftRiddle = (string) $riddle->post_status !== 'publish';
+            $isCurrent = $riddleId === $currentId;
+            $title = get_the_title($riddleId);
+            if (!is_string($title) || $title === '') {
+                $title = __('Énigme', 'chassesautresor-com');
+            }
+
+            echo '<li class="app-nav__subitem app-nav__subitem--riddle';
+            echo $isCurrent ? ' is-current' : '';
+            echo '" data-nav-cpt="enigme" data-nav-id="' . esc_attr((string) $riddleId) . '"';
+            echo ' data-riddle-id="' . esc_attr((string) $riddleId) . '">';
+            echo '<a class="app-nav__sublink' . ($isCurrent ? ' is-active' : '') . '" href="';
+            echo esc_url(cta_shell_edition_url('enigme', $riddleId, 'parametres')) . '"';
+            if ($isCurrent) {
+                echo ' aria-current="page"';
+            }
+            echo '><span class="app-nav__sublabel">' . esc_html($title) . '</span></a>';
+            echo '<span class="app-nav__markers">';
+            if ($missing !== []) {
+                $popoverId = 'enigme-gaps-' . $riddleId;
+                $buttonId = 'enigme-gaps-btn-' . $riddleId;
+                $summary = sprintf(
+                    /* translators: %s: blocking items, separated by semicolons. */
+                    __('Énigme incomplète : %s', 'chassesautresor-com'),
+                    implode(' ; ', $missing)
+                );
+                echo '<button type="button" class="app-nav__marker app-nav__marker--incomplete"';
+                echo ' id="' . esc_attr($buttonId) . '"';
+                echo ' popovertarget="' . esc_attr($popoverId) . '"';
+                echo ' title="' . esc_attr($summary) . '"';
+                echo ' aria-label="' . esc_attr($summary) . '">';
+                echo '<i class="fa-solid fa-exclamation" aria-hidden="true"></i></button>';
+                echo '<div id="' . esc_attr($popoverId) . '" popover class="app-nav__status-pop"';
+                echo ' anchor="' . esc_attr($buttonId) . '">';
+                echo '<p class="app-nav__status-pop-title">';
+                echo esc_html__('Cette énigme bloque l’activation :', 'chassesautresor-com');
+                echo '</p><ul>';
+                foreach ($missing as $label) {
+                    echo '<li>' . esc_html($label) . '</li>';
+                }
+                echo '</ul></div>';
+            }
+            if ($isDraftRiddle) {
+                echo '<span class="app-nav__marker app-nav__marker--draft"';
+                echo ' aria-label="' . esc_attr__('Brouillon', 'chassesautresor-com') . '">';
+                echo '<i class="fa-regular fa-file" aria-hidden="true"></i></span>';
+            }
+            echo '</span></li>';
+        }
+
+        if ($canAddNow) {
+            $addUrl = add_query_arg(
+                [
+                    'chasse_id' => $huntId,
+                    'nonce' => wp_create_nonce('creer_enigme'),
+                ],
+                home_url('/creer-enigme/')
+            );
+            echo '<li class="app-nav__subitem app-nav__subitem--add"';
+            echo ' data-hunt-id="' . esc_attr((string) $huntId) . '"';
+            echo $hasIncomplete ? ' hidden>' : '>';
+            echo '<a class="app-nav__add" href="' . esc_url($addUrl) . '">';
+            echo '<i class="fa-solid fa-circle-plus" aria-hidden="true"></i>';
+            echo '<span>' . esc_html__('Ajouter une énigme', 'chassesautresor-com') . '</span>';
+            echo '</a></li>';
+        }
+        echo '</ul></li>';
     }
     echo '</ul>';
 }

@@ -5,7 +5,9 @@
 
 defined('ABSPATH') || exit;
 
-$huntId = function_exists('cat_get_primary_hunt_id') ? cat_get_primary_hunt_id() : 0;
+$huntId = function_exists('cat_current_public_hunt_id')
+    ? cat_current_public_hunt_id()
+    : (function_exists('cat_get_primary_hunt_id') ? cat_get_primary_hunt_id() : 0);
 $isDemoMode = function_exists('cat_is_demo_mode') && cat_is_demo_mode();
 
 get_header();
@@ -62,7 +64,7 @@ $editorialContent = $frontPage instanceof WP_Post
             <div class="conteneur">
                 <?php
                 esc_html_e(
-                    'Mode démo : cette chasse est présentée sur l’accueil avant sa publication officielle.',
+                    'Mode développement : cette chasse est présentée avant sa publication officielle.',
                     'chassesautresor-com'
                 );
                 ?>
@@ -74,7 +76,7 @@ $editorialContent = $frontPage instanceof WP_Post
             <div class="conteneur">
                 <?php
                 esc_html_e(
-                    'Vous n’avez pas assez de points pour rejoindre cette chasse.',
+                    'Vous n’avez pas les points nécessaires pour participer à cette chasse.',
                     'chassesautresor-com'
                 );
                 ?>

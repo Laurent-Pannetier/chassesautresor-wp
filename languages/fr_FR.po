@@ -3307,8 +3307,8 @@ msgid "Rejoignez la chasse pour accéder aux énigmes."
 msgstr "Rejoignez la chasse pour accéder aux énigmes."
 
 #: template-parts/home/single-hunt.php
-msgid "Vous n’avez pas assez de points pour rejoindre cette chasse."
-msgstr "Vous n’avez pas assez de points pour rejoindre cette chasse."
+msgid "Vous n’avez pas les points nécessaires pour participer à cette chasse."
+msgstr "Vous n’avez pas les points nécessaires pour participer à cette chasse."
 
 #: template-parts/home/single-hunt.php
 msgid "L’engagement n’a pas pu être enregistré."
@@ -3329,3 +3329,15 @@ msgstr "Chasse et énigmes"
 #: template-parts/common/indices-table.php
 msgid "Glisser pour changer l’ordre"
 msgstr "Glisser pour changer l’ordre"
+
+#: inc/single-hunt-home.php
+msgid "Chasse à venir"
+msgstr "Chasse à venir"
+
+#: inc/single-hunt-home.php
+msgid "Les énigmes ouvriront le %s."
+msgstr "Les énigmes ouvriront le %s."
+
+#: inc/single-hunt-home.php
+msgid "Les énigmes ouvriront à la date de début de la chasse."
+msgstr "Les énigmes ouvriront à la date de début de la chasse."

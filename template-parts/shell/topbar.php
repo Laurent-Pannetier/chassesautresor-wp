@@ -13,13 +13,9 @@ $items = function_exists('myaccount_get_sidebar_nav_items')
     ? myaccount_get_sidebar_nav_items($current_user)
     : [];
 $profile_url = '';
-$trophy_url = '';
 foreach ($items as $item) {
     if (($item['key'] ?? '') === 'profil') {
         $profile_url = (string) $item['url'];
-    }
-    if (($item['key'] ?? '') === 'trophees') {
-        $trophy_url = (string) $item['url'];
     }
 }
 
@@ -36,18 +32,29 @@ $brand = function_exists('get_bloginfo') ? (string) get_bloginfo('name') : 'chas
 if ($brand === '') {
     $brand = 'chassesautresor.com';
 }
-$logout_url = '';
-if ($logged_in) {
-    if (function_exists('wc_logout_url')) {
-        $logout_url = wc_logout_url();
-    } elseif (function_exists('wp_logout_url')) {
-        $logout_url = wp_logout_url($home);
-    }
-}
 $login_url = function_exists('wp_login_url') ? wp_login_url($home) : $home;
-$trophy_count = $logged_in && function_exists('cat_user_trophy_count')
-    ? cat_user_trophy_count((int) $current_user->ID)
+$in_hunt = function_exists('cta_shell_is_hunt_context') && cta_shell_is_hunt_context();
+$hunt_id = $in_hunt && function_exists('cta_shell_current_hunt_id')
+    ? cta_shell_current_hunt_id()
     : 0;
+$hunt_title = $hunt_id > 0 && function_exists('get_the_title')
+    ? (string) get_the_title($hunt_id)
+    : '';
+$switcher = [
+    'visible' => false,
+    'hunts' => [],
+    'archives' => false,
+];
+if (
+    $logged_in
+    && $in_hunt
+    && function_exists('cat_hunt_switcher_state')
+) {
+    $switcher = cat_hunt_switcher_state((int) $current_user->ID, $hunt_id);
+}
+$icon_markup = $hunt_id > 0 && function_exists('cta_shell_hunt_icon_markup')
+    ? cta_shell_hunt_icon_markup($hunt_id)
+    : (function_exists('cta_shell_icon') ? cta_shell_icon('hunt') : '');
 ?>
 <header class="app-topbar">
     <div class="app-topbar__lead">
@@ -87,9 +94,60 @@ $trophy_count = $logged_in && function_exists('cat_user_trophy_count')
         </div>
     </div>
     <div class="app-topbar__hunt">
-        <span class="app-topbar__hunt-title">
-            <?php esc_html_e('Antre 2 feux', 'chassesautresor-com'); ?>
-        </span>
+        <?php if ($in_hunt && $hunt_id > 0) : ?>
+            <?php if (!empty($switcher['visible'])) : ?>
+                <button
+                    type="button"
+                    class="app-topbar__hunt-icon"
+                    data-hunt-switcher-toggle
+                    aria-expanded="false"
+                    aria-controls="app-hunt-switcher"
+                    aria-label="<?php esc_attr_e('Changer de chasse', 'chassesautresor-com'); ?>"
+                >
+                    <?php
+                    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                    echo $icon_markup;
+                    ?>
+                </button>
+                <div
+                    id="app-hunt-switcher"
+                    class="app-hunt-switcher"
+                    data-hunt-switcher
+                    hidden
+                >
+                    <?php foreach ($switcher['hunts'] as $hunt) : ?>
+                        <a
+                            class="app-hunt-switcher__link<?php
+                            echo (int) $hunt['id'] === $hunt_id ? ' is-current' : '';
+                            ?>"
+                            href="<?php echo esc_url((string) $hunt['url']); ?>"
+                        >
+                            <?php echo esc_html((string) $hunt['title']); ?>
+                        </a>
+                    <?php endforeach; ?>
+                    <?php if (!empty($switcher['archives'])) : ?>
+                        <?php
+                        $archives_url = function_exists('cat_archives_page_url')
+                            ? cat_archives_page_url()
+                            : (function_exists('home_url') ? home_url('/archives/') : '/archives/');
+                        ?>
+                        <a class="app-hunt-switcher__archives" href="<?php echo esc_url($archives_url); ?>">
+                            <?php esc_html_e('Archives', 'chassesautresor-com'); ?>
+                        </a>
+                    <?php endif; ?>
+                </div>
+            <?php else : ?>
+                <span class="app-topbar__hunt-icon" aria-hidden="true">
+                    <?php
+                    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                    echo $icon_markup;
+                    ?>
+                </span>
+            <?php endif; ?>
+            <?php if ($hunt_title !== '') : ?>
+                <span class="app-topbar__hunt-title"><?php echo esc_html($hunt_title); ?></span>
+            <?php endif; ?>
+        <?php endif; ?>
     </div>
     <?php if ($logged_in) : ?>
         <div class="app-topbar__meta">
@@ -98,22 +156,9 @@ $trophy_count = $logged_in && function_exists('cat_user_trophy_count')
                 cta_shell_render_visitor_tools();
             }
             ?>
-            <span class="app-topbar__team">
-                <span class="app-topbar__team-label"><?php esc_html_e('Équipe', 'chassesautresor-com'); ?></span>
-                <span class="app-topbar__team-value"><?php esc_html_e('solo', 'chassesautresor-com'); ?></span>
-            </span>
             <?php if ($display_name !== '') : ?>
                 <span class="app-topbar__player"><?php echo esc_html($display_name); ?></span>
             <?php endif; ?>
-            <a class="app-topbar__trophies" href="<?php echo esc_url($trophy_url); ?>">
-                <span class="app-topbar__trophy-icon" aria-hidden="true">
-                    <?php
-                    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-                    echo cta_shell_icon('trophy');
-                    ?>
-                </span>
-                <span class="app-topbar__trophy-count"><?php echo esc_html((string) $trophy_count); ?></span>
-            </a>
             <?php if ($profile_url !== '') : ?>
                 <a class="app-topbar__profile" href="<?php echo esc_url($profile_url); ?>">
                     <span class="screen-reader-text"><?php esc_html_e('Profil', 'chassesautresor-com'); ?></span>
@@ -127,17 +172,6 @@ $trophy_count = $logged_in && function_exists('cat_user_trophy_count')
                         ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
                     }
                     ?>
-                </a>
-            <?php endif; ?>
-            <?php if ($logout_url !== '') : ?>
-                <a class="app-topbar__logout" href="<?php echo esc_url($logout_url); ?>">
-                    <span class="screen-reader-text"><?php esc_html_e('Déconnexion', 'chassesautresor-com'); ?></span>
-                    <span aria-hidden="true">
-                        <?php
-                        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-                        echo cta_shell_icon('logout');
-                        ?>
-                    </span>
                 </a>
             <?php endif; ?>
         </div>

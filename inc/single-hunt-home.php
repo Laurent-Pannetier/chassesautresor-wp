@@ -18,6 +18,9 @@ function cat_single_hunt_home_audience(): string
     if (!function_exists('cat_is_single_hunt_mode') || !cat_is_single_hunt_mode()) {
         return $audience;
     }
+    if (function_exists('is_front_page') && is_front_page()) {
+        return $audience;
+    }
     if (!is_user_logged_in()) {
         return $audience;
     }
@@ -31,7 +34,9 @@ function cat_single_hunt_home_audience(): string
     }
 
     $userId = (int) $user->ID;
-    $huntId = function_exists('cat_get_primary_hunt_id') ? (int) cat_get_primary_hunt_id() : 0;
+    $huntId = function_exists('cat_current_public_hunt_id')
+        ? cat_current_public_hunt_id()
+        : (function_exists('cat_get_primary_hunt_id') ? (int) cat_get_primary_hunt_id() : 0);
     $managesHunt = $huntId > 0
         && function_exists('utilisateur_est_organisateur_associe_a_chasse')
         && utilisateur_est_organisateur_associe_a_chasse($userId, $huntId);
@@ -68,7 +73,15 @@ function cat_single_hunt_home_audience(): string
  */
 function cat_single_hunt_front_is_cockpit(): bool
 {
-    if (!function_exists('is_front_page') || !is_front_page()) {
+    return cat_single_hunt_page_is_cockpit();
+}
+
+/**
+ * A hunt page renders a role cockpit instead of the presentation.
+ */
+function cat_single_hunt_page_is_cockpit(): bool
+{
+    if (!function_exists('is_singular') || !is_singular('chasse')) {
         return false;
     }
 
@@ -116,6 +129,320 @@ function cat_refresh_hunt_status_if_stale(int $huntId): void
 }
 
 /**
+ * Capitalize the first letter of a status label, including accented letters.
+ */
+function cat_homepage_capitalize_label(string $label): string
+{
+    $label = trim($label);
+    if ($label === '') {
+        return '';
+    }
+
+    if (function_exists('mb_substr') && function_exists('mb_strtoupper')) {
+        return mb_strtoupper(mb_substr($label, 0, 1, 'UTF-8'), 'UTF-8')
+            . mb_substr($label, 1, null, 'UTF-8');
+    }
+
+    return strtoupper(substr($label, 0, 1)) . substr($label, 1);
+}
+
+/**
+ * Read a hunt date from ACF, then from post meta.
+ */
+function cat_homepage_hunt_raw_date(int $huntId, string $field): string
+{
+    if ($huntId <= 0 || $field === '') {
+        return '';
+    }
+
+    if (function_exists('get_field')) {
+        $value = get_field($field, $huntId);
+        if ($value instanceof DateTimeInterface) {
+            return $value->format('Y-m-d H:i:s');
+        }
+        if (is_scalar($value) && trim((string) $value) !== '') {
+            return trim((string) $value);
+        }
+    }
+
+    if (function_exists('get_post_meta')) {
+        return trim((string) get_post_meta($huntId, $field, true));
+    }
+
+    return '';
+}
+
+/**
+ * Convert a stored hunt date to a timestamp.
+ *
+ * @return int|false
+ */
+function cat_homepage_hunt_timestamp(string $raw)
+{
+    if ($raw === '') {
+        return false;
+    }
+
+    if (function_exists('convertir_en_timestamp')) {
+        return convertir_en_timestamp($raw);
+    }
+
+    return strtotime(str_replace('/', '-', $raw));
+}
+
+/**
+ * Format a hunt start date. Midnight stays a date; any other hour keeps the time.
+ */
+function cat_homepage_format_start_date(string $raw): string
+{
+    $clock = cat_homepage_start_clock($raw);
+    if ($clock === '') {
+        return '';
+    }
+    $formatted = '';
+    if ($clock !== '00:00' && function_exists('formater_date_heure')) {
+        $formatted = formater_date_heure($raw);
+    } elseif (function_exists('formater_date')) {
+        $formatted = formater_date($raw);
+    } else {
+        $formatted = $raw;
+    }
+
+    $unspecified = function_exists('__')
+        ? __('Non spécifiée', 'chassesautresor-com')
+        : 'Non spécifiée';
+    if ($formatted === '' || $formatted === $unspecified) {
+        return '';
+    }
+
+    return $formatted;
+}
+
+/**
+ * Wall clock of a stored hunt start, in the site timezone.
+ *
+ * Midnight stays a date-only label. The stored value is already a Paris clock,
+ * so the hour is read from that clock rather than from a UTC timestamp.
+ */
+function cat_homepage_start_clock(string $raw): string
+{
+    if ($raw === '') {
+        return '';
+    }
+
+    if (function_exists('convertir_en_datetime')) {
+        $parsed = convertir_en_datetime($raw);
+        if ($parsed instanceof DateTimeInterface) {
+            return $parsed->format('H:i');
+        }
+    }
+
+    $timestamp = cat_homepage_hunt_timestamp($raw);
+    if ($timestamp === false) {
+        return '';
+    }
+
+    if (function_exists('cat_site_wall_clock_timestamp')) {
+        $siteTimestamp = cat_site_wall_clock_timestamp($raw);
+        if ($siteTimestamp !== false && function_exists('wp_date')) {
+            return (string) wp_date('H:i', (int) $siteTimestamp);
+        }
+    }
+
+    return function_exists('wp_date')
+        ? (string) wp_date('H:i', (int) $timestamp)
+        : date('H:i', (int) $timestamp);
+}
+
+/**
+ * Public status a hunt would have if it were already activated.
+ */
+function cat_homepage_activated_hunt_status(int $huntId): string
+{
+    $startRaw = cat_homepage_hunt_raw_date($huntId, 'chasse_infos_date_debut');
+    $endRaw = cat_homepage_hunt_raw_date($huntId, 'chasse_infos_date_fin');
+    $discoveryRaw = cat_homepage_hunt_raw_date($huntId, 'chasse_cache_date_decouverte');
+    $start = cat_homepage_hunt_timestamp($startRaw);
+    $end = cat_homepage_hunt_timestamp($endRaw);
+    $discovery = cat_homepage_hunt_timestamp($discoveryRaw);
+    $unlimited = function_exists('get_field')
+        && !empty(get_field('chasse_infos_duree_illimitee', $huntId));
+    $pointCost = function_exists('get_field')
+        ? (int) get_field('chasse_infos_cout_points', $huntId)
+        : 0;
+    $endMode = function_exists('get_field')
+        ? (string) (get_field('chasse_mode_fin', $huntId) ?: 'automatique')
+        : 'automatique';
+    $now = function_exists('current_time') ? (int) current_time('timestamp') : time();
+
+    if ($endMode !== 'manuelle' && $discovery !== false) {
+        return 'termine';
+    }
+    if (!$unlimited && $end !== false && (int) $end < $now) {
+        return 'termine';
+    }
+    if ($start !== false && (int) $start <= $now) {
+        return $pointCost > 0 ? 'payante' : 'en_cours';
+    }
+
+    return 'a_venir';
+}
+
+/**
+ * Staff-only validation label and edition URL. Empty for players.
+ *
+ * @return array{label:string,url:string}
+ */
+function cat_homepage_hunt_staff_action(int $huntId, string $validation): array
+{
+    $empty = ['label' => '', 'url' => ''];
+    if ($huntId <= 0 || $validation === '' || $validation === 'valide') {
+        return $empty;
+    }
+
+    $userId = function_exists('get_current_user_id') ? (int) get_current_user_id() : 0;
+    $isStaff = function_exists('cta_is_primary_hunt_staff')
+        && cta_is_primary_hunt_staff($huntId, $userId);
+    if (!$isStaff) {
+        return $empty;
+    }
+
+    $badge = function_exists('chasse_preparer_badge_statut')
+        ? chasse_preparer_badge_statut('revision', $validation)
+        : ['label' => $validation];
+    $label = cat_homepage_capitalize_label((string) ($badge['label'] ?? $validation));
+    $url = function_exists('home_url')
+        ? (string) home_url('/outils/?chasse=' . $huntId . '&section=parametres')
+        : '';
+
+    return [
+        'label' => $label,
+        'url' => $url,
+    ];
+}
+
+/**
+ * Status badge for the homepage hero and hunt cards.
+ *
+ * Compact cards keep a short status, except while the hunt is in progress:
+ * that is the normal state and needs no label. The hero shows the planned
+ * start date while the hunt is upcoming, and the end date while it is in
+ * progress.
+ * A hunt still in edition is shown as if it were activated. Organizers and
+ * administrators also receive the validation action, without replacing that
+ * public status.
+ *
+ * @return array{label:string,status:string,end_line:string,staff_label:string,staff_url:string}
+ */
+function cat_homepage_hunt_status_badge(int $huntId, bool $compact = false): array
+{
+    $empty = [
+        'label' => '',
+        'status' => '',
+        'end_line' => '',
+        'staff_label' => '',
+        'staff_url' => '',
+    ];
+    if ($huntId <= 0) {
+        return $empty;
+    }
+
+    cat_refresh_hunt_status_if_stale($huntId);
+
+    $status = 'revision';
+    $validation = '';
+    if (function_exists('get_field')) {
+        $storedStatus = get_field('chasse_cache_statut', $huntId);
+        $status = is_string($storedStatus) && $storedStatus !== '' ? $storedStatus : 'revision';
+        $validation = (string) get_field('chasse_cache_statut_validation', $huntId);
+    }
+
+    if ($status === 'revision' || ($validation !== '' && $validation !== 'valide')) {
+        $status = cat_homepage_activated_hunt_status($huntId);
+    }
+
+    $staff = cat_homepage_hunt_staff_action($huntId, $validation);
+    $badge = function_exists('chasse_preparer_badge_statut')
+        ? chasse_preparer_badge_statut($status, 'valide')
+        : [
+            'statut' => $status === 'payante' ? 'en_cours' : $status,
+            'label' => $status,
+        ];
+    $normalized = (string) ($badge['statut'] ?? 'a_venir');
+    $baseLabel = (string) ($badge['label'] ?? '');
+
+    if ($normalized === 'en_cours') {
+        $endLine = '';
+        if (!$compact) {
+            $unlimited = function_exists('get_field')
+                && !empty(get_field('chasse_infos_duree_illimitee', $huntId));
+            $endRaw = cat_homepage_hunt_raw_date($huntId, 'chasse_infos_date_fin');
+            if (!$unlimited && $endRaw !== '' && function_exists('formater_date')) {
+                $formattedEnd = formater_date($endRaw);
+                $unspecified = __('Non spécifiée', 'chassesautresor-com');
+                if ($formattedEnd !== '' && $formattedEnd !== $unspecified) {
+                    $endLine = sprintf(
+                        /* translators: %s: formatted hunt end date. */
+                        __('Jusqu’au %s', 'chassesautresor-com'),
+                        $formattedEnd
+                    );
+                }
+            }
+        }
+
+        return [
+            'label' => '',
+            'status' => 'en_cours',
+            'end_line' => $endLine,
+            'staff_label' => $staff['label'],
+            'staff_url' => $staff['url'],
+        ];
+    }
+
+    if ($normalized === 'a_venir') {
+        $label = cat_homepage_capitalize_label(__('à venir', 'chassesautresor-com'));
+        if (!$compact) {
+            $formattedStart = cat_homepage_format_start_date(
+                cat_homepage_hunt_raw_date($huntId, 'chasse_infos_date_debut')
+            );
+            if ($formattedStart !== '') {
+                $label = sprintf(
+                    /* translators: %s: formatted hunt start date. */
+                    __('À partir du %s', 'chassesautresor-com'),
+                    $formattedStart
+                );
+            }
+        }
+
+        return [
+            'label' => $label,
+            'status' => 'a_venir',
+            'end_line' => '',
+            'staff_label' => $staff['label'],
+            'staff_url' => $staff['url'],
+        ];
+    }
+
+    if ($normalized === 'termine') {
+        return [
+            'label' => cat_homepage_capitalize_label(__('terminée', 'chassesautresor-com')),
+            'status' => 'termine',
+            'end_line' => '',
+            'staff_label' => $staff['label'],
+            'staff_url' => $staff['url'],
+        ];
+    }
+
+    return [
+        'label' => cat_homepage_capitalize_label($baseLabel),
+        'status' => $normalized !== '' ? $normalized : 'a_venir',
+        'end_line' => '',
+        'staff_label' => $staff['label'],
+        'staff_url' => $staff['url'],
+    ];
+}
+
+/**
  * Sentence shown once a winner has been named.
  */
 function cat_format_hunt_winner_notice(string $formattedDate, string $winners): string
@@ -150,11 +477,85 @@ function cat_hunt_winner_notice_html(int $huntId, string $className = 'hunt-winn
 }
 
 /**
- * Anchor used by enigmas links once the hunt page redirects home.
+ * Hunt currently shown: the queried hunt, the hunt of an enigma, otherwise the featured hunt.
  */
-function cat_single_hunt_enigmas_url(): string
+function cat_current_public_hunt_id(): int
 {
-    return home_url('/#enigmes');
+    if (function_exists('is_singular') && is_singular('chasse') && function_exists('get_queried_object_id')) {
+        $huntId = (int) get_queried_object_id();
+        if ($huntId > 0) {
+            return $huntId;
+        }
+    }
+
+    if (
+        function_exists('is_singular')
+        && is_singular('enigme')
+        && function_exists('recuperer_id_chasse_associee')
+        && function_exists('get_queried_object_id')
+    ) {
+        $huntId = (int) recuperer_id_chasse_associee((int) get_queried_object_id());
+        if ($huntId > 0) {
+            return $huntId;
+        }
+    }
+
+    if (isset($_GET['chasse'])) {
+        $requested = (int) $_GET['chasse'];
+        if ($requested > 0) {
+            return $requested;
+        }
+    }
+
+    if (function_exists('is_front_page') && is_front_page()) {
+        return 0;
+    }
+
+    return function_exists('cat_get_primary_hunt_id') ? (int) cat_get_primary_hunt_id() : 0;
+}
+
+/**
+ * Public URL of a hunt page, with the enigmas anchor.
+ */
+function cat_single_hunt_enigmas_url(int $huntId = 0): string
+{
+    if ($huntId <= 0) {
+        $huntId = cat_current_public_hunt_id();
+    }
+    if ($huntId <= 0) {
+        return home_url('/');
+    }
+
+    $base = '';
+    if (function_exists('cta_get_hunt_page_url')) {
+        $base = cta_get_hunt_page_url($huntId);
+    } else {
+        $permalink = function_exists('get_permalink') ? get_permalink($huntId) : '';
+        $base = is_string($permalink) && $permalink !== '' ? $permalink : home_url('/');
+    }
+    if ($base === '') {
+        $base = home_url('/');
+    }
+
+    return $base . '#enigmes';
+}
+
+/**
+ * Home link of an enigma returns to the linked hunt page.
+ */
+function cat_enigma_linked_hunt_url(int $enigmeId): string
+{
+    $huntId = 0;
+    if ($enigmeId > 0 && function_exists('recuperer_id_chasse_associee')) {
+        $huntId = (int) recuperer_id_chasse_associee($enigmeId);
+    }
+    if ($huntId <= 0) {
+        return home_url('/');
+    }
+
+    $permalink = function_exists('get_permalink') ? get_permalink($huntId) : '';
+
+    return is_string($permalink) && $permalink !== '' ? $permalink : home_url('/');
 }
 
 /**
@@ -236,6 +637,52 @@ function cat_render_hunt_edition_notice(): void
 }
 
 /**
+ * Whether a player home should replace the empty album with the opening date.
+ *
+ * Engagement before the start stays allowed. Organizers and administrators
+ * keep the sommaire so they can prepare the enigmas.
+ */
+function cat_player_should_see_hunt_upcoming_notice(
+    bool $privileged,
+    string $validationStatus,
+    string $businessStatus
+): bool {
+    return !$privileged
+        && $validationStatus === 'valide'
+        && $businessStatus === 'a_venir';
+}
+
+/**
+ * Dashboard card shown to an engaged player before the enigmas open.
+ */
+function cat_render_hunt_upcoming_notice(int $huntId): void
+{
+    $raw = function_exists('cat_homepage_hunt_raw_date')
+        ? cat_homepage_hunt_raw_date($huntId, 'chasse_infos_date_debut')
+        : '';
+    $when = ($raw !== '' && function_exists('cat_homepage_format_start_date'))
+        ? cat_homepage_format_start_date($raw)
+        : '';
+    $title = __('Chasse à venir', 'chassesautresor-com');
+    $note = $when !== ''
+        ? sprintf(
+            __('Les énigmes ouvriront le %s.', 'chassesautresor-com'),
+            $when
+        )
+        : __('Les énigmes ouvriront à la date de début de la chasse.', 'chassesautresor-com');
+
+    echo '<section id="enigmes" class="hunt-edition-notice hunt-upcoming-notice" role="status"';
+    echo ' aria-labelledby="hunt-upcoming-notice-title">';
+    echo '<div class="hunt-edition-notice__head">';
+    echo '<h2 id="hunt-upcoming-notice-title" class="hunt-edition-notice__title">';
+    echo esc_html($title);
+    echo '</h2>';
+    echo '</div>';
+    echo '<p class="hunt-edition-notice__text">' . esc_html($note) . '</p>';
+    echo '</section>';
+}
+
+/**
  * Demo strip under the home sphere. The player's engagement stays in place.
  */
 function cat_render_demo_player_progress_reset(): void
@@ -248,7 +695,7 @@ function cat_render_demo_player_progress_reset(): void
     }
 
     $userId = (int) get_current_user_id();
-    $huntId = function_exists('cat_get_primary_hunt_id') ? (int) cat_get_primary_hunt_id() : 0;
+    $huntId = cat_current_public_hunt_id();
     if (
         $userId <= 0
         || $huntId <= 0
@@ -263,7 +710,7 @@ function cat_render_demo_player_progress_reset(): void
     <section class="player-progress-reset" aria-labelledby="player-progress-reset-title">
         <p id="player-progress-reset-title" class="player-progress-reset__text">
             <strong class="player-progress-reset__label">
-                <?php esc_html_e('Mode démo.', 'chassesautresor-com'); ?>
+                <?php esc_html_e('Mode développement.', 'chassesautresor-com'); ?>
             </strong>
             <?php
             esc_html_e(
@@ -326,7 +773,7 @@ function cat_render_single_hunt_home_enigmas(): void
         return;
     }
 
-    $huntId = function_exists('cat_get_primary_hunt_id') ? (int) cat_get_primary_hunt_id() : 0;
+    $huntId = cat_current_public_hunt_id();
     if ($huntId <= 0 || get_post_type($huntId) !== 'chasse') {
         return;
     }
@@ -334,6 +781,9 @@ function cat_render_single_hunt_home_enigmas(): void
     $userId = (int) get_current_user_id();
     if (function_exists('cat_refresh_hunt_status_if_stale')) {
         cat_refresh_hunt_status_if_stale($huntId);
+    }
+    if (function_exists('mettre_a_jour_statuts_enigmes_de_la_chasse')) {
+        mettre_a_jour_statuts_enigmes_de_la_chasse($huntId);
     }
     $infos = function_exists('preparer_infos_affichage_chasse')
         ? preparer_infos_affichage_chasse($huntId, $userId)
@@ -346,6 +796,10 @@ function cat_render_single_hunt_home_enigmas(): void
     $validation = (string) ($infos['statut_validation'] ?? '');
     if (cat_player_should_see_hunt_edition_notice($privileged, $publication, $validation, $status)) {
         cat_render_hunt_edition_notice();
+        return;
+    }
+    if (cat_player_should_see_hunt_upcoming_notice($privileged, $validation, $status)) {
+        cat_render_hunt_upcoming_notice($huntId);
         return;
     }
 
@@ -386,18 +840,47 @@ function cat_render_single_hunt_home_enigmas(): void
 }
 
 /**
- * Whether a direct visit to the hunt page must return home.
+ * Whether a hunt URL is closed for this visitor.
  *
- * The public page has no remaining entry point. Edition stays only for a
- * visitor who is allowed to modify that hunt.
+ * Drafts stay closed for players. The organizer and the admin can open a draft.
+ * Edition stays open for an authorized editor.
  */
-function cat_single_hunt_request_returns_home(string $edition, bool $canEdit): bool
+function cat_hunt_url_is_closed(int $huntId, int $userId, string $edition, bool $canEdit): bool
 {
-    return $edition === '' || !$canEdit;
+    if ($edition !== '' && $canEdit) {
+        return false;
+    }
+    if ($huntId <= 0) {
+        return true;
+    }
+
+    $status = function_exists('get_post_status') ? (string) get_post_status($huntId) : '';
+    if (in_array($status, ['draft', 'private', 'pending', 'trash', 'auto-draft'], true)) {
+        $staff = function_exists('cat_user_sees_hunt_draft')
+            && cat_user_sees_hunt_draft($userId, $huntId);
+        if ($staff && in_array($status, ['draft', 'private', 'pending'], true)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    return function_exists('chasse_est_visible_pour_utilisateur')
+        && !chasse_est_visible_pour_utilisateur($huntId, $userId);
 }
 
 /**
- * Public hunt pages return home. Edition stays only for an authorized editor.
+ * Kept for older tests: a public hunt page no longer returns home.
+ */
+function cat_single_hunt_request_returns_home(string $edition, bool $canEdit): bool
+{
+    unset($edition, $canEdit);
+
+    return false;
+}
+
+/**
+ * Closed hunt URLs return to the site homepage. Public hunt pages stay open.
  */
 function cat_redirect_public_single_hunt(): void
 {
@@ -415,11 +898,12 @@ function cat_redirect_public_single_hunt(): void
 
     $edition = isset($_GET['edition']) ? (string) wp_unslash($_GET['edition']) : '';
     $huntId = function_exists('get_queried_object_id') ? (int) get_queried_object_id() : 0;
+    $userId = function_exists('get_current_user_id') ? (int) get_current_user_id() : 0;
     $canEdit = $edition !== ''
         && $huntId > 0
         && function_exists('utilisateur_peut_modifier_post')
         && utilisateur_peut_modifier_post($huntId);
-    if (!cat_single_hunt_request_returns_home($edition, $canEdit)) {
+    if (!cat_hunt_url_is_closed($huntId, $userId, $edition, $canEdit)) {
         return;
     }
 
@@ -513,7 +997,7 @@ add_filter('login_redirect', 'cat_single_hunt_wp_login_redirect', 30, 3);
  */
 function cat_single_hunt_cockpit_body_class(array $classes): array
 {
-    if (!cat_single_hunt_front_is_cockpit()) {
+    if (!cat_single_hunt_page_is_cockpit()) {
         return $classes;
     }
 
@@ -524,3 +1008,217 @@ function cat_single_hunt_cockpit_body_class(array $classes): array
     return $classes;
 }
 add_filter('body_class', 'cat_single_hunt_cockpit_body_class', 20);
+
+/**
+ * Published and validated hunts shown on the site homepage.
+ *
+ * @return array<int, int>
+ */
+function cat_site_home_published_hunt_ids(): array
+{
+    if (!function_exists('get_posts')) {
+        return [];
+    }
+
+    $ids = get_posts([
+        'post_type' => 'chasse',
+        'post_status' => ['publish'],
+        'posts_per_page' => -1,
+        'orderby' => 'date',
+        'order' => 'DESC',
+        'fields' => 'ids',
+        'no_found_rows' => true,
+        'meta_key' => 'chasse_cache_statut_validation',
+        'meta_value' => 'valide',
+    ]);
+
+    $published = array_values(array_map('intval', $ids));
+    if (!function_exists('cat_hunt_is_archived')) {
+        return $published;
+    }
+
+    return array_values(array_filter(
+        $published,
+        static fn(int $huntId): bool => !cat_hunt_is_archived($huntId)
+    ));
+}
+
+/**
+ * Whether a hunt is still unpublished.
+ */
+function cat_site_home_hunt_is_unpublished(int $huntId): bool
+{
+    if ($huntId <= 0 || !function_exists('get_post_status')) {
+        return false;
+    }
+
+    return in_array((string) get_post_status($huntId), ['draft', 'private', 'pending'], true);
+}
+
+/**
+ * Keep a staff preview of a featured draft out of shared caches.
+ */
+function cat_prevent_shared_cache_of_site_home_draft(): void
+{
+    if (!function_exists('is_front_page') || !is_front_page()) {
+        return;
+    }
+    if (!function_exists('cat_is_single_hunt_mode') || !cat_is_single_hunt_mode()) {
+        return;
+    }
+
+    $designated = function_exists('cat_get_designated_featured_hunt_id')
+        ? (int) cat_get_designated_featured_hunt_id()
+        : 0;
+    if (!cat_site_home_hunt_is_unpublished($designated)) {
+        return;
+    }
+
+    if (!defined('DONOTCACHEPAGE')) {
+        define('DONOTCACHEPAGE', true);
+    }
+
+    nocache_headers();
+    do_action('litespeed_control_set_nocache', 'site home featured draft');
+}
+add_action('wp', 'cat_prevent_shared_cache_of_site_home_draft', 0);
+
+/**
+ * Image of a hunt card: hunt picture first, then the icon.
+ */
+function cat_site_home_hunt_card_image_url(int $huntId): string
+{
+    if ($huntId <= 0) {
+        return '';
+    }
+
+    if (function_exists('preparer_infos_affichage_carte_chasse')) {
+        $infos = preparer_infos_affichage_carte_chasse($huntId, 40);
+        $image = isset($infos['image']) ? (string) $infos['image'] : '';
+        if ($image !== '') {
+            return $image;
+        }
+    }
+
+    if (function_exists('get_the_post_thumbnail_url')) {
+        $thumbnail = get_the_post_thumbnail_url($huntId, 'medium_large');
+        if (is_string($thumbnail) && $thumbnail !== '') {
+            return $thumbnail;
+        }
+    }
+
+    $iconId = function_exists('cat_hunt_icon_id') ? cat_hunt_icon_id($huntId) : 0;
+    if ($iconId > 0 && function_exists('wp_get_attachment_image_url')) {
+        $iconUrl = wp_get_attachment_image_url($iconId, 'medium_large');
+        if (is_string($iconUrl) && $iconUrl !== '') {
+            return $iconUrl;
+        }
+    }
+
+    return '';
+}
+
+/**
+ * Short summary shown on a hunt card of the site homepage.
+ */
+function cat_site_home_hunt_card_summary(int $huntId): string
+{
+    if ($huntId <= 0) {
+        return '';
+    }
+
+    $description = '';
+    if (function_exists('get_field')) {
+        $description = (string) get_field('chasse_principale_description', $huntId);
+    }
+    $description = (string) preg_replace('/^\s*Présentation\s*2\.1\s*/i', '', $description);
+    $text = trim(wp_strip_all_tags($description));
+    if ($text === '' && function_exists('get_the_excerpt')) {
+        $text = trim(wp_strip_all_tags((string) get_the_excerpt($huntId)));
+    }
+    if ($text === '') {
+        return '';
+    }
+
+    return wp_trim_words($text, 20, '…');
+}
+
+/**
+ * Featured hunt, head hunts, then relegated hunts.
+ *
+ * A featured draft is shown only to the organizer and the admin.
+ * Players then see the empty homepage. Archives never appear here.
+ *
+ * @return array{featured:int,head:array<int,int>,others:array<int,int>}
+ */
+function cat_site_home_hunt_groups(): array
+{
+    $empty = ['featured' => 0, 'head' => [], 'others' => []];
+    $ids = cat_site_home_published_hunt_ids();
+    $designated = function_exists('cat_get_designated_featured_hunt_id')
+        ? (int) cat_get_designated_featured_hunt_id()
+        : (function_exists('cat_get_featured_hunt_id') ? (int) cat_get_featured_hunt_id() : 0);
+
+    if (cat_site_home_hunt_is_unpublished($designated)) {
+        $userId = function_exists('get_current_user_id') ? (int) get_current_user_id() : 0;
+        $staff = function_exists('cat_user_sees_hunt_draft')
+            && cat_user_sees_hunt_draft($userId, $designated);
+        if (!$staff) {
+            return $empty;
+        }
+        $ids[] = $designated;
+        $featured = $designated;
+    } else {
+        $featured = $designated > 0 && in_array($designated, $ids, true)
+            ? $designated
+            : (function_exists('cat_get_featured_hunt_id') ? (int) cat_get_featured_hunt_id() : 0);
+        if ($featured <= 0 || !in_array($featured, $ids, true)) {
+            $fallback = function_exists('cat_get_primary_hunt_id') ? (int) cat_get_primary_hunt_id() : 0;
+            $featured = in_array($fallback, $ids, true) ? $fallback : 0;
+        }
+    }
+
+    if (!class_exists(\ChassesAuTresor\Core\Site\HuntPlacementService::class)) {
+        $others = array_values(array_filter(
+            $ids,
+            static fn(int $huntId): bool => $huntId !== $featured
+        ));
+
+        return [
+            'featured' => $featured,
+            'head' => [],
+            'others' => $others,
+        ];
+    }
+
+    return (new \ChassesAuTresor\Core\Site\HuntPlacementService())->homeGroups(
+        $ids,
+        $featured,
+        static fn(int $huntId): bool => function_exists('cat_hunt_is_head') && cat_hunt_is_head($huntId),
+        static fn(int $huntId): bool => function_exists('cat_hunt_is_archived') && cat_hunt_is_archived($huntId),
+        static fn(int $huntId): int => function_exists('cat_hunt_head_order') ? cat_hunt_head_order($huntId) : 0
+    );
+}
+
+/**
+ * Presentation or cockpit of one hunt, reused from the former single-hunt homepage.
+ */
+function cat_render_hunt_home(): void
+{
+    $audience = cat_single_hunt_home_audience();
+    if ($audience === 'presentation') {
+        get_template_part('template-parts/home/single-hunt');
+        return;
+    }
+
+    $cockpitTemplates = [
+        'admin' => 'content-dashboard-admin.php',
+        'organisateur' => 'content-dashboard-organisateur.php',
+        'joueur' => 'content-dashboard-joueur.php',
+    ];
+    $cockpitFile = $cockpitTemplates[$audience] ?? 'content-dashboard-joueur.php';
+    $GLOBALS['myaccount_content_template'] = get_stylesheet_directory() . '/templates/myaccount/' . $cockpitFile;
+    $GLOBALS['cat_account_home_on_front'] = true;
+
+    include get_stylesheet_directory() . '/templates/myaccount/layout.php';
+}

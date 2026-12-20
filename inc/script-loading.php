@@ -17,8 +17,9 @@ function cta_script_loading_decisions(array $context): array
     $isFront = !empty($context['is_front_page']);
     $singleHunt = !empty($context['single_hunt_mode']);
     $audience = (string) ($context['single_hunt_audience'] ?? '');
-    $adminCockpit = $isFront && $audience === 'admin';
-    $reorderScreen = !empty($context['is_singular_chasse']) || ($isFront && $singleHunt);
+    $isHuntPage = !empty($context['is_singular_chasse']);
+    $adminCockpit = $isHuntPage && $audience === 'admin';
+    $reorderScreen = $isHuntPage;
 
     return [
         'validation-admin' => $isAdministrator && ($isAccount || $adminCockpit),
@@ -112,9 +113,10 @@ function cta_script_loading_context(): array
 {
     $loggedIn = function_exists('is_user_logged_in') && is_user_logged_in();
     $isFront = function_exists('is_front_page') && is_front_page();
+    $isHuntPage = function_exists('is_singular') && is_singular('chasse');
     $singleHunt = function_exists('cat_is_single_hunt_mode') && cat_is_single_hunt_mode();
     $audience = 'presentation';
-    if ($isFront && $singleHunt && function_exists('cat_single_hunt_home_audience')) {
+    if ($isHuntPage && $singleHunt && function_exists('cat_single_hunt_home_audience')) {
         $audience = cat_single_hunt_home_audience();
     }
 
@@ -128,7 +130,7 @@ function cta_script_loading_context(): array
         'is_administrator' => cta_script_loading_user_is_administrator(),
         'is_account_page' => $isAccount,
         'is_front_page' => $isFront,
-        'is_singular_chasse' => function_exists('is_singular') && is_singular('chasse'),
+        'is_singular_chasse' => $isHuntPage,
         'single_hunt_mode' => $singleHunt,
         'single_hunt_audience' => $audience,
         'can_reorder_hunt' => cta_script_loading_user_can_reorder_hunt(),
@@ -168,14 +170,6 @@ function cta_script_loading_user_can_reorder_hunt(): bool
     $huntId = 0;
     if (function_exists('is_singular') && is_singular('chasse')) {
         $huntId = function_exists('get_queried_object_id') ? (int) get_queried_object_id() : 0;
-    } elseif (
-        function_exists('is_front_page')
-        && is_front_page()
-        && function_exists('cat_is_single_hunt_mode')
-        && cat_is_single_hunt_mode()
-        && function_exists('cat_get_primary_hunt_id')
-    ) {
-        $huntId = (int) cat_get_primary_hunt_id();
     }
 
     if ($huntId <= 0 || !function_exists('get_field')) {

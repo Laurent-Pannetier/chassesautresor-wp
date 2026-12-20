@@ -400,18 +400,19 @@ add_action('wp_enqueue_scripts', function () {
     );
     wp_set_script_translations('help-modal', 'chassesautresor-com');
 
-    if (is_front_page()) {
-        $is_single_hunt_site = function_exists('cat_is_single_hunt_mode') && cat_is_single_hunt_mode();
+    $is_single_hunt_site = function_exists('cat_is_single_hunt_mode') && cat_is_single_hunt_mode();
+    if ($is_single_hunt_site && is_singular('chasse')) {
+        wp_enqueue_script(
+            'single-hunt-analytics',
+            $script_dir . 'single-hunt-analytics.js',
+            [],
+            filemtime($theme_path . '/assets/js/single-hunt-analytics.js'),
+            true
+        );
+    }
 
-        if ($is_single_hunt_site) {
-            wp_enqueue_script(
-                'single-hunt-analytics',
-                $script_dir . 'single-hunt-analytics.js',
-                [],
-                filemtime($theme_path . '/assets/js/single-hunt-analytics.js'),
-                true
-            );
-        } else {
+    if (is_front_page()) {
+        if (!$is_single_hunt_site) {
             wp_enqueue_script(
                 'home-hero',
                 $script_dir . 'home-hero.js',
@@ -520,7 +521,9 @@ add_action('wp_enqueue_scripts', function () {
             'showControlsLabel' => __('Afficher les commandes, page %1$d / %2$d', 'chassesautresor-com'),
             'zoomHint' => __('Agrandir', 'chassesautresor-com'),
             'homeLabel' => __('Accueil', 'chassesautresor-com'),
-            'homeUrl' => home_url('/'),
+            'homeUrl' => function_exists('cat_enigma_linked_hunt_url')
+                ? cat_enigma_linked_hunt_url((int) get_queried_object_id())
+                : home_url('/'),
             'bandPrepareUrl' => admin_url('admin-ajax.php'),
             'bandPrepareAction' => $bandPrepareAction,
             'bandPrepareNonce' => wp_create_nonce($bandPrepareAction),
@@ -529,7 +532,10 @@ add_action('wp_enqueue_scripts', function () {
             'detailCropNonce' => wp_create_nonce($detailCropAction),
         ]);
     }
-    if (is_singular('chasse')) {
+    if (
+        is_singular('chasse')
+        || (function_exists('is_front_page') && is_front_page())
+    ) {
         wp_enqueue_script(
             'chasse-engagement',
             $script_dir . 'chasse-engagement.js',
@@ -537,7 +543,6 @@ add_action('wp_enqueue_scripts', function () {
             filemtime($theme_path . '/assets/js/chasse-engagement.js'),
             true
         );
-
     }
 });
 

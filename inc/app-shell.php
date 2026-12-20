@@ -88,6 +88,9 @@ function cta_shell_icon(string $name): string
             . 'M4.4 18.4l1.8-1.8 1.3 1.3-1.8 1.8-1.3-1.3zm12.1-12.1 1.8-1.8'
             . ' 1.3 1.3-1.8 1.8-1.3-1.3z"/>',
         'moon' => '<path fill="currentColor" d="M14.2 2.4a8.2 8.2 0 1 0 7.1 12.2A6.7 6.7 0 0 1 14.2 2.4z"/>',
+        'hunt' => '<circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7"/>'
+            . '<path fill="currentColor" d="M12 6.4 13.3 11l4.6 1.3-4.6 1.3L12 18.2 10.7 13.6 6.1 12.3'
+            . ' 10.7 11 12 6.4z"/>',
         'stat' => '',
     ];
 
@@ -120,6 +123,7 @@ function cta_shell_page_titles(): array
         'equipe'         => __('Équipe', 'chassesautresor-com'),
         'classement'     => __('Classement', 'chassesautresor-com'),
         'notifications'  => __('Notifications', 'chassesautresor-com'),
+        'archives'       => __('Archives', 'chassesautresor-com'),
     ];
 }
 
@@ -138,7 +142,7 @@ function cta_shell_is_virtual_request(): bool
         return false;
     }
 
-    if (in_array($slug, ['progression', 'reglement'], true) && function_exists('cta_shell_published_page_url')) {
+    if ($slug === 'progression' && function_exists('cta_shell_published_page_url')) {
         if (cta_shell_published_page_url($slug) !== '') {
             return false;
         }
@@ -165,6 +169,12 @@ function cta_shell_is_virtual_request(): bool
 function cta_shell_shows_sidebar(): bool
 {
     if (cta_shell_is_enigma_page()) {
+        return false;
+    }
+    if (function_exists('is_front_page') && is_front_page()) {
+        return false;
+    }
+    if (cta_shell_is_archives_page()) {
         return false;
     }
 
@@ -229,7 +239,7 @@ function cta_shell_render_theme_switch(bool $compact = false): void
 }
 
 /**
- * Theme switch and rules link shown when the sidebar is absent.
+ * Theme switch shown in the top bar when the sidebar is absent.
  */
 function cta_shell_render_visitor_tools(): void
 {
@@ -237,26 +247,8 @@ function cta_shell_render_visitor_tools(): void
         return;
     }
 
-    $rulesUrl = function_exists('cta_shell_location_url')
-        ? cta_shell_location_url('reglement')
-        : (function_exists('home_url') ? home_url('/reglement/') : '/reglement/');
-    $current = function_exists('cta_shell_location_is_current')
-        && cta_shell_location_is_current('reglement');
-
     echo '<div class="app-topbar__tools">';
     cta_shell_render_theme_switch(true);
-    echo '<a class="app-topbar__rules' . ($current ? ' is-active' : '') . '" href="'
-        . esc_url($rulesUrl) . '"';
-    if ($current) {
-        echo ' aria-current="page"';
-    }
-    echo ' aria-label="' . esc_attr__('Règlement', 'chassesautresor-com') . '">';
-    echo '<span class="app-topbar__rules-icon" aria-hidden="true">';
-    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-    echo cta_shell_icon('rules');
-    echo '</span>';
-    echo '<span class="app-topbar__rules-label">' . esc_html__('Règlement', 'chassesautresor-com') . '</span>';
-    echo '</a>';
     echo '</div>';
 }
 
@@ -272,6 +264,88 @@ function cta_shell_shows_topbar(): bool
 function cta_shell_is_enigma_page(): bool
 {
     return function_exists('is_singular') && is_singular('enigme');
+}
+
+/**
+ * Profile and its account sub-pages sit outside any hunt.
+ */
+function cta_shell_is_profile_context(): bool
+{
+    return function_exists('is_user_account_area') && is_user_account_area();
+}
+
+/**
+ * Archives sit outside any hunt, like the site homepage and the profile.
+ */
+function cta_shell_is_archives_page(): bool
+{
+    return function_exists('cta_shell_request_slug')
+        && cta_shell_request_slug() === 'archives';
+}
+
+/**
+ * Hunt pages keep the cockpit. Profile, site homepage and archives do not.
+ */
+function cta_shell_is_hunt_context(): bool
+{
+    if (cta_shell_is_profile_context()) {
+        return false;
+    }
+    if (function_exists('is_front_page') && is_front_page()) {
+        return false;
+    }
+    if (cta_shell_is_archives_page()) {
+        return false;
+    }
+
+    return true;
+}
+
+function cta_shell_current_hunt_id(): int
+{
+    if (function_exists('is_singular') && is_singular('chasse') && function_exists('get_queried_object_id')) {
+        $huntId = (int) get_queried_object_id();
+        if ($huntId > 0) {
+            return $huntId;
+        }
+    }
+
+    if (
+        cta_shell_is_enigma_page()
+        && function_exists('recuperer_id_chasse_associee')
+        && function_exists('get_queried_object_id')
+    ) {
+        $huntId = (int) recuperer_id_chasse_associee((int) get_queried_object_id());
+        if ($huntId > 0) {
+            return $huntId;
+        }
+    }
+
+    if (function_exists('cat_current_public_hunt_id')) {
+        return cat_current_public_hunt_id();
+    }
+
+    return function_exists('cat_get_primary_hunt_id') ? (int) cat_get_primary_hunt_id() : 0;
+}
+
+function cta_shell_hunt_icon_markup(int $huntId): string
+{
+    $url = '';
+    if ($huntId > 0) {
+        $iconValue = function_exists('cat_hunt_icon_id')
+            ? cat_hunt_icon_id($huntId)
+            : (function_exists('get_field') ? get_field('chasse_icone', $huntId) : 0);
+        $source = cta_shell_resolve_image_source(
+            cta_shell_image_value_source($iconValue)
+        );
+        $url = (string) ($source['url'] ?? '');
+    }
+
+    if ($url !== '') {
+        return '<img src="' . esc_url($url) . '" alt="">';
+    }
+
+    return cta_shell_icon('hunt');
 }
 
 /**
@@ -556,7 +630,9 @@ function cta_shell_hunt_banner_photo_markup(int $attachmentId, string $url, stri
  */
 function cta_shell_render_hunt_banner(): void
 {
-    $huntId = function_exists('cat_get_primary_hunt_id') ? (int) cat_get_primary_hunt_id() : 0;
+    $huntId = function_exists('cta_shell_current_hunt_id')
+        ? cta_shell_current_hunt_id()
+        : (function_exists('cat_get_primary_hunt_id') ? (int) cat_get_primary_hunt_id() : 0);
     $alt = '';
     if ($huntId > 0 && function_exists('get_the_title')) {
         $alt = (string) get_the_title($huntId);
@@ -1014,9 +1090,18 @@ function cta_shell_player_hunts(int $user_id, string $slug = 'progression'): arr
 
     $ids = [];
     $single_hunt = function_exists('cat_is_single_hunt_mode') && cat_is_single_hunt_mode();
-    if ($single_hunt && function_exists('cat_get_primary_hunt_id')) {
-        $primary = (int) cat_get_primary_hunt_id();
-        $ids = $primary > 0 ? [$primary] : [];
+    if ($single_hunt) {
+        $current = function_exists('cta_shell_current_hunt_id') ? cta_shell_current_hunt_id() : 0;
+        if (
+            $current > 0
+            && function_exists('cta_shell_is_hunt_context')
+            && cta_shell_is_hunt_context()
+        ) {
+            $ids = [$current];
+        } elseif (function_exists('cat_get_primary_hunt_id')) {
+            $primary = (int) cat_get_primary_hunt_id();
+            $ids = $primary > 0 ? [$primary] : [];
+        }
     } elseif (function_exists('ca_get_user_engaged_hunt_ids')) {
         $ids = ca_get_user_engaged_hunt_ids($user_id);
     } elseif (function_exists('cat_get_primary_hunt_id')) {
@@ -1140,6 +1225,31 @@ function cta_shell_enqueue(): void
 add_action('wp_enqueue_scripts', 'cta_shell_enqueue');
 
 /**
+ * Archives pager waits until the global cockpit pager is registered.
+ */
+function cta_shell_enqueue_archives_pager(): void
+{
+    $shellSlug = function_exists('cta_shell_request_slug') ? cta_shell_request_slug() : '';
+    if ($shellSlug !== 'archives') {
+        return;
+    }
+
+    $archivesPagerPath = get_stylesheet_directory() . '/assets/js/archives-pager.js';
+    if (!file_exists($archivesPagerPath)) {
+        return;
+    }
+
+    wp_enqueue_script(
+        'cta-archives-pager',
+        get_stylesheet_directory_uri() . '/assets/js/archives-pager.js',
+        ['pager'],
+        (string) filemtime($archivesPagerPath),
+        true
+    );
+}
+add_action('wp_enqueue_scripts', 'cta_shell_enqueue_archives_pager', 20);
+
+/**
  * @param bool     $preempt  Whether to short-circuit 404 handling.
  * @param WP_Query $wp_query Current query.
  */
@@ -1237,6 +1347,32 @@ function cta_shell_guard_classement_page(): void
 add_action('template_redirect', 'cta_shell_guard_classement_page', 0);
 
 /**
+ * Archives are reserved to a logged-in player.
+ *
+ * @param mixed $unused WordPress passes an empty string when the hook has no argument.
+ */
+function cta_shell_guard_archives_page(mixed $unused = null): void
+{
+    unset($unused);
+    if (!function_exists('cta_shell_request_slug') || cta_shell_request_slug() !== 'archives') {
+        return;
+    }
+    if (function_exists('is_user_logged_in') && is_user_logged_in()) {
+        return;
+    }
+
+    $target = function_exists('cat_archives_page_url')
+        ? cat_archives_page_url()
+        : (function_exists('home_url') ? home_url('/archives/') : '/archives/');
+    $login = function_exists('wp_login_url') ? wp_login_url($target) : '/wp-login.php';
+    if (function_exists('wp_safe_redirect')) {
+        wp_safe_redirect($login);
+    }
+    exit;
+}
+add_action('template_redirect', 'cta_shell_guard_archives_page', 0);
+
+/**
  * Serves the placeholder template for virtual shell pages.
  */
 function cta_shell_template(string $template): string
@@ -1284,7 +1420,7 @@ function cta_shell_document_title(array $parts): array
 add_filter('document_title_parts', 'cta_shell_document_title');
 
 /**
- * Logout lives in the top bar, not in the profile menu.
+ * Logout lives at the bottom of the profile page, not in the account menu.
  *
  * @param array<string, string> $items Account menu items.
  * @return array<string, string>

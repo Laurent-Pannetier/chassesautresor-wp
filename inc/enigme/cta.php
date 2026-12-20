@@ -101,7 +101,9 @@ function get_cta_enigme(int $enigme_id, ?int $user_id = null): array
     $user_id = $user_id ?? get_current_user_id();
     $chasse_id = recuperer_id_chasse_associee($enigme_id);
 
-    $etat_systeme = enigme_get_etat_systeme($enigme_id);
+    $etat_systeme = function_exists('enigme_mettre_a_jour_etat_systeme')
+        ? enigme_mettre_a_jour_etat_systeme($enigme_id)
+        : enigme_get_etat_systeme($enigme_id);
     $statut_utilisateur = enigme_get_statut_utilisateur($enigme_id, $user_id);
     $points = intval(get_field('enigme_tentative_cout_points', $enigme_id));
     $mode_validation = enigme_normaliser_mode_validation(

@@ -31,47 +31,28 @@
 
   applyTheme(readTheme());
 
-  var outilsStorageKey = 'cta_outils_submenu';
-  var outilsDisclosure = shell.querySelector('[data-app-nav-disclosure]');
-  var outilsSubmenu = document.getElementById('app-nav-outils-enigmes');
-
-  var setOutilsExpanded = function (expanded, persist) {
-    if (!outilsDisclosure || !outilsSubmenu) {
+  var setHuntExpanded = function (huntId, expanded) {
+    var button = shell.querySelector('[data-hunt-accordion][data-hunt-id="' + huntId + '"]');
+    var list = document.getElementById('app-nav-hunt-' + huntId + '-enigmes');
+    if (!button || !list) {
       return;
     }
-    outilsDisclosure.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    button.setAttribute('aria-expanded', expanded ? 'true' : 'false');
     if (expanded) {
-      outilsSubmenu.removeAttribute('hidden');
+      list.removeAttribute('hidden');
     } else {
-      outilsSubmenu.setAttribute('hidden', '');
-    }
-    if (!persist) {
-      return;
-    }
-    try {
-      window.localStorage.setItem(outilsStorageKey, expanded ? 'open' : 'closed');
-    } catch (error) {
-      return;
+      list.setAttribute('hidden', '');
     }
   };
 
-  if (
-    outilsDisclosure
-    && outilsSubmenu
-    && outilsDisclosure.getAttribute('data-outils-context') !== '1'
-  ) {
-    var storedOutils = null;
-    try {
-      storedOutils = window.localStorage.getItem(outilsStorageKey);
-    } catch (error) {
-      storedOutils = null;
-    }
-    if (storedOutils === 'open') {
-      setOutilsExpanded(true, false);
-    } else if (storedOutils === 'closed') {
-      setOutilsExpanded(false, false);
-    }
-  }
+  var collapseOtherHunts = function (huntId) {
+    shell.querySelectorAll('[data-hunt-accordion]').forEach(function (button) {
+      var otherId = button.getAttribute('data-hunt-id');
+      if (otherId && otherId !== huntId) {
+        setHuntExpanded(otherId, false);
+      }
+    });
+  };
 
   shell.addEventListener('click', function (event) {
     var target = event.target;
@@ -85,9 +66,14 @@
       return;
     }
 
-    var outilsToggle = target.closest('[data-app-nav-disclosure]');
-    if (outilsToggle) {
-      setOutilsExpanded(outilsToggle.getAttribute('aria-expanded') !== 'true', true);
+    var huntToggle = target.closest('[data-hunt-accordion]');
+    if (huntToggle) {
+      var huntId = huntToggle.getAttribute('data-hunt-id');
+      var expand = huntToggle.getAttribute('aria-expanded') !== 'true';
+      if (expand) {
+        collapseOtherHunts(huntId);
+      }
+      setHuntExpanded(huntId, expand);
       return;
     }
 
@@ -125,9 +111,46 @@
     });
   });
 
+  var switcherToggle = shell.querySelector('[data-hunt-switcher-toggle]');
+  var switcher = shell.querySelector('[data-hunt-switcher]');
+
+  var setSwitcherOpen = function (open) {
+    if (!switcherToggle || !switcher) {
+      return;
+    }
+    switcherToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+      switcher.removeAttribute('hidden');
+    } else {
+      switcher.setAttribute('hidden', '');
+    }
+  };
+
+  if (switcherToggle && switcher) {
+    switcherToggle.addEventListener('click', function (event) {
+      event.stopPropagation();
+      setSwitcherOpen(switcher.hasAttribute('hidden'));
+    });
+    document.addEventListener('click', function (event) {
+      if (switcher.hasAttribute('hidden')) {
+        return;
+      }
+      var target = event.target;
+      if (target && typeof target.closest === 'function' && target.closest('[data-hunt-switcher]')) {
+        return;
+      }
+      setSwitcherOpen(false);
+    });
+  }
+
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') {
       closeNav();
+      setSwitcherOpen(false);
     }
   });
 })();
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {};
+}

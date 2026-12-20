@@ -261,6 +261,8 @@ window.rafraichirCarteSolutions = rafraichirCarteSolutions;
 
     if (bloc.classList.contains('champ-img')) {
       if (typeof initChampImage === 'function') initChampImage(bloc);
+    } else if (bloc.classList.contains('champ-booleen')) {
+      if (typeof initChampBooleen === 'function') initChampBooleen(bloc);
     } else if (champ === 'chasse_principale_liens') {
       return;
     } else {

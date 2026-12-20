@@ -90,18 +90,21 @@ if ( function_exists( 'cta_shell_open' ) ) {
         : false;
     $should_hide_hero     = $is_account_area || $is_organisation_page;
     if (
-        is_front_page()
-        && function_exists( 'cat_single_hunt_front_is_cockpit' )
-        && cat_single_hunt_front_is_cockpit()
+        function_exists( 'cat_single_hunt_page_is_cockpit' )
+        && cat_single_hunt_page_is_cockpit()
     ) {
         $should_hide_hero = true;
     }
+    $is_hunt_presentation = function_exists( 'is_singular' )
+        && is_singular( 'chasse' )
+        && function_exists( 'cat_single_hunt_home_audience' )
+        && cat_single_hunt_home_audience() === 'presentation';
     $is_single_hunt_site  = function_exists( 'cat_is_single_hunt_mode' ) && cat_is_single_hunt_mode();
     $is_demo_site         = function_exists( 'cat_is_demo_mode' ) && cat_is_demo_mode();
 
     if ( is_cart() ) {
         get_template_part('template-parts/header-panier');
-    } elseif ( is_front_page() && ! $should_hide_hero ) {
+    } elseif ( ( is_front_page() || $is_hunt_presentation ) && ! $should_hide_hero ) {
         $image_url = imagify_get_webp_url( wp_get_attachment_image_url( 8810, 'full' ) );
 
         $line1 = sprintf(
@@ -143,11 +146,22 @@ if ( function_exists( 'cta_shell_open' ) ) {
 
         $latest_hero_markup = '';
 
-        $latest_chasse_id = function_exists( 'cat_get_primary_hunt_id' )
-            ? cat_get_primary_hunt_id()
-            : 0;
+        $latest_chasse_id = $is_hunt_presentation && function_exists( 'cat_current_public_hunt_id' )
+            ? cat_current_public_hunt_id()
+            : ( function_exists( 'cat_get_primary_hunt_id' ) ? cat_get_primary_hunt_id() : 0 );
+        if ( is_front_page() && $is_single_hunt_site ) {
+            $fallback_markup = '';
+            $latest_chasse_id = 0;
+            if ( function_exists( 'cat_site_home_hunt_groups' ) ) {
+                $site_home_groups = cat_site_home_hunt_groups();
+                $latest_chasse_id = (int) ( $site_home_groups['featured'] ?? 0 );
+            }
+        }
 
         if ( $latest_chasse_id > 0 && function_exists( 'generer_cta_chasse' ) ) {
+            if ( function_exists( 'cat_refresh_hunt_status_if_stale' ) ) {
+                cat_refresh_hunt_status_if_stale( $latest_chasse_id );
+            }
             $raw_description  = get_field( 'chasse_principale_description', $latest_chasse_id );
 
             if ( ! $raw_description ) {
@@ -211,6 +225,9 @@ if ( function_exists( 'cta_shell_open' ) ) {
                     'cta_message' => $cta_data['cta_message'] ?? '',
                     'single_hunt' => $is_single_hunt_site,
                     'demo_mode'   => $is_demo_site,
+                    'status_badge' => function_exists( 'cat_homepage_hunt_status_badge' )
+                        ? cat_homepage_hunt_status_badge( $latest_chasse_id )
+                        : [],
                 ]
             );
             $latest_hero_markup = ob_get_clean();

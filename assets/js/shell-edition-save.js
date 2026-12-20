@@ -300,6 +300,7 @@
       if (
         key === 'enigme_visuel_texte'
         || key === 'chasse_principale_description'
+        || key === 'chasse_reglement'
         || key === 'description_longue'
       ) {
         updateTexteExcerpt(key, value);

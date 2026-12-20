@@ -732,7 +732,9 @@ function chasse_preparer_dates_courtes(?string $start_date, ?string $end_date, b
 
     $start_timestamp = false;
     if ($start_value !== null && $start_value !== '') {
-        if (function_exists('convertir_en_timestamp')) {
+        if (function_exists('cat_site_wall_clock_timestamp')) {
+            $start_timestamp = cat_site_wall_clock_timestamp($start_value);
+        } elseif (function_exists('convertir_en_timestamp')) {
             $start_timestamp = convertir_en_timestamp($start_value);
         } else {
             $start_timestamp = strtotime(str_replace('/', '-', $start_value));
@@ -741,7 +743,9 @@ function chasse_preparer_dates_courtes(?string $start_date, ?string $end_date, b
 
     $end_timestamp = false;
     if (!$is_unlimited && $end_value !== null && $end_value !== '') {
-        if (function_exists('convertir_en_timestamp')) {
+        if (function_exists('cat_site_wall_clock_timestamp')) {
+            $end_timestamp = cat_site_wall_clock_timestamp($end_value);
+        } elseif (function_exists('convertir_en_timestamp')) {
             $end_timestamp = convertir_en_timestamp($end_value);
         } else {
             $end_timestamp = strtotime(str_replace('/', '-', $end_value));

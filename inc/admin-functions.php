@@ -313,10 +313,15 @@ function charger_script_developpement_card() {
 add_action('wp_enqueue_scripts', 'charger_script_developpement_card');
 
 function charger_script_site_protection_card() {
+    $development = function_exists('cat_is_development_mode') && cat_is_development_mode();
     $on_outils = function_exists('cta_shell_request_slug')
         && cta_shell_request_slug() === 'outils'
-        && current_user_can('administrator');
-    if ($on_outils || preg_match('#^/mon-compte(?:/|$|\\?)#', $_SERVER['REQUEST_URI'] ?? '')) {
+        && current_user_can('administrator')
+        && $development;
+    if ($on_outils || (
+        $development
+        && preg_match('#^/mon-compte(?:/|$|\\?)#', $_SERVER['REQUEST_URI'] ?? '')
+    )) {
         wp_enqueue_script(
             'site-protection-card',
             get_stylesheet_directory_uri() . '/assets/js/site-protection-card.js',
@@ -386,7 +391,9 @@ function charger_script_reset_stats_card() {
     $is_admin = function_exists('current_user_can') && current_user_can('administrator');
     $is_organizer = function_exists('current_user_can')
         && (current_user_can('organisateur') || current_user_can('organisateur_creation'));
-    $can_reset = class_exists(ChassesAuTresor\Core\Site\SiteExperienceService::class)
+    $development = function_exists('cat_is_development_mode') && cat_is_development_mode();
+    $can_reset = $development
+        && class_exists(ChassesAuTresor\Core\Site\SiteExperienceService::class)
         && (new ChassesAuTresor\Core\Site\SiteExperienceService())->canResetStatistics(
             $is_admin,
             function_exists('is_user_logged_in') && is_user_logged_in(),
@@ -421,7 +428,7 @@ function charger_script_riddle_reset_stats_card(): void
     if ((!$is_account_area && !$on_outils) || !function_exists('cat_user_can_reset_riddle_statistics')) {
         return;
     }
-    if (!cat_user_can_reset_riddle_statistics()) {
+    if (!cta_outils_user_can_reset_any_riddle()) {
         return;
     }
 
@@ -435,6 +442,7 @@ function charger_script_riddle_reset_stats_card(): void
     wp_localize_script('riddle-reset-stats-card', 'riddleResetStatsCard', [
         'ajax_url' => admin_url('admin-ajax.php'),
         'nonce' => wp_create_nonce('cta_reset_riddle_stats'),
+        'chooseRiddle' => __('Choisir une énigme', 'chassesautresor-com'),
         'confirm' => __(
             'Réinitialiser « %s » et ses indices ? Les joueurs restent engagés dans la chasse.',
             'chassesautresor-com'
@@ -457,7 +465,7 @@ function charger_script_stats_fixtures_card(): void
     if ((!$on_outils && !$on_account) || !function_exists('cat_user_can_seed_statistics')) {
         return;
     }
-    if (!cat_user_can_seed_statistics()) {
+    if (!cta_outils_user_can_seed_any_hunt()) {
         return;
     }
 
@@ -491,6 +499,86 @@ function charger_script_stats_fixtures_card(): void
     ]);
 }
 add_action('wp_enqueue_scripts', 'charger_script_stats_fixtures_card');
+
+/**
+ * Enables the homepage save button only after a composition field changes.
+ */
+function charger_script_site_home_composition_form(): void
+{
+    $on_outils = function_exists('cta_shell_request_slug') && cta_shell_request_slug() === 'outils';
+    $editing = function_exists('cta_shell_edition_target') && cta_shell_edition_target() !== null;
+    if (!$on_outils || $editing) {
+        return;
+    }
+
+    $path = get_stylesheet_directory() . '/assets/js/site-home-composition-form.js';
+    if (!file_exists($path)) {
+        return;
+    }
+
+    wp_enqueue_script(
+        'site-home-composition-form',
+        get_stylesheet_directory_uri() . '/assets/js/site-home-composition-form.js',
+        [],
+        filemtime($path),
+        true
+    );
+}
+add_action('wp_enqueue_scripts', 'charger_script_site_home_composition_form');
+
+/**
+ * Whether the current user may reset a riddle on at least one manageable hunt.
+ */
+function cta_outils_user_can_reset_any_riddle(): bool
+{
+    if (!function_exists('cat_user_can_reset_riddle_statistics')) {
+        return false;
+    }
+
+    foreach (cta_outils_manageable_hunt_ids() as $hunt_id) {
+        if (cat_user_can_reset_riddle_statistics($hunt_id)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Whether the current user may seed fixtures on at least one manageable hunt.
+ */
+function cta_outils_user_can_seed_any_hunt(): bool
+{
+    if (!function_exists('cat_user_can_seed_statistics')) {
+        return false;
+    }
+
+    foreach (cta_outils_manageable_hunt_ids() as $hunt_id) {
+        if (cat_user_can_seed_statistics($hunt_id)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * @return array<int, int>
+ */
+function cta_outils_manageable_hunt_ids(): array
+{
+    if (!class_exists(ChassesAuTresor\Core\Site\SiteHomeCompositionService::class)) {
+        $fallback = function_exists('cat_get_managed_hunt_id_for_user')
+            ? (int) cat_get_managed_hunt_id_for_user()
+            : 0;
+
+        return $fallback > 0 ? [$fallback] : [];
+    }
+
+    $user_id = function_exists('get_current_user_id') ? (int) get_current_user_id() : 0;
+
+    return (new ChassesAuTresor\Core\Site\SiteHomeCompositionService())->manageableHuntIds($user_id);
+}
 
 /**
  * Floating demo reset pastille removed: reset lives on Mon compte Accueil.

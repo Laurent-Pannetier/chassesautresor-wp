@@ -57,6 +57,7 @@ if ($banner_is_video) {
     $banner_url = is_array($banner_src) ? (string) $banner_src[0] : '';
 }
 $description = $infos_chasse['description'];
+$reglement = function_exists('get_field') ? (string) get_field('chasse_reglement', $chasse_id) : '';
 $titre = get_the_title($chasse_id);
 $liens = $infos_chasse['liens'];
 $recompense = $infos_chasse['champs']['lot'];
@@ -80,6 +81,15 @@ $illimitee  = $infos_chasse['champs']['illimitee'];
 $nb_max     = $infos_chasse['champs']['nb_max'] ?? 1;
 $mode_fin   = $infos_chasse['champs']['mode_fin'] ?? 'automatique';
 $statut_metier = $infos_chasse['statut'] ?? 'revision';
+$icone_id = function_exists('cat_hunt_icon_id') ? cat_hunt_icon_id((int) $chasse_id) : 0;
+$icone_url = '';
+if ($icone_id > 0) {
+    $icone_src = wp_get_attachment_image_src($icone_id, 'thumbnail');
+    $icone_url = is_array($icone_src) ? (string) $icone_src[0] : '';
+}
+$mise_en_avant = function_exists('cat_hunt_is_featured') && cat_hunt_is_featured((int) $chasse_id);
+$en_tete = function_exists('cat_hunt_is_head') && cat_hunt_is_head((int) $chasse_id);
+$archivee = function_exists('cat_hunt_is_archived') && cat_hunt_is_archived((int) $chasse_id);
 
 $statut_wp     = get_post_status($chasse_id);
 $statut_cache  = get_post_meta($chasse_id, 'chasse_cache_statut', true);
@@ -120,6 +130,12 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                 <?= esc_html__('Édition chasse', 'chassesautresor-com'); ?> :
                 <span class="titre-objet" data-cpt="chasse"><?= esc_html($titre); ?></span>
             </h1>
+            <?php
+            if (function_exists('cat_render_hunt_lifecycle_switch')) {
+                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                echo cat_render_hunt_lifecycle_switch((int) $chasse_id);
+            }
+            ?>
         </div>
         <div class="edition-tabs">
           <button <?= cta_shell_edition_tab_button_attr('chasse', 'chasse-tab-param'); ?>>
@@ -361,6 +377,87 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                 );
                 ?>
 
+                <!-- Icône -->
+                <?php
+                get_template_part(
+                    'template-parts/common/edition-row',
+                    null,
+                    [
+                        'class'      => 'champ-chasse champ-img '
+                            . ($icone_id > 0 ? 'champ-rempli' : 'champ-vide')
+                            . ($peut_editer ? '' : ' champ-desactive'),
+                        'attributes' => [
+                            'data-champ'   => 'chasse_icone',
+                            'data-cpt'     => 'chasse',
+                            'data-post-id' => $chasse_id,
+                        ],
+                        'label' => function () {
+                            ?>
+                            <label>
+                                <?= esc_html__('Icône', 'chassesautresor-com'); ?>
+                                <span class="edition-row-hint">
+                                    <?= esc_html__(
+                                        'Pastille du sélecteur. L’image de la chasse reste l’affiche.',
+                                        'chassesautresor-com'
+                                    ); ?>
+                                </span>
+                            </label>
+                            <?php
+                        },
+                        'content' => function () use ($icone_url, $icone_id, $peut_editer, $chasse_id) {
+                            $transparent = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+                            ?>
+                            <div class="champ-affichage">
+                                <?php if ($peut_editer) : ?>
+                                    <?php if ($icone_url !== '') : ?>
+                                        <img
+                                            src="<?= esc_url($icone_url); ?>"
+                                            alt="<?= esc_attr__('Icône de la chasse', 'chassesautresor-com'); ?>"
+                                        />
+                                        <button type="button"
+                                            class="champ-modifier"
+                                            data-cpt="chasse"
+                                            data-post-id="<?= esc_attr($chasse_id); ?>"
+                                            aria-label="<?= esc_attr__('Modifier l’icône', 'chassesautresor-com'); ?>">
+                                            <?= esc_html__('modifier', 'chassesautresor-com'); ?>
+                                        </button>
+                                    <?php else : ?>
+                                        <button type="button"
+                                            class="champ-modifier"
+                                            data-cpt="chasse"
+                                            data-post-id="<?= esc_attr($chasse_id); ?>"
+                                            aria-label="<?= esc_attr__('Ajouter une icône', 'chassesautresor-com'); ?>">
+                                            <img
+                                                src="<?= esc_url($transparent); ?>"
+                                                alt="<?= esc_attr__('Icône de la chasse', 'chassesautresor-com'); ?>"
+                                            />
+                                            <span class="champ-ajout-image">
+                                                <?= esc_html__('ajouter une icône', 'chassesautresor-com'); ?>
+                                            </span>
+                                        </button>
+                                    <?php endif; ?>
+                                <?php else : ?>
+                                    <?php if ($icone_url !== '') : ?>
+                                        <img
+                                            src="<?= esc_url($icone_url); ?>"
+                                            alt="<?= esc_attr__('Icône de la chasse', 'chassesautresor-com'); ?>"
+                                        />
+                                    <?php else : ?>
+                                        <span class="champ-ajout-image">
+                                            <?= esc_html__('ajouter une icône', 'chassesautresor-com'); ?>
+                                        </span>
+                                    <?php endif; ?>
+                                <?php endif; ?>
+                            </div>
+                            <input type="hidden" class="champ-input"
+                                value="<?= esc_attr($icone_id > 0 ? (string) $icone_id : ''); ?>">
+                            <div class="champ-feedback"></div>
+                            <?php
+                        },
+                    ]
+                );
+                ?>
+
                 <!-- Description -->
                 <?php
                 get_template_part(
@@ -580,6 +677,108 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
               <div class="resume-bloc resume-reglages">
                 <h3><?= esc_html__('Réglages', 'chassesautresor-com'); ?></h3>
                 <ul class="resume-infos">
+
+                <!-- Règlement -->
+                <?php
+                get_template_part(
+                    'template-parts/common/edition-row',
+                    null,
+                    [
+                        'class'      => 'champ-chasse champ-description '
+                            . (trim(wp_strip_all_tags($reglement)) === '' ? 'champ-vide' : 'champ-rempli')
+                            . ($peut_editer ? '' : ' champ-desactive'),
+                        'attributes' => [
+                            'data-champ'   => 'chasse_reglement',
+                            'data-cpt'     => 'chasse',
+                            'data-post-id' => $chasse_id,
+                        ],
+                        'no_icon'    => true,
+                        'label' => function () {
+                            ?>
+                            <label>
+                                <?= esc_html__('Règlement', 'chassesautresor-com'); ?>
+                            </label>
+                            <?php
+                        },
+                        'content' => function () use ($reglement, $peut_editer, $chasse_id) {
+                            $inlineRules = $peut_editer
+                                && function_exists('cta_shell_edition_target')
+                                && cta_shell_edition_target() !== null
+                                && function_exists('acf_form');
+                            ?>
+                            <div class="champ-texte">
+                                <?php if (trim(wp_strip_all_tags($reglement)) === '') : ?>
+                                    <?php if ($peut_editer) : ?>
+                                        <button type="button" class="champ-ajouter ouvrir-panneau-description"
+                                            data-cpt="chasse"
+                                            data-champ="chasse_reglement"
+                                            data-post-id="<?= esc_attr($chasse_id); ?>"
+                                            <?php if ($inlineRules) : ?>
+                                                aria-expanded="false"
+                                            <?php endif; ?>>
+                                            <?= esc_html__('ajouter', 'chassesautresor-com'); ?>
+                                        </button>
+                                    <?php endif; ?>
+                                <?php else : ?>
+                                    <span class="champ-texte-contenu">
+                                        <?= esc_html(wp_trim_words(wp_strip_all_tags($reglement), 25)); ?>
+                                    </span>
+                                    <?php if ($peut_editer) : ?>
+                                        <button type="button"
+                                            class="champ-modifier ouvrir-panneau-description"
+                                            data-cpt="chasse"
+                                            data-champ="chasse_reglement"
+                                            data-post-id="<?= esc_attr($chasse_id); ?>"
+                                            <?php if ($inlineRules) : ?>
+                                                aria-expanded="false"
+                                            <?php endif; ?>
+                                            aria-label="<?= esc_attr__(
+                                                'Modifier le règlement',
+                                                'chassesautresor-com'
+                                            ); ?>"
+                                        >
+                                            <?= esc_html__('modifier', 'chassesautresor-com'); ?>
+                                        </button>
+                                    <?php endif; ?>
+                                <?php endif; ?>
+                            </div>
+                            <?php if ($inlineRules) : ?>
+                                <div class="champ-texte-editeur" hidden>
+                                    <?php
+                                    $prepareRules = static function (array $field): array {
+                                        $class = trim(($field['wrapper']['class'] ?? '') . ' acf-hide-label');
+                                        $field['wrapper']['class'] = $class;
+                                        $field['delay'] = 1;
+
+                                        return $field;
+                                    };
+                                    add_filter(
+                                        'acf/prepare_field/name=chasse_reglement',
+                                        $prepareRules
+                                    );
+                                    acf_form([
+                                        'post_id' => $chasse_id,
+                                        'fields' => ['chasse_reglement'],
+                                        'form' => false,
+                                        'honeypot' => false,
+                                        'uploader' => 'wp',
+                                        'html_before_fields' => '',
+                                        'html_after_fields' => '',
+                                        'updated_message' => false,
+                                    ]);
+                                    remove_filter(
+                                        'acf/prepare_field/name=chasse_reglement',
+                                        $prepareRules
+                                    );
+                                    ?>
+                                </div>
+                            <?php endif; ?>
+                            <div class="champ-feedback"></div>
+                            <?php
+                        },
+                    ]
+                );
+                ?>
 
                 <!-- Mode de fin de chasse -->
                 <?php ob_start(); ?>
@@ -913,6 +1112,82 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                         },
                     ]
                 );
+                ?>
+
+                <?php
+                $placement_switches = [
+                    [
+                        'field' => 'chasse_mise_en_avant',
+                        'label' => __('Mise en avant', 'chassesautresor-com'),
+                        'hint' => __(
+                            'Une seule chasse est mise en avant. Elle apparaît aussi en tête de l’accueil.',
+                            'chassesautresor-com'
+                        ),
+                        'checked' => $mise_en_avant,
+                        'disabled' => !$peut_editer || $mise_en_avant,
+                    ],
+                    [
+                        'field' => 'chasse_en_tete',
+                        'label' => __('En tête', 'chassesautresor-com'),
+                        'hint' => __(
+                            'Montrée en haut de l’accueil du site, hors mise en avant.',
+                            'chassesautresor-com'
+                        ),
+                        'checked' => $en_tete,
+                        'disabled' => !$peut_editer || $mise_en_avant,
+                    ],
+                    [
+                        'field' => 'chasse_archive',
+                        'label' => __('Archive', 'chassesautresor-com'),
+                        'hint' => __(
+                            'Retirée de l’accueil du site, encore joignable par adresse.',
+                            'chassesautresor-com'
+                        ),
+                        'checked' => $archivee,
+                        'disabled' => !$peut_editer || $mise_en_avant,
+                    ],
+                ];
+                foreach ($placement_switches as $switch) :
+                    $switch_disabled = (bool) $switch['disabled'];
+                    get_template_part(
+                        'template-parts/common/edition-row',
+                        null,
+                        [
+                            'class'      => 'champ-chasse champ-booleen '
+                                . ($switch['checked'] ? 'champ-rempli' : 'champ-vide')
+                                . ($switch_disabled ? ' champ-desactive' : ''),
+                            'attributes' => [
+                                'data-champ'   => $switch['field'],
+                                'data-cpt'     => 'chasse',
+                                'data-post-id' => $chasse_id,
+                            ],
+                            'no_icon'   => true,
+                            'label'    => function () use ($switch) {
+                                ?>
+                                <label>
+                                    <?= esc_html($switch['label']); ?>
+                                    <span class="edition-row-hint">
+                                        <?= esc_html($switch['hint']); ?>
+                                    </span>
+                                </label>
+                                <?php
+                            },
+                            'content'  => function () use ($switch, $switch_disabled) {
+                                ?>
+                                <div class="champ-mode-options">
+                                    <label class="switch-control">
+                                        <input type="checkbox"
+                                            <?= $switch['checked'] ? 'checked' : ''; ?>
+                                            <?= $switch_disabled ? 'disabled' : ''; ?>>
+                                        <span class="switch-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="champ-feedback"></div>
+                                <?php
+                            },
+                        ]
+                    );
+                endforeach;
                 ?>
 
               </ul>

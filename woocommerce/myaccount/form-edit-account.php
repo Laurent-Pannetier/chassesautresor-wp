@@ -317,6 +317,21 @@ $has_custom_avatar = $custom_avatar !== '';
             </section>
         </div>
     </div>
+    <?php
+    $logout_url = '';
+    if (function_exists('wc_logout_url')) {
+        $logout_url = wc_logout_url();
+    } elseif (function_exists('wp_logout_url')) {
+        $logout_url = wp_logout_url(home_url('/'));
+    }
+    ?>
+    <?php if ($logout_url !== '') : ?>
+        <p class="account-profile__logout">
+            <a class="account-button account-button--ghost" href="<?php echo esc_url($logout_url); ?>">
+                <?php esc_html_e('Déconnexion', 'chassesautresor-com'); ?>
+            </a>
+        </p>
+    <?php endif; ?>
 </div>
 
 <?php do_action('woocommerce_after_edit_account_form'); ?>

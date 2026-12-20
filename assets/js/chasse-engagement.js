@@ -7,12 +7,20 @@
     fetch(form.action, {
       method: 'POST',
       body: data,
-      credentials: 'same-origin'
+      credentials: 'same-origin',
+      redirect: 'follow'
     })
       .then((res) => {
+        if (res.url) {
+          window.location.assign(res.url);
+          return;
+        }
         if (res.ok) {
           window.location.reload();
         }
+      })
+      .catch(() => {
+        HTMLFormElement.prototype.submit.call(form);
       });
   });
 })();

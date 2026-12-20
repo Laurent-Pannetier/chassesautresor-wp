@@ -14,6 +14,7 @@ defined('ABSPATH') || exit;
 function cta_get_footer_experience_mode(): string
 {
     if (function_exists('cat_is_demo_mode') && cat_is_demo_mode()) {
+        // Development reuses the former demo footer chrome.
         return 'demo';
     }
 

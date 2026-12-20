@@ -19,6 +19,10 @@ $cta_html    = $args['cta_html'] ?? '';
 $cta_message = $args['cta_message'] ?? '';
 $single_hunt = !empty($args['single_hunt']);
 $demo_mode   = !empty($args['demo_mode']);
+$status_badge = is_array($args['status_badge'] ?? null) ? $args['status_badge'] : [];
+$badge_label = trim((string) ($status_badge['label'] ?? ''));
+$badge_status = sanitize_html_class((string) ($status_badge['status'] ?? ''));
+$end_line = trim((string) ($status_badge['end_line'] ?? ''));
 ?>
 <section
   class="bandeau-hero bandeau-hero--latest-chasse<?php echo $single_hunt ? ' is-home-hero-visible' : ''; ?>"
@@ -43,11 +47,16 @@ $demo_mode   = !empty($args['demo_mode']);
       <?php endif; ?>
       <?php if ($single_hunt) : ?>
         <h1 class="hero-title hero-title--visually-hidden"><?php echo esc_html($titre); ?></h1>
-        <p class="hero-start">
-          <span class="chasse-badge chasse-badge--region hero-start__badge">
-            <?php esc_html_e('Noël 2027', 'chassesautresor-com'); ?>
-          </span>
-        </p>
+        <?php if ($badge_label !== '' && $badge_status !== '') : ?>
+          <p class="hero-start">
+            <span class="badge-statut statut-<?php echo esc_attr($badge_status); ?> hero-start__badge">
+              <?php echo esc_html($badge_label); ?>
+            </span>
+          </p>
+        <?php endif; ?>
+        <?php if ($end_line !== '') : ?>
+          <p class="hero-end"><?php echo esc_html($end_line); ?></p>
+        <?php endif; ?>
       <?php else : ?>
         <h2 class="hero-title"><?php echo esc_html($titre); ?></h2>
       <?php endif; ?>

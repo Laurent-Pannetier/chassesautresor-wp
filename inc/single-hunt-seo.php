@@ -9,11 +9,12 @@
 defined('ABSPATH') || exit;
 
 /**
- * Whether the current request is the single-hunt homepage.
+ * Whether the current request is a hunt homepage.
  */
 function cta_is_single_hunt_homepage(): bool
 {
-    return is_front_page()
+    return function_exists('is_singular')
+        && is_singular('chasse')
         && function_exists('cat_is_single_hunt_mode')
         && cat_is_single_hunt_mode();
 }
@@ -25,7 +26,9 @@ function cta_is_single_hunt_homepage(): bool
  */
 function cta_get_single_hunt_seo_data(): array
 {
-    $hunt_id = function_exists('cat_get_primary_hunt_id') ? cat_get_primary_hunt_id() : 0;
+    $hunt_id = function_exists('cat_current_public_hunt_id')
+        ? cat_current_public_hunt_id()
+        : (function_exists('cat_get_primary_hunt_id') ? cat_get_primary_hunt_id() : 0);
 
     if ($hunt_id <= 0) {
         return [
@@ -62,7 +65,9 @@ function cta_get_single_hunt_seo_data(): array
         'id'          => $hunt_id,
         'title'       => get_the_title($hunt_id),
         'description' => $description,
-        'url'         => home_url('/'),
+        'url'         => $hunt_id > 0 && function_exists('get_permalink')
+            ? (string) get_permalink($hunt_id)
+            : home_url('/'),
         'image'       => (string) $image,
     ];
 }
@@ -98,7 +103,7 @@ function cta_render_single_hunt_metadata(): void
 
     $seo      = cta_get_single_hunt_seo_data();
     $is_demo  = function_exists('cat_is_demo_mode') && cat_is_demo_mode();
-    $page_url = home_url('/');
+    $page_url = $seo['url'] !== '' ? $seo['url'] : home_url('/');
 
     if ($is_demo) {
         echo '<meta name="robots" content="noindex,nofollow,noarchive">' . "\n";
@@ -144,3 +149,36 @@ function cta_render_single_hunt_metadata(): void
     );
 }
 add_action('wp_head', 'cta_render_single_hunt_metadata', 2);
+
+/**
+ * Development mode keeps the whole site out of search indexes.
+ *
+ * @param array<string, mixed> $robots
+ * @return array<string, mixed>
+ */
+function cta_development_robots(array $robots): array
+{
+    if (!function_exists('cat_is_development_mode') || !cat_is_development_mode()) {
+        return $robots;
+    }
+
+    $robots['noindex'] = true;
+    $robots['nofollow'] = true;
+    $robots['noarchive'] = true;
+
+    return $robots;
+}
+add_filter('wp_robots', 'cta_development_robots');
+
+function cta_development_robots_header(): void
+{
+    if (!function_exists('cat_is_development_mode') || !cat_is_development_mode()) {
+        return;
+    }
+    if (headers_sent()) {
+        return;
+    }
+
+    header('X-Robots-Tag: noindex, nofollow, noarchive');
+}
+add_action('template_redirect', 'cta_development_robots_header', 0);

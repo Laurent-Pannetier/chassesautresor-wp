@@ -477,14 +477,7 @@ function formater_date($date): string
         return __('Non spécifiée', 'chassesautresor-com');
     }
 
-    if ($date instanceof DateTimeInterface) {
-        $timestamp = $date->getTimestamp();
-    } elseif (is_array($date) && isset($date['date'])) {
-        $timestamp = convertir_en_timestamp($date['date']);
-    } else {
-        $timestamp = convertir_en_timestamp((string) $date);
-    }
-
+    $timestamp = cat_site_wall_clock_timestamp($date);
     if ($timestamp === false) {
         return __('Non spécifiée', 'chassesautresor-com');
     }
@@ -509,16 +502,14 @@ function formater_date_heure($date): string
 
     $original = '';
     if ($date instanceof DateTimeInterface) {
-        $timestamp = $date->getTimestamp();
-        $original  = $date->format('Y-m-d H:i:s');
+        $original = $date->format('Y-m-d H:i:s');
     } elseif (is_array($date) && isset($date['date'])) {
-        $original  = $date['date'];
-        $timestamp = convertir_en_timestamp($original);
+        $original = (string) $date['date'];
     } else {
-        $original  = (string) $date;
-        $timestamp = convertir_en_timestamp($original);
+        $original = (string) $date;
     }
 
+    $timestamp = cat_site_wall_clock_timestamp($date);
     if ($timestamp === false) {
         return __('Non spécifiée', 'chassesautresor-com');
     }
@@ -546,6 +537,7 @@ function convertir_en_datetime(?string $date_string, array $formats = [
   'd/m/Y h:i a',
   'd/m/Y',
   'Y-m-d H:i:s',
+  'Y-m-d H:i',
   'Y-m-d\TH:i',
   'Y-m-d',
   'Ymd',
@@ -605,4 +597,44 @@ function convertir_en_timestamp(?string $date)
   }
 
   return strtotime(str_replace('/', '-', $date));
+}
+
+/**
+ * Unix timestamp of a stored wall clock, read in the site timezone.
+ *
+ * Hunt dates are saved as local Paris times without an offset. Reading them
+ * with strtotime() treats that clock as UTC, then wp_date() adds the Paris
+ * offset and shows 20:00 as 22:00 in summer.
+ *
+ * Status comparisons keep convertir_en_timestamp(): they pair that UTC
+ * reading with current_time('timestamp'), which already includes the offset.
+ *
+ * @param mixed $date Stored date, DateTime, or ACF array with a date key.
+ * @return int|false
+ */
+function cat_site_wall_clock_timestamp($date)
+{
+    if ($date instanceof DateTimeInterface) {
+        return $date->getTimestamp();
+    }
+
+    if (is_array($date) && isset($date['date'])) {
+        $date = $date['date'];
+    }
+
+    if ($date === null || $date === false || $date === '') {
+        return false;
+    }
+
+    $raw = trim((string) $date);
+    if ($raw === '') {
+        return false;
+    }
+
+    $parsed = convertir_en_datetime($raw);
+    if ($parsed instanceof DateTimeInterface) {
+        return $parsed->getTimestamp();
+    }
+
+    return convertir_en_timestamp($raw);
 }

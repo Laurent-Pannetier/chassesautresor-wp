@@ -53,14 +53,16 @@ function cta_is_primary_hunt_staff(int $huntId, int $userId): bool
  */
 function cta_get_single_hunt_enigmes_nav_url(): string
 {
-    $huntId = function_exists('cat_get_primary_hunt_id') ? cat_get_primary_hunt_id() : 0;
+    $huntId = function_exists('cat_current_public_hunt_id')
+        ? cat_current_public_hunt_id()
+        : (function_exists('cat_get_primary_hunt_id') ? cat_get_primary_hunt_id() : 0);
     if ($huntId <= 0) {
         return home_url('/');
     }
 
     return function_exists('cat_single_hunt_enigmas_url')
-        ? cat_single_hunt_enigmas_url()
-        : home_url('/#enigmes');
+        ? cat_single_hunt_enigmas_url($huntId)
+        : ((string) get_permalink($huntId) . '#enigmes');
 }
 
 /**
@@ -68,14 +70,16 @@ function cta_get_single_hunt_enigmes_nav_url(): string
  */
 function cta_is_single_hunt_enigmes_nav_current(): bool
 {
-    $huntId = function_exists('cat_get_primary_hunt_id') ? cat_get_primary_hunt_id() : 0;
+    $huntId = function_exists('cat_current_public_hunt_id')
+        ? cat_current_public_hunt_id()
+        : (function_exists('cat_get_primary_hunt_id') ? cat_get_primary_hunt_id() : 0);
     if ($huntId <= 0) {
         return false;
     }
 
     if (
-        function_exists('is_front_page')
-        && is_front_page()
+        function_exists('is_singular')
+        && is_singular('chasse')
         && function_exists('cat_single_hunt_home_audience')
         && cat_single_hunt_home_audience() !== 'presentation'
     ) {
@@ -172,58 +176,15 @@ function cta_add_single_hunt_body_class(array $classes): array
 add_filter('body_class', 'cta_add_single_hunt_body_class');
 
 /**
- * Renders the unique "Énigmes" top-bar link in Astra's visible header row.
- *
- * The production header keeps logo / account / cart / language in the `above`
- * row (same place as the language switcher). We therefore prefer `above/right`,
- * with a fallback to `primary/right` when the above row is absent. Desktop and
- * mobile builders each render once so the link stays outside the hamburger.
+ * The Énigmes top-bar link is gone. The hook stays registered so older
+ * header builders do not print a leftover menu item.
  *
  * @param string $row    Header builder row.
  * @param string $column Header builder column.
  */
 function cta_render_single_hunt_enigmes_topbar_link(string $row, string $column): void
 {
-    if (!cta_is_single_hunt_topbar_nav_enabled()) {
-        return;
-    }
-
-    if ('right' !== $column || !in_array($row, ['above', 'primary'], true)) {
-        return;
-    }
-
-    if (!cta_single_hunt_enigmas_menu_visible()) {
-        return;
-    }
-
-    static $rendered = [
-        'desktop' => false,
-        'mobile'  => false,
-    ];
-
-    $device = current_action() === 'astra_render_mobile_header_column' ? 'mobile' : 'desktop';
-    if (!empty($rendered[$device])) {
-        return;
-    }
-
-    $rendered[$device] = true;
-
-    $url = cta_get_single_hunt_enigmes_nav_url();
-    $isCurrent = cta_is_single_hunt_enigmes_nav_current();
-    $classes = 'cta-topbar-enigmes ast-builder-layout-element site-header-focus-item';
-
-    if ($isCurrent) {
-        $classes .= ' is-current';
-    }
-
-    printf(
-        '<nav class="%1$s" aria-label="%2$s"><a class="cta-topbar-enigmes__link" href="%3$s"%4$s>%5$s</a></nav>',
-        esc_attr($classes),
-        esc_attr__('Navigation principale', 'chassesautresor-com'),
-        esc_url($url),
-        $isCurrent ? ' aria-current="page"' : '',
-        esc_html__('Énigmes', 'chassesautresor-com')
-    );
+    unset($row, $column);
 }
 add_action('astra_render_header_column', 'cta_render_single_hunt_enigmes_topbar_link', 5, 2);
 add_action('astra_render_mobile_header_column', 'cta_render_single_hunt_enigmes_topbar_link', 5, 2);
@@ -237,7 +198,9 @@ function cta_single_hunt_enigmas_menu_visible(): bool
         return true;
     }
 
-    $huntId = function_exists('cat_get_primary_hunt_id') ? cat_get_primary_hunt_id() : 0;
+    $huntId = function_exists('cat_current_public_hunt_id')
+        ? cat_current_public_hunt_id()
+        : (function_exists('cat_get_primary_hunt_id') ? cat_get_primary_hunt_id() : 0);
 
     return \ChassesAuTresor\Core\Site\PlayerEnigmasAccessHandler::menuVisible(
         $huntId,
@@ -314,15 +277,29 @@ function cta_get_primary_hunt_cta(int $huntId, ?int $userId = null): array
 
     if ($singleHunt && cta_is_primary_hunt_staff($huntId, $userId)) {
         $staffUrl = function_exists('cat_single_hunt_enigmas_url')
-            ? cat_single_hunt_enigmas_url()
-            : home_url('/#enigmes');
+            ? cat_single_hunt_enigmas_url($huntId)
+            : ((string) get_permalink($huntId) . '#enigmes');
+        $html = sprintf(
+            '<a href="%s" class="bouton-cta bouton-cta--color">%s</a>',
+            esc_url($staffUrl),
+            esc_html__('Voir', 'chassesautresor-com')
+        );
+        if (function_exists('cat_homepage_hunt_staff_action') && function_exists('get_field')) {
+            $staffAction = cat_homepage_hunt_staff_action(
+                $huntId,
+                (string) get_field('chasse_cache_statut_validation', $huntId)
+            );
+            if ($staffAction['label'] !== '' && $staffAction['url'] !== '') {
+                $html .= sprintf(
+                    '<a href="%s" class="bouton-secondaire hero-staff-action">%s</a>',
+                    esc_url($staffAction['url']),
+                    esc_html($staffAction['label'])
+                );
+            }
+        }
 
         return [
-            'cta_html' => sprintf(
-                '<a href="%s" class="bouton-cta bouton-cta--color">%s</a>',
-                esc_url($staffUrl),
-                esc_html__('Voir', 'chassesautresor-com')
-            ),
+            'cta_html' => $html,
             'cta_message' => '',
             'type' => 'voir',
         ];
@@ -347,7 +324,9 @@ function cta_get_primary_hunt_cta(int $huntId, ?int $userId = null): array
         if (class_exists(\ChassesAuTresor\Core\Site\PlayerEnigmasAccessHandler::class)) {
             $url = \ChassesAuTresor\Core\Site\PlayerEnigmasAccessHandler::enigmasUrl($huntId);
         } elseif ($singleHunt) {
-            $url = home_url('/#enigmes');
+            $url = function_exists('cat_single_hunt_enigmas_url')
+                ? cat_single_hunt_enigmas_url($huntId)
+                : ((string) get_permalink($huntId) . '#enigmes');
         } else {
             $url = get_permalink($huntId) . '#chasse-enigmes-wrapper';
         }

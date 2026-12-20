@@ -13,6 +13,20 @@ if (!$chasse_id) {
     wp_die(__('Chasse introuvable.', 'chassesautresor-com'));
 }
 
+$edition = isset($_GET['edition']) ? (string) wp_unslash($_GET['edition']) : '';
+$canEditHunt = $edition !== ''
+    && function_exists('utilisateur_peut_modifier_post')
+    && utilisateur_peut_modifier_post((int) $chasse_id);
+if (
+    function_exists('cat_is_single_hunt_mode')
+    && cat_is_single_hunt_mode()
+    && !$canEditHunt
+    && function_exists('cat_render_hunt_home')
+) {
+    cat_render_hunt_home();
+    return;
+}
+
 // Utilisateur courant et rôle organisateur
 $user_id          = get_current_user_id();
 $est_orga_associe = utilisateur_est_organisateur_associe_a_chasse($user_id, $chasse_id);
@@ -175,7 +189,10 @@ echo '<div class="container container--xl-full chasse-layout">';
         <?php $error_message = sanitize_text_field(wp_unslash($_GET['erreur'])); ?>
         <?php if ($error_message === 'points_insuffisants') : ?>
             <div class="message-erreur" role="alert" aria-live="assertive">
-                ❌ <?= esc_html__('Vous n’avez pas assez de points pour engager cette énigme.', 'chassesautresor-com'); ?>
+                <?= esc_html__(
+                    'Vous n’avez pas les points nécessaires pour participer à cette chasse.',
+                    'chassesautresor-com'
+                ); ?>
                 <a href="<?= esc_url(home_url('/boutique')); ?>"><?= esc_html__('Accéder à la boutique', 'chassesautresor-com'); ?></a>
             </div>
         <?php else : ?>

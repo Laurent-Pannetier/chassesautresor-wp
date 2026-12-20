@@ -31,7 +31,6 @@ endif;
 if ($show_outils) :
     ?>
     <main class="app-page app-outils" id="app-outils">
-        <h1 class="app-placeholder__title"><?php echo esc_html($title); ?></h1>
         <?php get_template_part('template-parts/shell/outils'); ?>
     </main>
     <?php
@@ -73,6 +72,26 @@ if ($slug === 'trophees') :
     <main class="app-page app-trophies" id="app-trophies">
         <h1 class="app-placeholder__title"><?php echo esc_html($title); ?></h1>
         <?php get_template_part('template-parts/shell/trophees'); ?>
+    </main>
+    <?php
+    get_footer();
+    return;
+endif;
+if ($slug === 'archives') :
+    ?>
+    <main class="app-page app-archives" id="app-archives">
+        <h1 class="app-placeholder__title"><?php echo esc_html($title); ?></h1>
+        <?php get_template_part('template-parts/shell/archives'); ?>
+    </main>
+    <?php
+    get_footer();
+    return;
+endif;
+if ($slug === 'reglement') :
+    ?>
+    <main class="app-page app-reglement" id="app-reglement">
+        <h1 class="app-placeholder__title"><?php echo esc_html($title); ?></h1>
+        <?php get_template_part('template-parts/shell/reglement'); ?>
     </main>
     <?php
     get_footer();

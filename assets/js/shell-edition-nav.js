@@ -116,22 +116,52 @@
     return i18n.addRiddle || 'Ajouter une énigme';
   }
 
-  function addRiddleItem() {
-    return document.querySelector('#app-nav-outils-enigmes .app-nav__subitem--add');
+  function huntRiddleList(huntId) {
+    const id = String(huntId || '').replace(/[^\d]/g, '');
+    if (id) {
+      return document.getElementById('app-nav-hunt-' + id + '-enigmes');
+    }
+    return document.querySelector('#app-nav-outils-enigmes .app-nav__hunt-riddles:not([hidden])')
+      || document.querySelector('#app-nav-outils-enigmes .app-nav__hunt-riddles')
+      || document.getElementById('app-nav-outils-enigmes');
   }
 
-  function syncAddLink() {
-    const add = addRiddleItem();
-    if (!add) return;
-    add.hidden = Boolean(document.querySelector('.app-nav__marker--incomplete'));
+  function addRiddleItem(huntId) {
+    const list = huntRiddleList(huntId);
+    return list ? list.querySelector('.app-nav__subitem--add') : null;
+  }
+
+  function huntIdFromNode(node) {
+    const host = node && typeof node.closest === 'function'
+      ? node.closest('[data-hunt-id]')
+      : null;
+    return host ? host.getAttribute('data-hunt-id') : '';
+  }
+
+  function syncAddLink(huntId) {
+    const lists = huntId
+      ? [huntRiddleList(huntId)].filter(Boolean)
+      : Array.from(document.querySelectorAll('#app-nav-outils-enigmes .app-nav__hunt-riddles'));
+    if (lists.length === 0) {
+      const add = document.querySelector('#app-nav-outils-enigmes .app-nav__subitem--add');
+      if (add) {
+        add.hidden = Boolean(document.querySelector('#app-nav-outils-enigmes .app-nav__marker--incomplete'));
+      }
+      return;
+    }
+    lists.forEach((list) => {
+      const add = list.querySelector('.app-nav__subitem--add');
+      if (!add) return;
+      add.hidden = Boolean(list.querySelector('.app-nav__marker--incomplete'));
+    });
   }
 
   // « Éditer » réaffiche l'ajout si le serveur l'autorise.
   // « Activer » retire l'entrée : un simple hidden ne suffit pas,
   // car .app-nav__subitem est en display:flex.
-  function syncAddRiddleAvailability(allowed, url) {
-    const list = document.getElementById('app-nav-outils-enigmes');
-    let add = addRiddleItem();
+  function syncAddRiddleAvailability(allowed, url, huntId) {
+    const list = huntRiddleList(huntId);
+    let add = addRiddleItem(huntId);
     if (!allowed) {
       if (add) {
         add.remove();
@@ -143,6 +173,9 @@
       if (!list || !url) return;
       add = document.createElement('li');
       add.className = 'app-nav__subitem app-nav__subitem--add';
+      if (huntId) {
+        add.setAttribute('data-hunt-id', String(huntId));
+      }
       const link = document.createElement('a');
       link.className = 'app-nav__add';
       const icon = document.createElement('i');
@@ -160,7 +193,7 @@
     if (link && url) {
       link.setAttribute('href', url);
     }
-    syncAddLink();
+    syncAddLink(huntId || huntIdFromNode(add));
   }
 
   window.ctaSyncAddRiddleAvailability = syncAddRiddleAvailability;
@@ -198,7 +231,7 @@
       : [];
     if (clean.length === 0) {
       removeGap(id);
-      syncAddLink();
+      syncAddLink(huntIdFromNode(row));
       return;
     }
 
@@ -232,7 +265,7 @@
 
     if (button) button.setAttribute('aria-label', text);
     if (popover) fillList(popover, clean);
-    syncAddLink();
+    syncAddLink(huntIdFromNode(row));
   }
 
   window.ctaSyncRiddleNavGap = syncRiddleNavGap;

@@ -10,9 +10,11 @@
      césure, marges des titres, des paragraphes et des listes ;
    - le livre collé aux bords de l'écran : la colonne du site ajoute
      un retrait que l'artefact n'a pas ;
-   - Accueil et la roue, par-dessus le coin du bandeau. Sur un petit
-     écran, Accueil n'est que la flèche, et le bandeau garde juste
-     assez de place à droite pour ne pas passer dessous.
+   - Accueil et la roue, par-dessus le coin du bandeau et par-dessus
+     l'écran titre (prologue, dés, potion) ainsi que l'écran de fin.
+     Sur un petit écran, Accueil n'est que la flèche, et le bandeau
+     comme le cadre de l'écran titre gardent juste assez de place à
+     droite pour ne pas passer dessous.
 
    Ne pas ajouter de retrait au texte, de largeur, de flex, de taille
    de police, ni de coupure de mot. Ces valeurs sont celles du livre.
@@ -105,7 +107,7 @@ body:has(.dedale-root) .page-enigme.page-enigme--reader {
 body:has(.dedale-root) .galerie-enigme__home,
 body:has(.dedale-root) .enigme-edit-toggle--desktop,
 body:has(.dedale-root) .enigme-mobile-edit {
-  z-index: 100002;
+  z-index: 100004;
   border: 1px solid var(--color-primary);
 }
 
@@ -148,7 +150,7 @@ body.admin-bar .dedale-root.dedale-root > header {
 
   body:has(.dedale-root) .enigme-mobile-header--no-back {
     position: fixed;
-    z-index: 100002;
+    z-index: 100004;
     top: calc(0.75rem + env(safe-area-inset-top, 0px));
     right: calc(3.4rem + env(safe-area-inset-right, 0px));
     margin: 0;
@@ -156,11 +158,13 @@ body.admin-bar .dedale-root.dedale-root > header {
     background: transparent;
   }
 
-  .dedale-root.dedale-root > header {
+  .dedale-root.dedale-root > header,
+  .dedale-root.dedale-root .ov .in {
     padding-right: calc(3.4rem + env(safe-area-inset-right, 0px));
   }
 
-  body:has(.enigme-mobile-header) .dedale-root.dedale-root > header {
+  body:has(.enigme-mobile-header) .dedale-root.dedale-root > header,
+  body:has(.enigme-mobile-header) .dedale-root.dedale-root .ov .in {
     padding-right: calc(6.2rem + env(safe-area-inset-right, 0px));
   }
 }

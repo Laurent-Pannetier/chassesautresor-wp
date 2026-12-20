@@ -4,10 +4,28 @@ function initStatsFixturesCard() {
         return;
     }
 
+    const huntSelect = root.querySelector('[data-stats-fixtures-hunt]');
+    const actionButtons = root.querySelectorAll('[data-stats-fixtures-action]');
+    if (!huntSelect || !actionButtons.length) {
+        return;
+    }
+
     root.dataset.statsFixturesBound = 'true';
-    root.querySelectorAll('[data-stats-fixtures-action]').forEach((button) => {
+    const syncButtons = () => {
+        const ready = huntSelect.value !== '';
+        actionButtons.forEach((button) => {
+            button.disabled = !ready;
+        });
+    };
+    huntSelect.addEventListener('change', syncButtons);
+    syncButtons();
+
+    actionButtons.forEach((button) => {
         button.addEventListener('click', function (event) {
             event.preventDefault();
+            if (huntSelect.value === '') {
+                return;
+            }
             const action = button.getAttribute('data-stats-fixtures-action');
             const confirmText = action === 'purge'
                 ? statsFixturesCard.confirmPurge
@@ -16,8 +34,8 @@ function initStatsFixturesCard() {
                 return;
             }
 
-            const buttons = root.querySelectorAll('button');
-            buttons.forEach((item) => {
+            huntSelect.disabled = true;
+            actionButtons.forEach((item) => {
                 item.disabled = true;
             });
             const ajaxAction = action === 'purge'
@@ -26,6 +44,7 @@ function initStatsFixturesCard() {
             const body = new URLSearchParams({
                 action: ajaxAction,
                 nonce: statsFixturesCard.nonce,
+                hunt_id: huntSelect.value,
             });
 
             window.fetch(statsFixturesCard.ajax_url, {
@@ -49,9 +68,8 @@ function initStatsFixturesCard() {
                     window.alert(statsFixturesCard.ajaxError);
                 })
                 .finally(() => {
-                    buttons.forEach((item) => {
-                        item.disabled = false;
-                    });
+                    huntSelect.disabled = false;
+                    syncButtons();
                 });
         });
     });

@@ -120,6 +120,7 @@ function cta_shell_request_slug(): string
         'equipe',
         'classement',
         'notifications',
+        'archives',
     ];
 
     return in_array($path, $allowed, true) ? $path : '';
@@ -150,12 +151,13 @@ function cta_shell_published_page_url(string $slug): string
 /**
  * Public URL of a shell destination.
  *
- * Progression and Règlement reuse a published page when one exists.
+ * Progression reuses a published page when one exists.
+ * Règlement always stays on the shell location, bound to a hunt.
  * Otherwise they stay on an empty location, like the requested placeholders.
  */
 function cta_shell_location_url(string $slug): string
 {
-    if (in_array($slug, ['progression', 'reglement'], true)) {
+    if ($slug === 'progression') {
         $existing = cta_shell_published_page_url($slug);
         if ($existing !== '') {
             return $existing;
@@ -218,6 +220,15 @@ function myaccount_get_sidebar_nav_items(?WP_User $user = null): array
     if (!$user instanceof WP_User) {
         return [];
     }
+    $inHunt = true;
+    if (function_exists('cta_shell_is_hunt_context')) {
+        $inHunt = cta_shell_is_hunt_context();
+    } elseif (
+        (function_exists('is_user_account_area') && is_user_account_area())
+        || (function_exists('is_account_page') && is_account_page())
+    ) {
+        $inHunt = false;
+    }
     $singleHunt = function_exists('cat_is_single_hunt_mode') && cat_is_single_hunt_mode();
     $slug = cta_shell_request_slug();
     $is_settings = function_exists('is_wc_endpoint_url')
@@ -236,52 +247,65 @@ function myaccount_get_sidebar_nav_items(?WP_User $user = null): array
     }
     $is_home = $slug === '' && (
         $singleHunt
-            ? (function_exists('is_front_page') && is_front_page())
+            ? (function_exists('is_singular') && is_singular('chasse'))
             : $isAccountRoot
     );
-    $homeUrl = $singleHunt && function_exists('home_url')
-        ? home_url('/')
-        : wc_get_account_endpoint_url('dashboard');
+    $homeUrl = $singleHunt && function_exists('cat_current_public_hunt_id')
+        ? (string) get_permalink(cat_current_public_hunt_id())
+        : ($singleHunt && function_exists('home_url')
+            ? home_url('/')
+            : wc_get_account_endpoint_url('dashboard'));
+    if ($homeUrl === '') {
+        $homeUrl = function_exists('home_url') ? home_url('/') : '/';
+    }
     $profileUrl = $singleHunt
         ? wc_get_account_endpoint_url('dashboard')
         : wc_get_account_endpoint_url('edit-account');
 
-    $items = [
-        cta_shell_nav_item(
+    $items = [];
+    if ($inHunt) {
+        $items[] = cta_shell_nav_item(
             'accueil',
             __('Accueil', 'chassesautresor-com'),
             'home',
             $homeUrl,
             $is_home,
             'primary'
-        ),
-        cta_shell_nav_item(
+        );
+        $items[] = cta_shell_nav_item(
             'progression',
             __('Progression', 'chassesautresor-com'),
             'progression',
             cta_shell_location_url('progression'),
             cta_shell_location_is_current('progression'),
             'primary'
-        ),
-        cta_shell_nav_item(
-            'trophees',
-            __('Trophées', 'chassesautresor-com'),
-            'trophy',
-            cta_shell_location_url('trophees'),
-            cta_shell_location_is_current('trophees'),
-            'primary'
-        ),
-        cta_shell_nav_item(
-            'equipe',
-            __('Équipe', 'chassesautresor-com'),
-            'team',
-            cta_shell_location_url('equipe'),
-            cta_shell_location_is_current('equipe'),
-            'primary'
-        ),
-    ];
+        );
+    }
+    $trophyHuntId = 0;
+    if ($inHunt && function_exists('cta_shell_current_hunt_id')) {
+        $trophyHuntId = (int) cta_shell_current_hunt_id();
+    }
+    $trophyUrl = function_exists('cat_trophy_page_url')
+        ? cat_trophy_page_url($trophyHuntId)
+        : cta_shell_location_url('trophees');
+    $items[] = cta_shell_nav_item(
+        'trophees',
+        __('Trophées', 'chassesautresor-com'),
+        'trophy',
+        $trophyUrl,
+        cta_shell_location_is_current('trophees'),
+        'primary'
+    );
+    $items[] = cta_shell_nav_item(
+        'equipe',
+        __('Équipe', 'chassesautresor-com'),
+        'team',
+        cta_shell_location_url('equipe'),
+        cta_shell_location_is_current('equipe'),
+        'primary'
+    );
 
-    if (cta_shell_user_sees_classement($user)) {
+    if ($inHunt && cta_shell_user_sees_classement($user)) {
         $items[] = cta_shell_nav_item(
             'classement',
             __('Classement', 'chassesautresor-com'),
@@ -314,14 +338,28 @@ function myaccount_get_sidebar_nav_items(?WP_User $user = null): array
         $is_settings,
         'personal'
     );
-    $items[] = cta_shell_nav_item(
-        'reglement',
-        __('Règlement', 'chassesautresor-com'),
-        'rules',
-        cta_shell_location_url('reglement'),
-        cta_shell_location_is_current('reglement'),
-        'personal'
-    );
+    $onHuntPage = function_exists('is_singular') && is_singular('chasse');
+    $onRulesPage = cta_shell_location_is_current('reglement');
+    if ($onHuntPage || $onRulesPage) {
+        $rulesHuntId = function_exists('cat_rules_hunt_id') ? (int) cat_rules_hunt_id() : 0;
+        if ($rulesHuntId <= 0 && function_exists('cta_shell_current_hunt_id')) {
+            $rulesHuntId = (int) cta_shell_current_hunt_id();
+        }
+        if ($rulesHuntId <= 0 && function_exists('cat_get_primary_hunt_id')) {
+            $rulesHuntId = (int) cat_get_primary_hunt_id();
+        }
+        $rulesUrl = function_exists('cat_hunt_rules_page_url')
+            ? cat_hunt_rules_page_url($rulesHuntId)
+            : cta_shell_location_url('reglement');
+        $items[] = cta_shell_nav_item(
+            'reglement',
+            __('Règlement', 'chassesautresor-com'),
+            'rules',
+            $rulesUrl,
+            $onRulesPage,
+            'personal'
+        );
+    }
     $items[] = cta_shell_nav_item(
         'notifications',
         __('Notifications', 'chassesautresor-com'),
@@ -332,6 +370,20 @@ function myaccount_get_sidebar_nav_items(?WP_User $user = null): array
     );
     if (function_exists('cat_notification_unread_count')) {
         $items[array_key_last($items)]['badge'] = cat_notification_unread_count((int) $user->ID);
+    }
+
+    if (function_exists('cat_user_trophy_count')) {
+        foreach ($items as $index => $item) {
+            if (($item['key'] ?? '') !== 'trophees') {
+                continue;
+            }
+            $count = cat_user_trophy_count((int) $user->ID, $trophyHuntId);
+            $items[$index]['badge'] = $count;
+            $items[$index]['badge_label'] = sprintf(
+                _n('%d trophée', '%d trophées', $count, 'chassesautresor-com'),
+                $count
+            );
+        }
     }
 
     return $items;
@@ -427,8 +479,7 @@ function myaccount_render_dashboard_placeholder(string $title, string $message):
 }
 
 /**
- * The Edit / Activate switch lives on the account home, and on the front page
- * once a single-hunt organizer or administrator cockpit is shown there.
+ * The Edit / Activate switch lives on the hunt edition header.
  */
 function myaccount_hunt_lifecycle_switch_is_needed(): bool
 {
@@ -436,27 +487,8 @@ function myaccount_hunt_lifecycle_switch_is_needed(): bool
         return false;
     }
 
-    if (
-        function_exists('cta_shell_request_slug')
-        && cta_shell_request_slug() === 'outils'
-        && cta_shell_user_sees_outils()
-    ) {
-        return true;
-    }
-
-    if (function_exists('is_account_page') && is_account_page()) {
-        return true;
-    }
-
-    if (!function_exists('is_front_page') || !is_front_page()) {
-        return false;
-    }
-
-    if (!function_exists('cat_single_hunt_home_audience')) {
-        return false;
-    }
-
-    return in_array(cat_single_hunt_home_audience(), ['organisateur', 'admin'], true);
+    return function_exists('cta_shell_edition_post_id')
+        && cta_shell_edition_post_id('chasse') > 0;
 }
 
 /**
@@ -473,8 +505,8 @@ function myaccount_enqueue_hunt_lifecycle_switch(): void
         return;
     }
 
-    $hunt_id = function_exists('cat_get_managed_hunt_id_for_user')
-        ? cat_get_managed_hunt_id_for_user()
+    $hunt_id = function_exists('cta_shell_edition_post_id')
+        ? cta_shell_edition_post_id('chasse')
         : 0;
     if ($hunt_id <= 0) {
         return;
@@ -497,6 +529,10 @@ function myaccount_enqueue_hunt_lifecycle_switch(): void
                 (string) $hunt_id => wp_create_nonce('cta_toggle_hunt_lifecycle_' . $hunt_id),
             ],
             'errorMessage' => __('Impossible de mettre à jour l’état de la chasse.', 'chassesautresor-com'),
+            'reopenWarning' => __(
+                'Rouvrir cette chasse la retire de l’accueil public jusqu’à une nouvelle activation. Continuer ?',
+                'chassesautresor-com'
+            ),
         ]
     );
 }
@@ -602,8 +638,8 @@ function myaccount_get_organizer_nav(int $user_id): ?array
         $huntUrl = get_permalink($chasse->ID);
         if (function_exists('cat_is_single_hunt_mode') && cat_is_single_hunt_mode()) {
             $huntUrl = function_exists('cat_single_hunt_enigmas_url')
-                ? cat_single_hunt_enigmas_url()
-                : home_url('/#enigmes');
+                ? cat_single_hunt_enigmas_url((int) $chasse->ID)
+                : ((string) get_permalink($chasse->ID) . '#enigmes');
         }
 
         $chasse_item = [

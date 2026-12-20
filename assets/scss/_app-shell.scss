@@ -90,6 +90,25 @@ html[data-theme="day"] {
   --shell-shadow: 0 10px 24px rgba(21, 32, 51, 0.08);
 }
 
+/* Native date/time picker icons follow the site theme, not the OS.
+   Chromium draws a dark calendar glyph unless the field uses a dark
+   color-scheme, which hides the icon on night surfaces. */
+html:not([data-theme="day"]) input[type="date"],
+html:not([data-theme="day"]) input[type="datetime-local"],
+html:not([data-theme="day"]) input[type="time"],
+html:not([data-theme="day"]) input[type="month"],
+html:not([data-theme="day"]) input[type="week"] {
+  color-scheme: dark;
+}
+
+html[data-theme="day"] input[type="date"],
+html[data-theme="day"] input[type="datetime-local"],
+html[data-theme="day"] input[type="time"],
+html[data-theme="day"] input[type="month"],
+html[data-theme="day"] input[type="week"] {
+  color-scheme: light;
+}
+
 body.app-shell-active {
   margin: 0;
   background: var(--shell-bg);
@@ -122,7 +141,6 @@ body.app-shell-active #masthead {
 .app-topbar__hunt,
 .app-topbar__logout,
 .app-topbar__login,
-.app-topbar__rules,
 .app-topbar__tools,
 .app-nav-toggle,
 .app-frame,
@@ -231,12 +249,13 @@ html[data-theme="day"] .app-topbar__brand .custom-logo {
   --hunt-gold-mid: #f0d48a;
   --hunt-gold-deep: #c4922a;
   --hunt-gold-shade: #a87412;
+  position: relative;
   display: flex;
   flex: 0 1 auto;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 0.28rem;
+  gap: 0.4rem;
   min-width: 0;
   max-width: 100%;
   color: var(--hunt-gold-deep);
@@ -250,11 +269,78 @@ html[data-theme="day"] .app-topbar__hunt {
   --hunt-gold-shade: #3f2807;
 }
 
-.app-topbar__hunt::after {
-  content: "";
-  width: min(4.25rem, 72%);
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--hunt-gold), transparent);
+.app-topbar__hunt-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--shell-border);
+  border-radius: 999px;
+  background: var(--shell-surface);
+  color: var(--hunt-gold);
+  cursor: default;
+}
+
+button.app-topbar__hunt-icon {
+  cursor: pointer;
+}
+
+.app-topbar__hunt-icon img,
+.app-topbar__hunt-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.app-hunt-switcher {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  left: 50%;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  min-width: 12rem;
+  max-width: min(18rem, calc(100vw - 1.5rem));
+  padding: 0.35rem;
+  border: 1px solid var(--shell-border);
+  border-radius: 0.85rem;
+  background: var(--shell-surface);
+  box-shadow: var(--shell-shadow);
+  transform: translateX(-50%);
+}
+
+.app-hunt-switcher[hidden] {
+  display: none;
+}
+
+.app-hunt-switcher__link,
+.app-hunt-switcher__archives {
+  display: block;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.55rem;
+  color: var(--shell-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.app-hunt-switcher__link.is-current,
+.app-hunt-switcher__link:hover,
+.app-hunt-switcher__archives:hover {
+  background: var(--shell-surface-2);
+}
+
+.app-hunt-switcher__archives {
+  margin-top: 0.2rem;
+  border-top: 1px solid var(--shell-border);
+  border-radius: 0;
+  color: var(--shell-muted);
 }
 
 .app-topbar__hunt-title {
@@ -393,7 +479,7 @@ html[data-theme="day"] .app-topbar__hunt {
 }
 
 .app-topbar__player {
-  display: none;
+  display: inline;
   max-width: 6.5rem;
   color: var(--shell-text);
   font-size: 0.9rem;
@@ -469,48 +555,6 @@ img.avatar-pirate {
   background: var(--shell-accent);
   color: var(--shell-accent-text);
   font-size: 0.9rem;
-}
-
-.app-topbar__rules {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 2.15rem;
-  padding: 0 0.55rem;
-  border: 1px solid var(--shell-border);
-  border-radius: 999px;
-  background: var(--shell-surface);
-  color: var(--shell-text);
-  font-family: var(--font-main);
-  font-size: 0.9rem;
-  font-weight: 700;
-  line-height: 1.2;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.app-topbar__rules-icon {
-  display: inline-flex;
-  flex: 0 0 auto;
-  width: 1.05rem;
-  height: 1.05rem;
-  color: var(--shell-icon-rules);
-}
-
-.app-topbar__rules-icon svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.app-topbar__rules-label {
-  display: none;
-}
-
-.app-topbar__rules.is-active,
-.app-topbar__rules[aria-current="page"] {
-  background: var(--shell-accent-soft);
-  color: var(--shell-accent-strong);
 }
 
 .app-frame {
@@ -685,6 +729,11 @@ img.avatar-pirate {
   font-weight: 800;
   line-height: 1.2;
   text-align: center;
+}
+
+.app-nav__link .app-nav__icon--trophy + .app-nav__label + .app-nav__badge {
+  background: var(--shell-icon-trophy);
+  color: #152033;
 }
 
 .app-nav__icon--home { color: var(--shell-icon-home); }
@@ -891,7 +940,9 @@ img.avatar-pirate {
 
 @media (--bp-desktop) {
   .home.cat-single-hunt-cockpit .hunt-banner,
-  .home.cat-single-hunt-cockpit .hunt-banner__empty {
+  .home.cat-single-hunt-cockpit .hunt-banner__empty,
+  .single-chasse.cat-single-hunt-cockpit .hunt-banner,
+  .single-chasse.cat-single-hunt-cockpit .hunt-banner__empty {
     --hunt-banner-height: 250px;
     min-height: 250px;
   }
@@ -2665,6 +2716,82 @@ html[data-theme="day"] .home-enigmas-preserve {
   max-width: 40rem;
 }
 
+.app-reglement {
+  width: 100%;
+  max-width: none;
+}
+
+.app-reglement__hunt {
+  margin: 0 0 1rem;
+  color: var(--shell-muted);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.app-reglement__content {
+  width: 100%;
+  max-width: none;
+  color: var(--shell-text);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+.app-reglement__content > :first-child {
+  margin-top: 0;
+}
+
+.app-reglement__content :is(h1, h2, h3, h4) {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.app-reglement__content p + p,
+.app-reglement__content ul,
+.app-reglement__content ol {
+  margin-top: 0.85rem;
+}
+
+.app-reglement__content ul,
+.app-reglement__content ol {
+  padding-left: 1.25rem;
+}
+
+.app-reglement__content a {
+  color: var(--shell-accent);
+}
+
+.app-reglement__content :is(img, video, svg, iframe) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.app-reglement__content :is(figure, .wp-block-image, .wp-block-table, pre) {
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.app-reglement__content table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.app-reglement__content .wp-block-columns {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (--bp-tablet) {
+  .app-reglement__content .wp-block-columns {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
 .app-placeholder__note,
 .trophies-page__empty,
 .notifications-center__empty {
@@ -2703,7 +2830,6 @@ html[data-theme="day"] .home-enigmas-preserve {
 }
 
 .app-topbar__login:focus-visible,
-.app-topbar__rules:focus-visible,
 .app-topbar__logout:focus-visible,
 .app-topbar__profile:focus-visible,
 .app-topbar__trophies:focus-visible,
@@ -2717,7 +2843,7 @@ html[data-theme="day"] .home-enigmas-preserve {
 
 @media (--bp-small) {
   .app-topbar__player {
-    display: inline;
+    max-width: 8.5rem;
   }
 }
 
@@ -2776,11 +2902,12 @@ html[data-theme="day"] .home-enigmas-preserve {
   }
 
   .app-topbar__hunt {
-    gap: 0.34rem;
+    gap: 0.55rem;
   }
 
-  .app-topbar__hunt::after {
-    width: min(6.5rem, 72%);
+  .app-topbar__hunt-icon {
+    width: 2.35rem;
+    height: 2.35rem;
   }
 
   .app-topbar__hunt-title {
@@ -2844,21 +2971,6 @@ html[data-theme="day"] .home-enigmas-preserve {
     min-height: 3rem;
     padding: 0.5rem 1.2rem;
     font-size: 1.15rem;
-  }
-
-  .app-topbar__rules {
-    min-height: 3rem;
-    padding: 0 1rem;
-    font-size: 1.05rem;
-  }
-
-  .app-topbar__rules-label {
-    display: inline;
-  }
-
-  .app-topbar__rules-icon {
-    width: 1.2rem;
-    height: 1.2rem;
   }
 
   .app-theme--compact .app-theme__option {
@@ -3071,18 +3183,44 @@ body.admin-bar.shell-edition .app-sidebar {
 }
 
 .app-nav__sub[hidden],
-.app-nav__subitem[hidden] {
+.app-nav__subitem[hidden],
+.app-nav__hunt-riddles[hidden] {
   display: none;
+}
+
+.app-nav__hunts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0.15rem 0 0.45rem 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+
+.app-nav__hunt {
+  min-width: 0;
+}
+
+.app-nav__hunt-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border-radius: 0.7rem;
+}
+
+.app-nav__hunt-row .app-nav__disclosure {
+  width: 2rem;
+  height: 2rem;
+  margin-right: 0;
 }
 
 .app-nav__sub {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
-  max-height: 16rem;
-  margin: 0.15rem 0 0.45rem 1.15rem;
-  padding: 0.15rem 0.2rem 0.15rem 0.55rem;
-  overflow: auto;
+  margin: 0.1rem 0 0.35rem 0.7rem;
+  padding: 0.1rem 0.2rem 0.1rem 0.55rem;
+  list-style: none;
   border-left: 1px solid var(--shell-border);
 }
 
@@ -3091,12 +3229,6 @@ body.admin-bar.shell-edition .app-sidebar {
   align-items: center;
   gap: 0.35rem;
   min-width: 0;
-}
-
-.app-nav__subitem--hunt {
-  margin-bottom: 0.1rem;
-  padding-bottom: 0.25rem;
-  border-bottom: 1px solid var(--shell-border);
 }
 
 .app-nav__subitem--riddle {
@@ -3125,7 +3257,12 @@ body.admin-bar.shell-edition .app-sidebar {
 
 .app-nav__sublink--hunt {
   align-items: flex-start;
+  flex: 1 1 auto;
   font-weight: 700;
+}
+
+.app-nav__hunt.is-current .app-nav__hunt-row {
+  background: var(--shell-accent-soft);
 }
 
 .app-nav__subheading {
@@ -3987,9 +4124,25 @@ body.admin-bar.shell-edition .app-sidebar {
   line-height: 1.3;
 }
 
-.trophy-card--none {
+.trophy-card--none,
+.trophy-card--locked {
   border-style: dashed;
   opacity: 0.72;
+}
+
+.trophy-card--locked .trophy-card__image,
+.trophy-card--locked .trophy-card__fallback {
+  filter: grayscale(1);
+}
+
+.trophy-card--held .trophy-card__rules {
+  display: none;
+}
+
+.trophy-card--held:hover .trophy-card__rules,
+.trophy-card--held:focus .trophy-card__rules,
+.trophy-card--held:focus-within .trophy-card__rules {
+  display: -webkit-box;
 }
 
 .trophy-card__details {
@@ -4517,4 +4670,49 @@ body.app-shell-active.has-hero.page:not(.home) #content.site-content {
   body.app-shell-active.has-hero.page:not(.home) #content.site-content {
     padding-top: 1.75rem;
   }
+}
+
+.app-outils .outils-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.app-outils .outils-page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.app-outils .outils-page-header .bouton-primaire,
+.app-outils .outils-page-header .bouton-secondaire {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.app-outils .outils-group {
+  margin-top: 1.75rem;
+}
+
+.app-outils .outils-group__title {
+  margin: 0 0 0.85rem;
+  color: var(--shell-text);
+  font-size: 1.15rem;
+}
+
+.app-outils .site-home-composition-form select,
+.app-outils .dashboard-card select {
+  display: block;
+  width: 100%;
+  margin: 0.5rem 0 0.75rem;
+  min-height: 2.5rem;
 }

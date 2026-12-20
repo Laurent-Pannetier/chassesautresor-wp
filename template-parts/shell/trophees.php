@@ -31,8 +31,12 @@ if ($isPlayer) {
         return;
     }
 
+    $wallHuntId = function_exists('cat_trophy_wall_hunt_id') ? cat_trophy_wall_hunt_id() : 0;
+    $cards = function_exists('cat_player_trophy_wall')
+        ? cat_player_trophy_wall(get_current_user_id(), $wallHuntId)
+        : cat_user_trophies(get_current_user_id());
     echo (new ChassesAuTresor\Core\Trophies\TrophyPageRenderer())->render(
-        cat_user_trophies(get_current_user_id())
+        $cards
     ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
     return;
 }
@@ -52,6 +56,7 @@ if (
     echo cat_trophy_create_form(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 }
 
+$wallHuntId = function_exists('cat_trophy_wall_hunt_id') ? cat_trophy_wall_hunt_id() : 0;
 echo (new ChassesAuTresor\Core\Trophies\TrophyWallRenderer())->render(
-    cat_trophy_wall((int) get_current_user_id())
+    cat_trophy_wall((int) get_current_user_id(), $wallHuntId)
 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped

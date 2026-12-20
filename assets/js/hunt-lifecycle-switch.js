@@ -41,6 +41,42 @@
     }
   };
 
+  // Les champs, stats, QR et le menu sont rendus côté serveur selon l'état.
+  // Un rechargement les remet à jour sans laisser l'éditeur à moitié initialisé.
+  const refreshHuntEditionScreen = () => {
+    if (!document.querySelector('.edition-panel-chasse')) {
+      return;
+    }
+
+    const saveApi = window.ctaShellEditionSave;
+    const reload = () => {
+      if (saveApi && typeof saveApi.allowLeave === 'function') {
+        saveApi.allowLeave();
+      }
+      if (typeof config.reloadPage === 'function') {
+        config.reloadPage();
+        return;
+      }
+      window.location.reload();
+    };
+
+    if (
+      saveApi
+      && typeof saveApi.isDirty === 'function'
+      && saveApi.isDirty()
+      && typeof saveApi.save === 'function'
+    ) {
+      Promise.resolve(saveApi.save()).then((saved) => {
+        if (saved) {
+          reload();
+        }
+      });
+      return;
+    }
+
+    reload();
+  };
+
   const init = (root = document) => {
     root.querySelectorAll('[data-hunt-lifecycle]').forEach((card) => {
       if (card.dataset.lifecycleBound === '1') {
@@ -63,6 +99,15 @@
         const huntId = card.getAttribute('data-hunt-id');
         const activate = toggle.checked ? '1' : '0';
         const previous = !toggle.checked;
+        if (
+          !toggle.checked
+          && card.getAttribute('data-state') === 'active'
+          && config.reopenWarning
+          && !window.confirm(config.reopenWarning)
+        ) {
+          toggle.checked = true;
+          return;
+        }
         const nonce = config.nonces && config.nonces[huntId] ? config.nonces[huntId] : '';
         if (!nonce) {
           toggle.checked = previous;
@@ -101,8 +146,13 @@
               Object.prototype.hasOwnProperty.call(view, 'can_add_riddle')
               && typeof window.ctaSyncAddRiddleAvailability === 'function'
             ) {
-              window.ctaSyncAddRiddleAvailability(!!view.can_add_riddle, view.add_riddle_url || '');
+              window.ctaSyncAddRiddleAvailability(
+                !!view.can_add_riddle,
+                view.add_riddle_url || '',
+                huntId
+              );
             }
+            refreshHuntEditionScreen();
           })
           .catch(() => {
             toggle.checked = previous;

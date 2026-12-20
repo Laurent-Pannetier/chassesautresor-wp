@@ -426,14 +426,41 @@
     window.scrollTo(0, saved);
   };
 
+  const FOCUS_LIMIT = 8;
+
+  const readFocusEntries = () => {
+    const prefix = `${FOCUS_COOKIE}=`;
+    const raw = document.cookie.split('; ').find((part) => part.startsWith(prefix));
+    if (!raw) {
+      return [];
+    }
+    return raw
+      .slice(prefix.length)
+      .split('_')
+      .map((part) => {
+        const match = /^(\d+):(\d+)$/.exec(part);
+        return match ? { id: match[1], index: match[2] } : null;
+      })
+      .filter(Boolean);
+  };
+
   const rememberFocus = (imageId, index) => {
     if (!imageId || index < 0) {
       return;
     }
-    const value = `${imageId}:${index}`;
-    if (document.cookie.split('; ').includes(`${FOCUS_COOKIE}=${value}`)) {
+    const id = String(imageId);
+    const nextIndex = String(index);
+    const current = readFocusEntries();
+    const last = current[current.length - 1];
+    if (last && last.id === id && last.index === nextIndex) {
       return;
     }
+    const entries = current.filter((entry) => entry.id !== id);
+    entries.push({ id, index: nextIndex });
+    while (entries.length > FOCUS_LIMIT) {
+      entries.shift();
+    }
+    const value = entries.map((entry) => `${entry.id}:${entry.index}`).join('_');
     document.cookie = `${FOCUS_COOKIE}=${value}; Path=/; SameSite=Lax`;
   };
 

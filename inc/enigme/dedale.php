@@ -21,7 +21,9 @@ function cat_enigme_afficher_dedale(int $enigme_id): void
     ]);
     wp_enqueue_script('dedale-engine');
 
-    $home = function_exists('home_url') ? home_url('/') : '/';
+    $home = function_exists('cat_enigma_linked_hunt_url')
+        ? cat_enigma_linked_hunt_url($enigme_id)
+        : (function_exists('home_url') ? home_url('/') : '/');
     echo '<div class="page-enigme page-enigme--reader">';
     echo '<a class="galerie-enigme__home" href="' . esc_url($home) . '">';
     echo '<span class="galerie-enigme__home-icon" aria-hidden="true">&larr;</span>';
