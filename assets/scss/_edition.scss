@@ -1487,7 +1487,7 @@ body.shell-edition .edition-panel .help-icon--aide-small {
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--shell-accent);
+  color: var(--shell-accent-ink);
   opacity: 1;
 }
 
@@ -1499,7 +1499,7 @@ body.shell-edition .edition-panel .help-icon-button:focus-visible {
 }
 
 body.shell-edition .edition-panel .segmented-control .help-icon-button {
-  color: var(--shell-accent);
+  color: var(--shell-accent-ink);
   opacity: 1;
 }
 
@@ -1583,7 +1583,7 @@ body.shell-edition .edition-format-hint {
 body.shell-edition .edition-panel .champ-ajouter,
 body.shell-edition .edition-panel .champ-modifier.ouvrir-panneau-description,
 body.shell-edition .edition-panel .ouvrir-panneau-images {
-  color: var(--shell-accent);
+  color: var(--shell-accent-ink);
   opacity: 1;
   background: transparent;
   font-weight: 600;
@@ -1599,7 +1599,7 @@ body.shell-edition .edition-panel .champ-modifier.ouvrir-panneau-description:foc
 }
 
 body.shell-edition .edition-panel .champ-img .champ-ajout-image {
-  color: var(--shell-accent);
+  color: var(--shell-accent-ink);
   font-weight: 600;
 }
 

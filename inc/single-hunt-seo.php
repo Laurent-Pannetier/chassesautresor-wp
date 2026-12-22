@@ -151,6 +151,41 @@ function cta_render_single_hunt_metadata(): void
 add_action('wp_head', 'cta_render_single_hunt_metadata', 2);
 
 /**
+ * Prints Open Graph tags for the site homepage.
+ *
+ * A hunt homepage keeps its own tags, so this returns before printing a second set.
+ */
+function cta_render_front_page_metadata(): void
+{
+    if (!function_exists('is_front_page') || !is_front_page()) {
+        return;
+    }
+
+    if (cta_is_single_hunt_homepage()) {
+        return;
+    }
+
+    $title       = (string) get_bloginfo('name');
+    $description = trim((string) get_bloginfo('description'));
+    $page_url    = home_url('/');
+    $image       = get_stylesheet_directory_uri() . '/assets/images/balezes/partage-1200x630.png';
+
+    printf('<meta property="og:type" content="website">' . "\n");
+    printf('<meta property="og:title" content="%s">' . "\n", esc_attr($title));
+    printf('<meta property="og:url" content="%s">' . "\n", esc_url($page_url));
+
+    if ($description !== '') {
+        printf('<meta property="og:description" content="%s">' . "\n", esc_attr($description));
+    }
+
+    printf('<meta property="og:image" content="%s">' . "\n", esc_url($image));
+    printf('<meta property="og:image:width" content="1200">' . "\n");
+    printf('<meta property="og:image:height" content="630">' . "\n");
+    printf('<meta name="twitter:card" content="summary_large_image">' . "\n");
+}
+add_action('wp_head', 'cta_render_front_page_metadata', 2);
+
+/**
  * Development mode keeps the whole site out of search indexes.
  *
  * @param array<string, mixed> $robots

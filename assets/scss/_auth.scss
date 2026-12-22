@@ -7,8 +7,8 @@
   --auth-text: #e7eef6;
   --auth-muted: #93a0b3;
   --auth-border: rgba(255, 255, 255, 0.08);
-  --auth-accent: #2ec8e6;
-  --auth-accent-text: #042229;
+  --auth-accent: #00B5C4;
+  --auth-accent-text: #00103D;
   --auth-discord: #5865f2;
   --auth-danger: #ff8b7b;
 }
@@ -17,7 +17,7 @@ body.auth-gate {
   margin: 0;
   background: var(--auth-bg);
   color: var(--auth-text);
-  font-family: var(--font-main, "Poppins", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  font-family: var(--font-main, "Barlow", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
 }
 
 .auth-gate__stage {
@@ -55,7 +55,7 @@ body.auth-gate {
   margin: 0;
   border-radius: 0.9rem;
   background:
-    radial-gradient(8rem 5rem at 100% 0%, rgba(46, 200, 230, 0.2), transparent 70%),
+    radial-gradient(8rem 5rem at 100% 0%, rgba(0, 181, 196, 0.2), transparent 70%),
     var(--auth-bg);
 }
 
@@ -93,8 +93,8 @@ body.auth-gate {
 .auth-card__logo img {
   display: block;
   width: auto;
-  max-width: 8.5rem;
-  height: 1.4rem;
+  max-width: none;
+  height: 1.75rem;
   object-fit: contain;
   object-position: left center;
 }
@@ -137,7 +137,9 @@ body.auth-gate {
 .auth-card__panel h2 {
   margin: 0;
   color: var(--auth-text);
+  font-family: var(--font-titre, "Saira Semi Condensed", "Arial Narrow", sans-serif);
   font-size: 1.6rem;
+  font-weight: 700;
   line-height: 1.15;
 }
 

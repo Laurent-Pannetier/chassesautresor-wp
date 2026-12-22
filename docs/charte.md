@@ -46,7 +46,11 @@ Variables définies dans [`assets/scss/_variables-edition.scss`](../assets/scss/
 
 ## Typographie
 
-- `--font-main` : Poppins (400–700), avec repli système `Segoe UI`, Roboto, `Helvetica Neue`, Arial
+- `--font-main` : Barlow (400–700), avec repli système `Segoe UI`, Roboto, `Helvetica Neue`, Arial
+- `--font-titre` : Saira Semi Condensed (600–700), avec repli `Arial Narrow`
+- `--bz-nuit` : `#00103D`
+- `--bz-turquoise` : `#00B5C4`
+- `--bz-canard` : `#00707C`
 - `--font-body` : `1rem` (16px si le navigateur est à 100 %)
 - `--font-sm` : `0.875rem`
 - `--font-xs` : `0.75rem` — plancher du texte d'interface

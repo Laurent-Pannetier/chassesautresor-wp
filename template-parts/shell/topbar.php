@@ -28,10 +28,6 @@ if ($logged_in) {
 }
 
 $home = function_exists('home_url') ? home_url('/') : '/';
-$brand = function_exists('get_bloginfo') ? (string) get_bloginfo('name') : 'chassesautresor.com';
-if ($brand === '') {
-    $brand = 'chassesautresor.com';
-}
 $login_url = function_exists('wp_login_url') ? wp_login_url($home) : $home;
 $in_hunt = function_exists('cta_shell_is_hunt_context') && cta_shell_is_hunt_context();
 $hunt_id = $in_hunt && function_exists('cta_shell_current_hunt_id')
@@ -75,22 +71,22 @@ $icon_markup = $hunt_id > 0 && function_exists('cta_shell_hunt_icon_markup')
             </button>
         <?php endif; ?>
         <div class="app-topbar__brand">
-            <?php if (
-                function_exists('has_custom_logo')
-                && has_custom_logo()
-                && function_exists('the_custom_logo')
-            ) : ?>
-                <?php the_custom_logo(); ?>
-            <?php else : ?>
-                <a class="app-topbar__brand-link" href="<?php echo esc_url($home); ?>">
-                    <img
-                        src="<?php echo esc_url(
-                            get_stylesheet_directory_uri() . '/assets/images/logo-cat_hz-txt.png'
-                        ); ?>"
-                        alt="<?php echo esc_attr($brand); ?>"
-                    >
-                </a>
-            <?php endif; ?>
+            <a class="app-topbar__brand-link" href="<?php echo esc_url($home); ?>">
+                <img
+                    class="app-topbar__logo app-topbar__logo--night"
+                    src="<?php echo esc_url(
+                        get_stylesheet_directory_uri() . '/assets/images/balezes/logo-petit-fond-sombre.svg'
+                    ); ?>"
+                    alt="Balezes"
+                >
+                <img
+                    class="app-topbar__logo app-topbar__logo--day"
+                    src="<?php echo esc_url(
+                        get_stylesheet_directory_uri() . '/assets/images/balezes/logo-petit-fond-clair.svg'
+                    ); ?>"
+                    alt="Balezes"
+                >
+            </a>
         </div>
     </div>
     <div class="app-topbar__hunt">

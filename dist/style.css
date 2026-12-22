@@ -4032,7 +4032,7 @@ a.addtoany_share span {
 
 .help-modal-header i {
   font-size: 1.15rem;
-  color: var(--shell-accent, #14b4cc);
+  color: var(--shell-accent-ink, #00707C);
 }
 
 .help-modal-title {
@@ -5503,7 +5503,7 @@ body.shell-edition .edition-panel .help-icon--aide-small {
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--shell-accent);
+  color: var(--shell-accent-ink);
   opacity: 1;
 }
 
@@ -5515,7 +5515,7 @@ body.shell-edition .edition-panel .help-icon-button:focus-visible {
 }
 
 body.shell-edition .edition-panel .segmented-control .help-icon-button {
-  color: var(--shell-accent);
+  color: var(--shell-accent-ink);
   opacity: 1;
 }
 
@@ -5601,7 +5601,7 @@ body.shell-edition .edition-format-hint {
 body.shell-edition .edition-panel .champ-ajouter,
 body.shell-edition .edition-panel .champ-modifier.ouvrir-panneau-description,
 body.shell-edition .edition-panel .ouvrir-panneau-images {
-  color: var(--shell-accent);
+  color: var(--shell-accent-ink);
   opacity: 1;
   background: transparent;
   font-weight: 600;
@@ -5617,7 +5617,7 @@ body.shell-edition .edition-panel .champ-modifier.ouvrir-panneau-description:foc
 }
 
 body.shell-edition .edition-panel .champ-img .champ-ajout-image {
-  color: var(--shell-accent);
+  color: var(--shell-accent-ink);
   font-weight: 600;
 }
 
@@ -12213,6 +12213,11 @@ body.admin-bar.single-chasse.cat-single-hunt.has-hero .hero-overlay {
   margin-top: 0;
 }
 
+.site-home h2,
+.site-home h3 {
+  font-family: var(--font-titre, "Saira Semi Condensed", "Arial Narrow", sans-serif);
+}
+
 .site-home__eyebrow {
   margin-bottom: var(--space-sm);
   color: var(--color-primary);
@@ -16665,7 +16670,8 @@ a.bouton-edition-attention {
 /* WordPress admin bar switches from 32px to 46px below 783px. */
 :root {
   /* Typographie et breakpoints */
-  --font-main: "Poppins", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-main: "Barlow", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-titre: "Saira Semi Condensed", "Arial Narrow", sans-serif;
   --font-body: 1rem;
   --font-sm: 0.875rem;
   --font-xs: 0.75rem;
@@ -16692,6 +16698,10 @@ a.bouton-edition-attention {
   --bp-921: var(--bp-desktop);
   --bp-922: var(--bp-desktop);
   --bp-xl: var(--bp-wide);
+  /* Identité balezes.com */
+  --bz-nuit: #00103D;
+  --bz-turquoise: #00B5C4;
+  --bz-canard: #00707C;
   /* Couleurs globales */
   --color-primary: #FFD700; /* 🟡 Couleur principale : jaune or */
   --color-secondary: #E1A95F; /* 🟠 Couleur secondaire : lien */
@@ -16896,10 +16906,11 @@ html {
   --shell-text: #e7eef6;
   --shell-muted: #93a0b3;
   --shell-border: rgba(255, 255, 255, 0.08);
-  --shell-accent: #2ec8e6;
+  --shell-accent: #00B5C4;
   --shell-accent-strong: #7eebf8;
-  --shell-accent-text: #042229;
-  --shell-accent-soft: rgba(46, 200, 230, 0.2);
+  --shell-accent-text: #00103D;
+  --shell-accent-soft: rgba(0, 181, 196, 0.2);
+  --shell-accent-ink: #00B5C4;
   --shell-state-neutral-bg: rgba(255, 255, 255, 0.12);
   --shell-state-neutral-text: #ffffff;
   --shell-state-neutral-border: rgba(255, 255, 255, 0.22);
@@ -16951,10 +16962,11 @@ html[data-theme=day] {
   --shell-text: #152033;
   --shell-muted: #5d6b7e;
   --shell-border: rgba(21, 32, 51, 0.1);
-  --shell-accent: #14b4cc;
-  --shell-accent-strong: #0e8fa3;
-  --shell-accent-text: #042229;
-  --shell-accent-soft: rgba(20, 180, 204, 0.16);
+  --shell-accent: #00B5C4;
+  --shell-accent-strong: #00707C;
+  --shell-accent-text: #00103D;
+  --shell-accent-soft: rgba(0, 181, 196, 0.16);
+  --shell-accent-ink: #00707C;
   --shell-state-neutral-bg: #eef3f8;
   --shell-state-neutral-text: #39485d;
   --shell-state-neutral-border: #aab6c5;
@@ -17102,7 +17114,10 @@ body.app-shell-active #masthead {
   display: none;
   min-width: 0;
   flex: 0 0 auto;
-  overflow: hidden;
+}
+
+body.home .app-topbar__brand {
+  display: block;
 }
 
 .app-topbar__brand a {
@@ -17116,18 +17131,24 @@ body.app-shell-active #masthead {
 .app-topbar__brand .custom-logo {
   display: block;
   width: auto;
-  max-width: 5.25rem;
-  height: 1.15rem;
+  max-width: none;
+  height: 1.35rem;
   -o-object-fit: contain;
      object-fit: contain;
   -o-object-position: left center;
      object-position: left center;
-  filter: grayscale(1);
 }
 
-html[data-theme=day] .app-topbar__brand img,
-html[data-theme=day] .app-topbar__brand .custom-logo {
-  filter: grayscale(1) brightness(0.2);
+.app-topbar__brand img.app-topbar__logo--day {
+  display: none;
+}
+
+html[data-theme=day] .app-topbar__brand img.app-topbar__logo--night {
+  display: none;
+}
+
+html[data-theme=day] .app-topbar__brand img.app-topbar__logo--day {
+  display: block;
 }
 
 .app-topbar__hunt {
@@ -18034,7 +18055,7 @@ h2.hunt-edition-notice__title {
   justify-content: center;
   width: 1.35rem;
   height: 1.35rem;
-  color: var(--shell-accent);
+  color: var(--shell-accent-ink);
 }
 
 .hunt-edition-notice__icon svg {
@@ -18121,7 +18142,7 @@ html[data-theme=day] .home-enigmas-preserve {
   flex: 0 0 auto;
   width: 1.35rem;
   height: 1.35rem;
-  color: var(--shell-accent);
+  color: var(--shell-accent-ink);
 }
 
 .team-stat__value {
@@ -18514,7 +18535,7 @@ html[data-theme=day] .home-enigmas-preserve {
   justify-content: center;
   border-radius: 0.8rem;
   background: var(--shell-surface-2);
-  color: var(--shell-accent);
+  color: var(--shell-accent-ink);
   font-size: 2rem;
   font-weight: 800;
   text-decoration: none;
@@ -19660,7 +19681,7 @@ html[data-theme=day] .home-enigmas-preserve {
 }
 
 .app-reglement__content a {
-  color: var(--shell-accent);
+  color: var(--shell-accent-ink);
 }
 
 .app-reglement__content :is(img, video, svg, iframe) {
@@ -19785,8 +19806,8 @@ html[data-theme=day] .home-enigmas-preserve {
   }
   .app-topbar__brand img,
   .app-topbar__brand .custom-logo {
-    max-width: 9rem;
-    height: 1.4rem;
+    max-width: none;
+    height: 1.75rem;
   }
   .app-topbar__lead {
     gap: 0.85rem;
@@ -20252,7 +20273,7 @@ body.admin-bar.shell-edition .app-sidebar {
 }
 
 .app-shell .myaccount-main .dashboard-card-header > i {
-  color: var(--shell-accent);
+  color: var(--shell-accent-ink);
 }
 
 .app-shell .myaccount-main .dashboard-card-content {
@@ -20885,7 +20906,7 @@ body.admin-bar.shell-edition .app-sidebar {
 
 .trophy-card__scope,
 .notifications-list__type {
-  color: var(--shell-accent);
+  color: var(--shell-accent-ink);
   font-size: var(--font-xs);
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -21255,7 +21276,7 @@ body.admin-bar.shell-edition .app-sidebar {
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--shell-accent);
+  color: var(--shell-accent-ink);
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
@@ -21409,7 +21430,7 @@ body.shell-edition .edition-animation-table .stats-table a {
 
 body.shell-edition .edition-animation-table .stats-table a:hover,
 body.shell-edition .edition-animation-table .stats-table a:focus-visible {
-  color: var(--shell-accent);
+  color: var(--shell-accent-ink);
   opacity: 1;
 }
 
@@ -21453,7 +21474,7 @@ body.shell-edition .edition-animation-table .indices-toggle:hover,
 body.shell-edition .edition-animation-table .indices-toggle:focus-visible,
 body.shell-edition .edition-animation-table .solutions-toggle:hover,
 body.shell-edition .edition-animation-table .solutions-toggle:focus-visible {
-  color: var(--shell-accent);
+  color: var(--shell-accent-ink);
   opacity: 1;
   background: none;
 }
@@ -21582,8 +21603,8 @@ body.app-shell-active.has-hero.page:not(.home) #content.site-content {
   --auth-text: #e7eef6;
   --auth-muted: #93a0b3;
   --auth-border: rgba(255, 255, 255, 0.08);
-  --auth-accent: #2ec8e6;
-  --auth-accent-text: #042229;
+  --auth-accent: #00B5C4;
+  --auth-accent-text: #00103D;
   --auth-discord: #5865f2;
   --auth-danger: #ff8b7b;
 }
@@ -21592,7 +21613,7 @@ body.auth-gate {
   margin: 0;
   background: var(--auth-bg);
   color: var(--auth-text);
-  font-family: var(--font-main, "Poppins", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  font-family: var(--font-main, "Barlow", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
 }
 
 .auth-gate__stage {
@@ -21629,7 +21650,7 @@ body.auth-gate {
   overflow: hidden;
   margin: 0;
   border-radius: 0.9rem;
-  background: radial-gradient(8rem 5rem at 100% 0%, rgba(46, 200, 230, 0.2), transparent 70%), var(--auth-bg);
+  background: radial-gradient(8rem 5rem at 100% 0%, rgba(0, 181, 196, 0.2), transparent 70%), var(--auth-bg);
 }
 
 .auth-card__image {
@@ -21668,8 +21689,8 @@ body.auth-gate {
 .auth-card__logo img {
   display: block;
   width: auto;
-  max-width: 8.5rem;
-  height: 1.4rem;
+  max-width: none;
+  height: 1.75rem;
   -o-object-fit: contain;
      object-fit: contain;
   -o-object-position: left center;
@@ -21714,7 +21735,9 @@ body.auth-gate {
 .auth-card__panel h2 {
   margin: 0;
   color: var(--auth-text);
+  font-family: var(--font-titre, "Saira Semi Condensed", "Arial Narrow", sans-serif);
   font-size: 1.6rem;
+  font-weight: 700;
   line-height: 1.15;
 }
 

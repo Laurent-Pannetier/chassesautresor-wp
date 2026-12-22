@@ -787,6 +787,11 @@ body.admin-bar.single-chasse.cat-single-hunt.has-hero .hero-overlay {
     margin-top: 0;
 }
 
+.site-home h2,
+.site-home h3 {
+    font-family: var(--font-titre, "Saira Semi Condensed", "Arial Narrow", sans-serif);
+}
+
 .site-home__eyebrow {
     margin-bottom: var(--space-sm);
     color: var(--color-primary);

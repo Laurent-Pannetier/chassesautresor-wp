@@ -286,15 +286,16 @@ add_action(
 );
 
 /**
- * Enqueues Poppins, the theme body font.
+ * Enqueues Barlow and Saira Semi Condensed, the theme body and title fonts.
  *
  * @return void
  */
-function cta_enqueue_poppins(): void
+function cta_enqueue_barlow(): void
 {
     wp_enqueue_style(
-        'chassesautresor-poppins',
-        'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap',
+        'chassesautresor-barlow',
+        'https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700'
+            . '&family=Saira+Semi+Condensed:wght@600;700&display=swap',
         [],
         null
     );
@@ -342,7 +343,7 @@ add_action('wp_enqueue_scripts', function () {
         filemtime($theme_path . '/dist/style.css')
     );
 
-    cta_enqueue_poppins();
+    cta_enqueue_barlow();
 
     wp_enqueue_style(
         'chassesautresor-cinzel',
@@ -568,49 +569,14 @@ function cta_enqueue_login_styles(): void
     $theme_path = get_stylesheet_directory();
     $css_rel    = '/assets/css/login.css';
 
-    cta_enqueue_poppins();
+    cta_enqueue_barlow();
 
     wp_enqueue_style(
         'cta-login',
         $theme_uri . $css_rel,
-        ['chassesautresor-poppins'],
+        ['chassesautresor-barlow'],
         filemtime($theme_path . $css_rel)
     );
-
-    $logo_id = get_theme_mod('custom_logo');
-
-    if ($logo_id) {
-        $logo_data = wp_get_attachment_image_src($logo_id, 'full');
-
-        if (is_array($logo_data)) {
-            $logo_url   = $logo_data[0];
-            $logo_width = (int) $logo_data[1];
-            $logo_height = (int) $logo_data[2];
-            $max_width  = 320;
-
-            if ($logo_width > $max_width) {
-                $ratio       = $max_width / $logo_width;
-                $logo_width  = (int) $max_width;
-                $logo_height = (int) floor($logo_height * $ratio);
-            }
-
-            $custom_css = sprintf(
-                '#login h1 a {' .
-                'background-image:url(%1$s);' .
-                'background-size:contain;' .
-                'background-repeat:no-repeat;' .
-                'width:%2$spx;' .
-                'height:%3$spx;' .
-                '}',
-                esc_url($logo_url),
-                $logo_width,
-                $logo_height
-            );
-
-            wp_add_inline_style('cta-login', $custom_css);
-        }
-    }
-
 }
 add_action( 'login_enqueue_scripts', 'cta_enqueue_login_styles' );
 
@@ -628,14 +594,11 @@ function cta_login_branding( string $message ): string
         return $message;
     }
 
-    $custom_logo_id = get_theme_mod( 'custom_logo' );
-    $logo           = $custom_logo_id
-        ? wp_get_attachment_image( $custom_logo_id, 'full', false, [ 'alt' => get_bloginfo( 'name' ) ] )
-        : '';
-    $title          = get_bloginfo( 'name' );
+    $title    = get_bloginfo( 'name' );
+    $logo_url = get_stylesheet_directory_uri() . '/assets/images/balezes/logo-fond-sombre.svg';
 
     $html  = '<div class="wp-login-logo"><a href="' . esc_url( home_url( '/' ) ) . '">';
-    $html .= $logo ? $logo : '<span class="screen-reader-text">' . esc_html( $title ) . '</span>';
+    $html .= '<img src="' . esc_url( $logo_url ) . '" alt="Balezes" width="240" height="59">';
     $html .= '</a></div>';
     $html .= '<h1 class="login-title">' . esc_html( $title ) . '</h1>';
 
@@ -649,6 +612,7 @@ add_filter( 'login_message', 'cta_login_branding' );
 
 $inc_path = get_stylesheet_directory() . '/inc/';
 
+require_once $inc_path . 'brand.php';
 require_once $inc_path . 'constants.php';
 require_once $inc_path . 'utils.php';
 require_once $inc_path . 'messages.php';

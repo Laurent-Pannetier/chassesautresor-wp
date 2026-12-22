@@ -2,12 +2,13 @@
 :root {
     --color-background: #0c1016;
     --color-background-dark: #171d27;
-    --color-primary: #2ec8e6;
+    --color-primary: #00B5C4;
     --color-secondary: #93a0b3;
     --color-text-primary: #e7eef6;
-    --color-background-button: #2ec8e6;
+    --color-background-button: #00B5C4;
     --color-background-button-hover: #7eebf8;
-    --font-main: 'Poppins', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-main: 'Barlow', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-titre: 'Saira Semi Condensed', 'Arial Narrow', sans-serif;
 }
 
 body.login {
@@ -43,13 +44,20 @@ body.login .wp-login-logo a {
 }
 
 body.login .wp-login-logo img {
-    max-width: 80px;
+    display: block;
+    width: 240px;
+    max-width: 240px;
     height: auto;
 }
 
 body.login .login-title {
+    margin: 0 0 0.85rem;
+    color: var(--color-secondary);
+    font-family: var(--font-titre);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     text-align: center;
-    margin-bottom: 1rem;
 }
 
 body.login #loginform,
@@ -92,7 +100,7 @@ body.login a:focus {
 body.login #wp-submit {
     background-color: var(--color-background-button);
     border: 1px solid transparent;
-    color: #042229;
+    color: #00103D;
     width: 100%;
     padding: 0.5rem;
 }

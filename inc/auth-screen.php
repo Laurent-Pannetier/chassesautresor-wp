@@ -231,17 +231,9 @@ function cta_auth_screen_hunt(string $redirect): array
  */
 function cta_auth_screen_logo(): string
 {
-    $logoId = (int) get_theme_mod('custom_logo');
-    if ($logoId <= 0) {
-        return '';
-    }
+    $src = get_stylesheet_directory_uri() . '/assets/images/balezes/logo-petit-fond-sombre.svg';
 
-    $html = wp_get_attachment_image($logoId, 'medium', false, [
-        'class' => 'auth-card__logo-img',
-        'alt' => (string) get_bloginfo('name'),
-    ]);
-
-    return is_string($html) ? $html : '';
+    return '<img class="auth-card__logo-img" src="' . esc_url($src) . '" alt="Balezes">';
 }
 
 /**
