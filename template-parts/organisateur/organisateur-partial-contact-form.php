@@ -47,7 +47,7 @@ get_template_part('template-parts/organisateur/organisateur-header', null, [
 if ($est_en_creation) :
 ?>
   <section class="page-contact-organisateur">
-    <div class="conteneur formulaire-contact-wrapper">
+    <div id="formulaire-contact" class="conteneur formulaire-contact-wrapper">
       <h1 class="titre-contact h1-diff">Contacter <?php echo esc_html($nom_organisateur); ?></h1>
       <div class="bloc-discret">
         <p>
@@ -62,7 +62,7 @@ if ($est_en_creation) :
 <?php endif; ?>
 
 <section class="page-contact-organisateur">
-  <div class="conteneur formulaire-contact-wrapper">
+  <div id="formulaire-contact" class="conteneur formulaire-contact-wrapper">
     <h1 class="titre-contact h1-diff">Contacter <?php echo esc_html($nom_organisateur); ?></h1>
 
     <div class="bloc-discret">

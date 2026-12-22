@@ -32,10 +32,19 @@ get_header(); ?>
 		add_filter('the_content', 'filtrer_content_sans_titre');
 	}
 
+	$wrap_contact_form = is_page( 'contact' );
+	if ( $wrap_contact_form ) {
+		echo '<div id="formulaire-contact" class="formulaire-contact-wrapper">';
+	}
+
 	while ( have_posts() ) :
 		the_post();
 		the_content();
 	endwhile;
+
+	if ( $wrap_contact_form ) {
+		echo '</div>';
+	}
 
 	remove_filter('the_content', 'filtrer_content_sans_titre');
 	?>

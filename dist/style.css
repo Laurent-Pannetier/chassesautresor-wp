@@ -3334,6 +3334,20 @@ a.ajout-link:focus-visible {
    📝 FORMULAIRES
    ================================================== */
 /* ========== 📩 FORMULAIRE DE CONTACT ORGANISATEUR ========== */
+.formulaire-contact-wrapper,
+.formulaire-contact-wrapper .wpforms-container,
+#formulaire-contact .wpforms-container {
+  --wpforms-label-color: var(--shell-text);
+  --wpforms-label-sublabel-color: var(--shell-muted);
+  --wpforms-label-error-color: var(--shell-danger);
+  --wpforms-field-background-color: var(--shell-surface-2);
+  --wpforms-field-text-color: var(--shell-text);
+  --wpforms-field-border-color: var(--shell-muted);
+  --wpforms-field-border-color-spare: var(--shell-muted);
+  --wpforms-button-background-color: var(--shell-primary-button-bg);
+  --wpforms-button-text-color: var(--shell-primary-button-text);
+}
+
 .formulaire-contact-wrapper {
   margin: var(--space-2xl) auto;
   max-width: 600px;
@@ -3343,16 +3357,20 @@ a.ajout-link:focus-visible {
 .formulaire-contact-wrapper .wpforms-field-label,
 .formulaire-contact-wrapper .wpforms-field-label-inline,
 .formulaire-contact-wrapper label {
-  color: var(--color-text-primary);
+  color: var(--shell-text);
 }
 .formulaire-contact-wrapper .wpforms-field-sublabel,
 .formulaire-contact-wrapper .wpforms-required-label,
 .formulaire-contact-wrapper .wpforms-field-description {
-  color: var(--color-text-primary);
+  color: var(--shell-text);
 }
 .formulaire-contact-wrapper .wpforms-required-label {
   font-weight: 600;
   color: var(--color-primary);
+}
+
+html[data-theme=day] .formulaire-contact-wrapper .wpforms-required-label {
+  color: #735c00;
 }
 
 .titre-contact {
@@ -11484,22 +11502,70 @@ body.accueil-fullscreen {
 .single-chasse.cat-single-hunt.has-hero .homepage-hero-wrapper {
   height: auto;
   min-height: 0;
+  overflow: visible;
 }
 
 .home.cat-single-hunt.has-hero .bandeau-hero--latest-chasse,
 .single-chasse.cat-single-hunt.has-hero .bandeau-hero--latest-chasse {
   position: relative;
   top: auto;
-  height: calc(100svh - var(--shell-topbar-height));
+  display: flex;
+  flex-direction: column;
+  height: auto;
   min-height: calc(100svh - var(--shell-topbar-height));
 }
 
 .home.cat-single-hunt.has-hero .hero-overlay,
 .single-chasse.cat-single-hunt.has-hero .hero-overlay {
-  height: calc(100svh - var(--shell-topbar-height));
+  --hero-focus: 74% 25%;
+  position: relative;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  height: auto;
   min-height: calc(100svh - var(--shell-topbar-height));
+  padding: 1.5rem 1.25rem 1.75rem;
   border-radius: 0;
-  background-color: rgba(6, 10, 31, 0.45);
+  background-color: #060a1f;
+  background-position: var(--hero-focus);
+  background-blend-mode: normal;
+}
+
+.home.cat-single-hunt.has-hero .hero-overlay::before,
+.single-chasse.cat-single-hunt.has-hero .hero-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(6, 10, 31, 0.92) 0%, rgba(6, 10, 31, 0.78) 34%, rgba(6, 10, 31, 0.28) 58%, rgba(6, 10, 31, 0.08) 78%, transparent 100%);
+}
+
+.home.cat-single-hunt.has-hero .contenu-hero,
+.single-chasse.cat-single-hunt.has-hero .contenu-hero {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 36rem);
+  max-width: 36rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.home.cat-single-hunt.has-hero .hero-title,
+.single-chasse.cat-single-hunt.has-hero .hero-title {
+  font-family: "Cinzel", Palatino, "Palatino Linotype", serif;
+  color: var(--color-primary);
+}
+
+.home.cat-single-hunt.has-hero .hero-eyebrow,
+.home.cat-single-hunt.has-hero .hero-description,
+.home.cat-single-hunt.has-hero .hero-end,
+.home.cat-single-hunt.has-hero .hero-cta__message,
+.single-chasse.cat-single-hunt.has-hero .hero-eyebrow,
+.single-chasse.cat-single-hunt.has-hero .hero-description,
+.single-chasse.cat-single-hunt.has-hero .hero-end,
+.single-chasse.cat-single-hunt.has-hero .hero-cta__message {
+  color: #f7f4ea;
 }
 
 .home.cat-single-hunt.has-hero #content,
@@ -11513,7 +11579,7 @@ body.admin-bar.home.cat-single-hunt.has-hero .bandeau-hero--latest-chasse,
 body.admin-bar.home.cat-single-hunt.has-hero .hero-overlay,
 body.admin-bar.single-chasse.cat-single-hunt.has-hero .bandeau-hero--latest-chasse,
 body.admin-bar.single-chasse.cat-single-hunt.has-hero .hero-overlay {
-  height: calc(100svh - var(--shell-topbar-height) - 32px);
+  height: auto;
   min-height: calc(100svh - var(--shell-topbar-height) - 32px);
 }
 
@@ -11522,8 +11588,46 @@ body.admin-bar.single-chasse.cat-single-hunt.has-hero .hero-overlay {
   body.admin-bar.home.cat-single-hunt.has-hero .hero-overlay,
   body.admin-bar.single-chasse.cat-single-hunt.has-hero .bandeau-hero--latest-chasse,
   body.admin-bar.single-chasse.cat-single-hunt.has-hero .hero-overlay {
-    height: calc(100svh - var(--shell-topbar-height) - 46px);
+    height: auto;
     min-height: calc(100svh - var(--shell-topbar-height) - 46px);
+  }
+}
+@media (min-width: 1024px) {
+  .home.cat-single-hunt.has-hero .hero-overlay,
+  .single-chasse.cat-single-hunt.has-hero .hero-overlay {
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2.5rem 3rem;
+  }
+  .home.cat-single-hunt.has-hero .hero-overlay::before,
+  .single-chasse.cat-single-hunt.has-hero .hero-overlay::before {
+    background: linear-gradient(to right, rgba(6, 10, 31, 0.92) 0%, rgba(6, 10, 31, 0.78) 32%, rgba(6, 10, 31, 0.28) 52%, rgba(6, 10, 31, 0.06) 68%, transparent 82%);
+  }
+  .home.cat-single-hunt.has-hero .contenu-hero,
+  .single-chasse.cat-single-hunt.has-hero .contenu-hero {
+    width: min(46%, 34rem);
+    max-width: 34rem;
+    margin: 0 auto 0 0;
+    text-align: left;
+  }
+  .home.cat-single-hunt.has-hero .hero-start,
+  .single-chasse.cat-single-hunt.has-hero .hero-start,
+  .home.cat-single-hunt.has-hero .hero-cta,
+  .single-chasse.cat-single-hunt.has-hero .hero-cta,
+  .home.cat-single-hunt.has-hero .hero-cta form,
+  .single-chasse.cat-single-hunt.has-hero .hero-cta form {
+    justify-content: flex-start;
+    align-items: flex-start;
+  }
+  .home.cat-single-hunt.has-hero .hero-end,
+  .home.cat-single-hunt.has-hero .hero-description,
+  .home.cat-single-hunt.has-hero .hero-cta__message,
+  .single-chasse.cat-single-hunt.has-hero .hero-end,
+  .single-chasse.cat-single-hunt.has-hero .hero-description,
+  .single-chasse.cat-single-hunt.has-hero .hero-cta__message {
+    margin-left: 0;
+    margin-right: 0;
+    text-align: left;
   }
 }
 .hero-start {
@@ -12368,6 +12472,26 @@ html[data-theme=day] .site-home {
 html[data-theme=day] .single-hunt-home h1,
 html[data-theme=day] .site-home h1 {
   color: var(--color-primary-dark);
+}
+
+.site-home #single-hunt-story-title {
+  margin-top: 0;
+  color: var(--color-primary);
+  font-family: "Cinzel", Palatino, "Palatino Linotype", serif;
+  font-size: var(--font-h1);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: var(--leading-tight);
+  text-transform: uppercase;
+}
+
+html[data-theme=day] .site-home #single-hunt-story-title {
+  color: var(--color-primary-dark);
+}
+
+html[data-theme=day] .home.cat-single-hunt.has-hero .hero-title,
+html[data-theme=day] .single-chasse.cat-single-hunt.has-hero .hero-title {
+  color: var(--color-primary);
 }
 
 html[data-theme=day] .single-hunt-home h2,
@@ -16944,6 +17068,7 @@ html {
   --shell-sidebar-width: 16.5rem;
   --shell-icon-home: #3ee0f0;
   --shell-icon-progression: #f5b942;
+  --shell-progress-text: #F5B942;
   --shell-icon-rules: #7dcea0;
   --shell-icon-trophy: #f5c451;
   --shell-icon-profile: #7eb6ff;
@@ -16983,6 +17108,7 @@ html[data-theme=day] {
   --shell-state-blocked-text: #a42a20;
   --shell-state-blocked-border: #dc766d;
   --shell-danger: #9f2c22;
+  --shell-progress-text: #735C00;
   --shell-track: #e7eef5;
   --shell-shadow: 0 10px 24px rgba(21, 32, 51, 0.08);
 }
@@ -18272,7 +18398,7 @@ html[data-theme=day] .home-enigmas-preserve {
 
 .progression-riddle__status--en_cours,
 .progression-riddle__status--soumis {
-  color: var(--shell-icon-progression);
+  color: var(--shell-progress-text);
 }
 
 .progression-riddle__metrics {
@@ -18593,7 +18719,7 @@ html[data-theme=day] .home-enigmas-preserve {
 }
 
 .progression-attempts__result--attente {
-  color: var(--shell-icon-progression);
+  color: var(--shell-progress-text);
 }
 
 .progression-ajax-error {
@@ -19301,7 +19427,7 @@ html[data-theme=day] .home-enigmas-preserve {
 .progression-figures__item--alert dt,
 .progression-figures__item--alert dd,
 .progression-figures__item--alert a {
-  color: var(--shell-icon-progression);
+  color: var(--shell-progress-text);
 }
 
 .progression-figures__item--alert a {
@@ -19362,7 +19488,7 @@ html[data-theme=day] .home-enigmas-preserve {
 
 .progression-steps-chart__row--break .progression-steps-chart__label,
 .progression-steps-chart__row--break .progression-steps-chart__value {
-  color: var(--shell-icon-progression);
+  color: var(--shell-progress-text);
 }
 
 .progression-steps-chart__row--break .progression-steps-chart__fill {
@@ -19437,7 +19563,7 @@ html[data-theme=day] .home-enigmas-preserve {
 }
 
 .progression-dropoff__break th {
-  color: var(--shell-icon-progression);
+  color: var(--shell-progress-text);
 }
 
 .progression-series__summary {
@@ -19667,6 +19793,14 @@ html[data-theme=day] .home-enigmas-preserve {
 .app-reglement__content :is(h1, h2, h3, h4) {
   max-width: 100%;
   overflow-wrap: break-word;
+}
+
+html[data-theme=day] .app-reglement__content h1 {
+  color: #735C00;
+}
+
+html[data-theme=day] .app-reglement__content :is(h2, h3, h4) {
+  color: var(--shell-text);
 }
 
 .app-reglement__content p + p,

@@ -46,7 +46,7 @@ $end_line = trim((string) ($status_badge['end_line'] ?? ''));
         </p>
       <?php endif; ?>
       <?php if ($single_hunt) : ?>
-        <h1 class="hero-title hero-title--visually-hidden"><?php echo esc_html($titre); ?></h1>
+        <h1 class="hero-title"><?php echo esc_html($titre); ?></h1>
         <?php if ($badge_label !== '' && $badge_status !== '') : ?>
           <p class="hero-start">
             <span class="badge-statut statut-<?php echo esc_attr($badge_status); ?> hero-start__badge">

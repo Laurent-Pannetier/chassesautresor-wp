@@ -1098,6 +1098,20 @@ a.ajout-link:focus-visible {
 
 /* ========== 📩 FORMULAIRE DE CONTACT ORGANISATEUR ========== */
 
+.formulaire-contact-wrapper,
+.formulaire-contact-wrapper .wpforms-container,
+#formulaire-contact .wpforms-container {
+  --wpforms-label-color: var(--shell-text);
+  --wpforms-label-sublabel-color: var(--shell-muted);
+  --wpforms-label-error-color: var(--shell-danger);
+  --wpforms-field-background-color: var(--shell-surface-2);
+  --wpforms-field-text-color: var(--shell-text);
+  --wpforms-field-border-color: var(--shell-muted);
+  --wpforms-field-border-color-spare: var(--shell-muted);
+  --wpforms-button-background-color: var(--shell-primary-button-bg);
+  --wpforms-button-text-color: var(--shell-primary-button-text);
+}
+
 .formulaire-contact-wrapper {
   margin:var(--space-2xl) auto;
   max-width: 600px;
@@ -1107,19 +1121,23 @@ a.ajout-link:focus-visible {
   .wpforms-field-label,
   .wpforms-field-label-inline,
   label {
-    color: var(--color-text-primary);
+    color: var(--shell-text);
   }
 
   .wpforms-field-sublabel,
   .wpforms-required-label,
   .wpforms-field-description {
-    color: var(--color-text-primary);
+    color: var(--shell-text);
   }
 
   .wpforms-required-label {
     font-weight: 600;
     color: var(--color-primary);
   }
+}
+
+html[data-theme="day"] .formulaire-contact-wrapper .wpforms-required-label {
+  color: #735c00;
 }
 .titre-contact {
   margin-bottom: 0.8rem;

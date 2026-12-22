@@ -122,7 +122,7 @@ $isDemoMode = function_exists('cat_is_demo_mode') && cat_is_demo_mode();
         <div class="conteneur single-hunt-home__story-grid">
             <div>
                 <p class="single-hunt-home__eyebrow"><?php esc_html_e('Votre mission', 'chassesautresor-com'); ?></p>
-                <h1 id="single-hunt-story-title"><?php echo esc_html(get_the_title($featuredId)); ?></h1>
+                <h2 id="single-hunt-story-title"><?php echo esc_html(get_the_title($featuredId)); ?></h2>
                 <?php if ($description !== '') : ?>
                     <div class="single-hunt-home__description">
                         <?php echo wp_kses_post(apply_filters('the_content', $description)); ?>

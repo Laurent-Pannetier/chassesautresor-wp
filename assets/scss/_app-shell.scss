@@ -49,6 +49,7 @@ html {
   --shell-sidebar-width: 16.5rem;
   --shell-icon-home: #3ee0f0;
   --shell-icon-progression: #f5b942;
+  --shell-progress-text: #F5B942;
   --shell-icon-rules: #7dcea0;
   --shell-icon-trophy: #f5c451;
   --shell-icon-profile: #7eb6ff;
@@ -88,6 +89,7 @@ html[data-theme="day"] {
   --shell-state-blocked-text: #a42a20;
   --shell-state-blocked-border: #dc766d;
   --shell-danger: #9f2c22;
+  --shell-progress-text: #735C00;
   --shell-track: #e7eef5;
   --shell-shadow: 0 10px 24px rgba(21, 32, 51, 0.08);
 }
@@ -1360,7 +1362,7 @@ html[data-theme="day"] .home-enigmas-preserve {
 
 .progression-riddle__status--en_cours,
 .progression-riddle__status--soumis {
-  color: var(--shell-icon-progression);
+  color: var(--shell-progress-text);
 }
 
 .progression-riddle__metrics {
@@ -1679,7 +1681,7 @@ html[data-theme="day"] .home-enigmas-preserve {
 }
 
 .progression-attempts__result--attente {
-  color: var(--shell-icon-progression);
+  color: var(--shell-progress-text);
 }
 
 .progression-ajax-error {
@@ -2389,7 +2391,7 @@ html[data-theme="day"] .home-enigmas-preserve {
 .progression-figures__item--alert dt,
 .progression-figures__item--alert dd,
 .progression-figures__item--alert a {
-  color: var(--shell-icon-progression);
+  color: var(--shell-progress-text);
 }
 
 .progression-figures__item--alert a {
@@ -2450,7 +2452,7 @@ html[data-theme="day"] .home-enigmas-preserve {
 
 .progression-steps-chart__row--break .progression-steps-chart__label,
 .progression-steps-chart__row--break .progression-steps-chart__value {
-  color: var(--shell-icon-progression);
+  color: var(--shell-progress-text);
 }
 
 .progression-steps-chart__row--break .progression-steps-chart__fill {
@@ -2525,7 +2527,7 @@ html[data-theme="day"] .home-enigmas-preserve {
 }
 
 .progression-dropoff__break th {
-  color: var(--shell-icon-progression);
+  color: var(--shell-progress-text);
 }
 
 .progression-series__summary {
@@ -2755,6 +2757,14 @@ html[data-theme="day"] .home-enigmas-preserve {
 .app-reglement__content :is(h1, h2, h3, h4) {
   max-width: 100%;
   overflow-wrap: break-word;
+}
+
+html[data-theme="day"] .app-reglement__content h1 {
+  color: #735C00;
+}
+
+html[data-theme="day"] .app-reglement__content :is(h2, h3, h4) {
+  color: var(--shell-text);
 }
 
 .app-reglement__content p + p,
