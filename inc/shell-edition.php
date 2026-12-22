@@ -631,6 +631,32 @@ function cta_shell_outils_disclosure_icon(): string
 }
 
 /**
+ * Public or preview URL of a riddle, for staff viewing from the sidebar.
+ */
+function cta_shell_riddle_view_url(int $riddleId): string
+{
+    if ($riddleId <= 0) {
+        return '';
+    }
+
+    $status = function_exists('get_post_status') ? (string) get_post_status($riddleId) : '';
+    if ($status !== '' && $status !== 'publish' && function_exists('get_preview_post_link')) {
+        $preview = get_preview_post_link($riddleId);
+        if (is_string($preview) && $preview !== '') {
+            return $preview;
+        }
+    }
+
+    if (!function_exists('get_permalink')) {
+        return '';
+    }
+
+    $permalink = get_permalink($riddleId);
+
+    return is_string($permalink) ? $permalink : '';
+}
+
+/**
  * Hunt titles under Outils. One hunt may show its riddles at a time.
  */
 function cta_shell_render_outils_submenu(): void
@@ -771,6 +797,18 @@ function cta_shell_render_outils_submenu(): void
                 echo ' aria-current="page"';
             }
             echo '><span class="app-nav__sublabel">' . esc_html($title) . '</span></a>';
+            $viewUrl = cta_shell_riddle_view_url($riddleId);
+            if ($viewUrl !== '') {
+                $viewLabel = sprintf(
+                    /* translators: %s: riddle title. */
+                    __('Voir l’énigme %s', 'chassesautresor-com'),
+                    $title
+                );
+                echo '<a class="app-nav__view" href="' . esc_url($viewUrl) . '"';
+                echo ' title="' . esc_attr__('Voir l’énigme', 'chassesautresor-com') . '"';
+                echo ' aria-label="' . esc_attr($viewLabel) . '">';
+                echo '<i class="fa-solid fa-eye" aria-hidden="true"></i></a>';
+            }
             echo '<span class="app-nav__markers">';
             if ($missing !== []) {
                 $popoverId = 'enigme-gaps-' . $riddleId;

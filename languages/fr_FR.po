@@ -3341,3 +3341,8 @@ msgstr "Les énigmes ouvriront le %s."
 #: inc/single-hunt-home.php
 msgid "Les énigmes ouvriront à la date de début de la chasse."
 msgstr "Les énigmes ouvriront à la date de début de la chasse."
+
+#: inc/shell-edition.php
+#, php-format
+msgid "Voir l’énigme %s"
+msgstr "Voir l’énigme %s"

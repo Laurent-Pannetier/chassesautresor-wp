@@ -20127,6 +20127,29 @@ body.admin-bar.shell-edition .app-sidebar {
   font-weight: 500;
 }
 
+.app-nav__view {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 0.55rem;
+  color: var(--shell-muted);
+  text-decoration: none;
+}
+
+.app-nav__view i {
+  font-size: 0.78rem;
+}
+
+.app-nav__view:hover,
+.app-nav__view:focus-visible {
+  background: var(--shell-surface-2);
+  color: var(--shell-text);
+  text-decoration: none;
+}
+
 .app-nav__sublabel {
   overflow: hidden;
   text-overflow: ellipsis;
