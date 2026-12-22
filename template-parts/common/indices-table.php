@@ -171,7 +171,9 @@ if (empty($indices)) {
             }
             if ($step_id > 0) {
                 $cible_label = __('Étape', 'chassesautresor-com');
-                $linked_html = '<span>' . esc_html((string) get_the_title($step_id)) . '</span>';
+                $linked_html = '<span>' . esc_html(
+                    html_entity_decode((string) get_the_title($step_id), ENT_QUOTES, 'UTF-8')
+                ) . '</span>';
             }
             $group_id = $enigme_id;
             if ($cible_type !== 'enigme') {

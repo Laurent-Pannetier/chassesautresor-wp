@@ -59,7 +59,7 @@ if ($riddleId > 0) {
   >
     <?php foreach ($stepIds as $index => $stepId) : ?>
       <?php
-      $label = get_the_title($stepId);
+      $label = html_entity_decode((string) get_the_title($stepId), ENT_QUOTES, 'UTF-8');
       $stepIssue = (new ChassesAuTresor\Core\Content\RiddleStepCompletenessService())->issueMessage(
           (int) $stepId,
           'get_the_title',
