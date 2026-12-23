@@ -57,6 +57,7 @@ if ($banner_is_video) {
     $banner_url = is_array($banner_src) ? (string) $banner_src[0] : '';
 }
 $description = $infos_chasse['description'];
+$accroche = function_exists('get_field') ? (string) get_field('chasse_principale_accroche', $chasse_id) : '';
 $reglement = function_exists('get_field') ? (string) get_field('chasse_reglement', $chasse_id) : '';
 $titre = get_the_title($chasse_id);
 $liens = $infos_chasse['liens'];
@@ -451,6 +452,106 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                             </div>
                             <input type="hidden" class="champ-input"
                                 value="<?= esc_attr($icone_id > 0 ? (string) $icone_id : ''); ?>">
+                            <div class="champ-feedback"></div>
+                            <?php
+                        },
+                    ]
+                );
+                ?>
+
+                <!-- Accroche -->
+                <?php
+                get_template_part(
+                    'template-parts/common/edition-row',
+                    null,
+                    [
+                        'class'      => 'champ-chasse champ-description '
+                            . (trim($accroche) === '' ? 'champ-vide' : 'champ-rempli')
+                            . ($peut_editer ? '' : ' champ-desactive'),
+                        'attributes' => [
+                            'data-champ'   => 'chasse_principale_accroche',
+                            'data-cpt'     => 'chasse',
+                            'data-post-id' => $chasse_id,
+                        ],
+                        'label' => function () {
+                            ?>
+                            <label>
+                                <?= esc_html__('Accroche', 'chassesautresor-com'); ?>
+                            </label>
+                            <?php
+                        },
+                        'content' => function () use ($accroche, $peut_editer, $chasse_id) {
+                            $inlineAccroche = $peut_editer
+                                && function_exists('cta_shell_edition_target')
+                                && cta_shell_edition_target() !== null
+                                && function_exists('acf_form');
+                            ?>
+                            <div class="champ-texte">
+                                <?php if (trim($accroche) === '') : ?>
+                                    <?php if ($peut_editer) : ?>
+                                        <button type="button" class="champ-ajouter ouvrir-panneau-description"
+                                            data-cpt="chasse"
+                                            data-champ="chasse_principale_accroche"
+                                            data-post-id="<?= esc_attr($chasse_id); ?>"
+                                            <?php if ($inlineAccroche) : ?>
+                                                aria-expanded="false"
+                                            <?php endif; ?>>
+                                            <?= esc_html__('ajouter', 'chassesautresor-com'); ?>
+                                        </button>
+                                    <?php endif; ?>
+                                <?php else : ?>
+                                    <span class="champ-texte-contenu">
+                                        <?= esc_html(wp_trim_words(wp_strip_all_tags($accroche), 25)); ?>
+                                    </span>
+                                    <?php if ($peut_editer) : ?>
+                                        <button type="button"
+                                            class="champ-modifier ouvrir-panneau-description"
+                                            data-cpt="chasse"
+                                            data-champ="chasse_principale_accroche"
+                                            data-post-id="<?= esc_attr($chasse_id); ?>"
+                                            <?php if ($inlineAccroche) : ?>
+                                                aria-expanded="false"
+                                            <?php endif; ?>
+                                            aria-label="<?= esc_attr__(
+                                                'Modifier l’accroche',
+                                                'chassesautresor-com'
+                                            ); ?>"
+                                        >
+                                            <?= esc_html__('modifier', 'chassesautresor-com'); ?>
+                                        </button>
+                                    <?php endif; ?>
+                                <?php endif; ?>
+                            </div>
+                            <?php if ($inlineAccroche) : ?>
+                                <div class="champ-texte-editeur" hidden>
+                                    <?php
+                                    $prepareAccroche = static function (array $field): array {
+                                        $class = trim(($field['wrapper']['class'] ?? '') . ' acf-hide-label');
+                                        $field['wrapper']['class'] = $class;
+
+                                        return $field;
+                                    };
+                                    add_filter(
+                                        'acf/prepare_field/name=chasse_principale_accroche',
+                                        $prepareAccroche
+                                    );
+                                    acf_form([
+                                        'post_id' => $chasse_id,
+                                        'fields' => ['chasse_principale_accroche'],
+                                        'form' => false,
+                                        'honeypot' => false,
+                                        'uploader' => 'wp',
+                                        'html_before_fields' => '',
+                                        'html_after_fields' => '',
+                                        'updated_message' => false,
+                                    ]);
+                                    remove_filter(
+                                        'acf/prepare_field/name=chasse_principale_accroche',
+                                        $prepareAccroche
+                                    );
+                                    ?>
+                                </div>
+                            <?php endif; ?>
                             <div class="champ-feedback"></div>
                             <?php
                         },

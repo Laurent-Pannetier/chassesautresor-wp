@@ -5935,6 +5935,11 @@ body.shell-edition .champ-texte-editeur .acf-hide-label > .acf-label {
   display: none;
 }
 
+body.shell-edition [data-champ=chasse_principale_accroche] .champ-texte-editeur textarea {
+  width: 100%;
+  min-height: 5.5rem;
+}
+
 body.shell-edition .edition-row.champ-img {
   align-items: flex-start;
 }

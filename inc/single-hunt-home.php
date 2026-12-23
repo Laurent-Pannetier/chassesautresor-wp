@@ -1277,3 +1277,34 @@ function cat_prepare_homepage_hero_cta(string $html): string
 
     return is_string($prepared) ? $prepared : $html;
 }
+
+/**
+ * Short hero text: the accroche when it is filled, otherwise the start of the description.
+ */
+function cat_hunt_hero_text(int $huntId): string
+{
+    if ($huntId <= 0) {
+        return '';
+    }
+
+    $accroche = '';
+    if (function_exists('get_field')) {
+        $accroche = trim(wp_strip_all_tags((string) get_field('chasse_principale_accroche', $huntId)));
+    }
+    $accroche = trim((string) preg_replace('/\s+/', ' ', $accroche));
+    if ($accroche !== '') {
+        return $accroche;
+    }
+
+    $raw = function_exists('get_field')
+        ? get_field('chasse_principale_description', $huntId)
+        : '';
+    if (!$raw && function_exists('get_the_excerpt')) {
+        $raw = get_the_excerpt($huntId);
+    }
+    if (!$raw) {
+        return '';
+    }
+
+    return wp_trim_words(wp_strip_all_tags((string) $raw), 45, '…');
+}

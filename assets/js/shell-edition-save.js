@@ -300,6 +300,7 @@
       if (
         key === 'enigme_visuel_texte'
         || key === 'chasse_principale_description'
+        || key === 'chasse_principale_accroche'
         || key === 'chasse_reglement'
         || key === 'description_longue'
       ) {
@@ -362,6 +363,13 @@
       const champ = richTextField(area);
       if (champ) queue(champ, richTextValue(area));
     });
+  }
+
+  function syncAccroche() {
+    const bloc = document.querySelector('.shell-edition [data-champ="chasse_principale_accroche"]');
+    const area = bloc?.querySelector('.champ-texte-editeur textarea');
+    if (!area || area.classList.contains('wp-editor-area')) return;
+    queue('chasse_principale_accroche', area.value);
   }
 
   function readReward(box) {
@@ -703,6 +711,7 @@
 
   function save() {
     syncRichText();
+    syncAccroche();
     syncGallery();
     syncReward();
     syncLinks();
@@ -1213,6 +1222,13 @@
         readReward(box).forEach((value, champ) => queue(champ, value));
       });
     });
+    const accroche = document.querySelector(
+      '.shell-edition [data-champ="chasse_principale_accroche"] .champ-texte-editeur textarea'
+    );
+    if (accroche && accroche.dataset.watched !== '1') {
+      accroche.dataset.watched = '1';
+      accroche.addEventListener('input', () => queue('chasse_principale_accroche', accroche.value));
+    }
     document.querySelectorAll('.shell-edition .champ-liens-editeur').forEach((box) => {
       if (box.dataset.watched === '1') return;
       box.dataset.watched = '1';

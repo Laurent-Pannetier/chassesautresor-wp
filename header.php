@@ -162,15 +162,18 @@ if ( function_exists( 'cta_shell_open' ) ) {
             if ( function_exists( 'cat_refresh_hunt_status_if_stale' ) ) {
                 cat_refresh_hunt_status_if_stale( $latest_chasse_id );
             }
-            $raw_description  = get_field( 'chasse_principale_description', $latest_chasse_id );
-
-            if ( ! $raw_description ) {
-                $raw_description = get_the_excerpt( $latest_chasse_id );
-            }
-
-            $description = $raw_description
-                ? wp_trim_words( wp_strip_all_tags( (string) $raw_description ), 45, '…' )
+            $description = function_exists( 'cat_hunt_hero_text' )
+                ? cat_hunt_hero_text( $latest_chasse_id )
                 : '';
+            if ( $description === '' ) {
+                $raw_description = get_field( 'chasse_principale_description', $latest_chasse_id );
+                if ( ! $raw_description ) {
+                    $raw_description = get_the_excerpt( $latest_chasse_id );
+                }
+                $description = $raw_description
+                    ? wp_trim_words( wp_strip_all_tags( (string) $raw_description ), 45, '…' )
+                    : '';
+            }
 
             $image_fond = '';
             $image_data = get_field( 'chasse_principale_image', $latest_chasse_id );
