@@ -53,9 +53,7 @@ if (function_exists('cat_refresh_hunt_status_if_stale')) {
 $huntInfo = function_exists('preparer_infos_affichage_chasse')
     ? preparer_infos_affichage_chasse($featuredId, $userId)
     : [];
-$fields = $huntInfo['champs'] ?? [];
 $description = (string) ($huntInfo['description'] ?? '');
-$rewardTitle = trim((string) ($fields['titre_recompense'] ?? ''));
 $cta = function_exists('cta_get_primary_hunt_cta')
     ? cta_get_primary_hunt_cta($featuredId, $userId)
     : ['cta_html' => '', 'cta_message' => '', 'type' => ''];
@@ -127,20 +125,6 @@ $isDemoMode = function_exists('cat_is_demo_mode') && cat_is_demo_mode();
                     <div class="single-hunt-home__description">
                         <?php echo wp_kses_post(apply_filters('the_content', $description)); ?>
                     </div>
-                <?php endif; ?>
-                <?php if ($rewardTitle !== '') : ?>
-                    <p class="single-hunt-home__reward">
-                        <span aria-hidden="true">✦</span>
-                        <?php
-                        echo esc_html(
-                            sprintf(
-                                /* translators: %s: reward title. */
-                                __('À la clé : %s', 'chassesautresor-com'),
-                                $rewardTitle
-                            )
-                        );
-                        ?>
-                    </p>
                 <?php endif; ?>
                 <?php if (!empty($cta['cta_message'])) : ?>
                     <div class="single-hunt-home__cta-message">

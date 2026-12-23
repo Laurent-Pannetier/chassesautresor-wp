@@ -228,6 +228,12 @@ if ( function_exists( 'cta_shell_open' ) ) {
                     'status_badge' => function_exists( 'cat_homepage_hunt_status_badge' )
                         ? cat_homepage_hunt_status_badge( $latest_chasse_id )
                         : [],
+                    'recompense_titre' => function_exists( 'get_field' )
+                        ? (string) get_field( 'chasse_infos_recompense_titre', $latest_chasse_id )
+                        : '',
+                    'recompense_valeur' => function_exists( 'get_field' )
+                        ? get_field( 'chasse_infos_recompense_valeur', $latest_chasse_id )
+                        : '',
                 ]
             );
             $latest_hero_markup = ob_get_clean();

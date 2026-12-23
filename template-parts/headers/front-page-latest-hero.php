@@ -16,6 +16,9 @@ $image_fond  = isset($args['image_fond'])
   : get_the_post_thumbnail_url($chasse_id, 'chasse-fiche');
 $description = isset($args['description']) ? sanitize_text_field($args['description']) : '';
 $cta_html    = $args['cta_html'] ?? '';
+if (function_exists('cat_prepare_homepage_hero_cta')) {
+    $cta_html = cat_prepare_homepage_hero_cta((string) $cta_html);
+}
 $cta_message = $args['cta_message'] ?? '';
 $single_hunt = !empty($args['single_hunt']);
 $demo_mode   = !empty($args['demo_mode']);
@@ -23,6 +26,21 @@ $status_badge = is_array($args['status_badge'] ?? null) ? $args['status_badge'] 
 $badge_label = trim((string) ($status_badge['label'] ?? ''));
 $badge_status = sanitize_html_class((string) ($status_badge['status'] ?? ''));
 $end_line = trim((string) ($status_badge['end_line'] ?? ''));
+$reward_title = trim((string) ($args['recompense_titre'] ?? ''));
+$reward_value_raw = $args['recompense_valeur'] ?? '';
+$reward_has_value = is_numeric($reward_value_raw) && (float) $reward_value_raw > 0;
+$reward_amount = '';
+if ($reward_has_value) {
+    $formatted_value = number_format_i18n((float) round((float) $reward_value_raw), 0);
+    $formatted_value = str_replace(["\u{202F}", ' '], "\u{00A0}", $formatted_value);
+    $reward_amount = sprintf(
+        /* translators: %s: prize amount, without the euro sign. */
+        __('À gagner : %s', 'chassesautresor-com'),
+        $formatted_value
+    ) . "\u{00A0}€";
+}
+$reward_lead = $reward_has_value ? $reward_amount : $reward_title;
+$reward_detail = $reward_has_value ? $reward_title : '';
 ?>
 <section
   class="bandeau-hero bandeau-hero--latest-chasse<?php echo $single_hunt ? ' is-home-hero-visible' : ''; ?>"
@@ -62,6 +80,30 @@ $end_line = trim((string) ($status_badge['end_line'] ?? ''));
       <?php endif; ?>
       <?php if ($description) : ?>
         <p class="hero-description"><?php echo esc_html($description); ?></p>
+      <?php endif; ?>
+      <?php if ($reward_lead !== '') : ?>
+        <div class="hero-reward">
+          <span class="hero-reward__icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false">
+              <g stroke="#fff1a8" stroke-width="1.4">
+                <circle cx="24" cy="14" r="11" fill="#f0b414"></circle>
+                <circle cx="13" cy="32" r="11" fill="#f7c21c"></circle>
+                <circle cx="35" cy="32" r="11" fill="#ffd22e"></circle>
+              </g>
+              <g fill="none" stroke="#a86f08" stroke-width="1.4">
+                <circle cx="24" cy="14" r="7.4"></circle>
+                <circle cx="13" cy="32" r="7.4"></circle>
+                <circle cx="35" cy="32" r="7.4"></circle>
+              </g>
+            </svg>
+          </span>
+          <div class="hero-reward__text">
+            <p class="hero-reward__lead"><?php echo esc_html($reward_lead); ?></p>
+            <?php if ($reward_detail !== '') : ?>
+              <p class="hero-reward__title"><?php echo esc_html($reward_detail); ?></p>
+            <?php endif; ?>
+          </div>
+        </div>
       <?php endif; ?>
       <div class="hero-cta">
         <?php if (!empty($cta_html)) : ?>

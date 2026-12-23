@@ -1222,3 +1222,58 @@ function cat_render_hunt_home(): void
 
     include get_stylesheet_directory() . '/templates/myaccount/layout.php';
 }
+
+/**
+ * Hero-only labels and arrow. Links, forms and disabled buttons stay unchanged.
+ */
+function cat_prepare_homepage_hero_cta(string $html): string
+{
+    if ($html === '') {
+        return $html;
+    }
+
+    $arrow = ' <span class="hero-cta__arrow" aria-hidden="true">→</span>';
+    $visitor = esc_html__('Entrer dans la chasse', 'chassesautresor-com');
+    $join = esc_html__('Rejoindre la chasse', 'chassesautresor-com');
+    $continue = esc_html__('Continuer la chasse', 'chassesautresor-com');
+    $staff = esc_html__('Voir la chasse', 'chassesautresor-com');
+
+    $prepared = preg_replace_callback(
+        '/<(a|button)\b([^>]*)>(.*?)<\/\1>/is',
+        static function (array $match) use ($arrow, $visitor, $join, $continue, $staff): string {
+            $tag = $match[1];
+            $attrs = $match[2];
+            $inner = $match[3];
+            if (!preg_match('/\bbouton-cta\b/', $attrs) || preg_match('/\bdisabled\b/', $attrs)) {
+                return $match[0];
+            }
+
+            $label = trim(html_entity_decode(wp_strip_all_tags($inner), ENT_QUOTES, 'UTF-8'));
+            $next = $label;
+            $identify = __('S\'identifier', 'chassesautresor-com');
+            $participate = __('Participer', 'chassesautresor-com');
+            $continueLabels = [
+                __('Énigmes', 'chassesautresor-com'),
+                __('Voir mes énigmes', 'chassesautresor-com'),
+                __('Reprendre ma progression', 'chassesautresor-com'),
+            ];
+            $see = __('Voir', 'chassesautresor-com');
+            if ($label === $identify || $label === 'S’identifier') {
+                $next = $visitor;
+            } elseif ($label === $participate && strtolower($tag) === 'a') {
+                $next = $visitor;
+            } elseif ($label === $participate) {
+                $next = $join;
+            } elseif (in_array($label, $continueLabels, true)) {
+                $next = $continue;
+            } elseif ($label === $see) {
+                $next = $staff;
+            }
+
+            return '<' . $tag . $attrs . '>' . $next . $arrow . '</' . $tag . '>';
+        },
+        $html
+    );
+
+    return is_string($prepared) ? $prepared : $html;
+}

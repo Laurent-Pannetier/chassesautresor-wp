@@ -100,11 +100,62 @@ body.accueil-fullscreen {
 .home.cat-single-hunt.has-hero .hero-description,
 .home.cat-single-hunt.has-hero .hero-end,
 .home.cat-single-hunt.has-hero .hero-cta__message,
+.home.cat-single-hunt.has-hero .hero-reward__title,
 .single-chasse.cat-single-hunt.has-hero .hero-eyebrow,
 .single-chasse.cat-single-hunt.has-hero .hero-description,
 .single-chasse.cat-single-hunt.has-hero .hero-end,
-.single-chasse.cat-single-hunt.has-hero .hero-cta__message {
+.single-chasse.cat-single-hunt.has-hero .hero-cta__message,
+.single-chasse.cat-single-hunt.has-hero .hero-reward__title {
     color: #f7f4ea;
+}
+
+.home.cat-single-hunt.has-hero .hero-reward,
+.single-chasse.cat-single-hunt.has-hero .hero-reward {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    margin: 0 auto 0.85rem;
+    text-align: left;
+}
+
+.home.cat-single-hunt.has-hero .hero-cta .bouton-cta:not(:disabled),
+.single-chasse.cat-single-hunt.has-hero .hero-cta .bouton-cta:not(:disabled) {
+    margin-top: 0;
+    min-width: min(17rem, 100%);
+    min-height: 3.35rem;
+    padding: 0.75rem 1.6rem;
+    border-radius: 999px;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.home.cat-single-hunt.has-hero .hero-cta__arrow,
+.single-chasse.cat-single-hunt.has-hero .hero-cta__arrow {
+    margin-left: 0.45rem;
+}
+
+.home.cat-single-hunt.has-hero .hero-reward__icon,
+.single-chasse.cat-single-hunt.has-hero .hero-reward__icon {
+    flex: 0 0 auto;
+    line-height: 0;
+}
+
+.home.cat-single-hunt.has-hero .hero-reward__lead,
+.single-chasse.cat-single-hunt.has-hero .hero-reward__lead {
+    margin: 0;
+    font-family: "Cinzel", Palatino, "Palatino Linotype", serif;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    color: var(--color-primary);
+}
+
+.home.cat-single-hunt.has-hero .hero-reward__title,
+.single-chasse.cat-single-hunt.has-hero .hero-reward__title {
+    margin: 0.2rem 0 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
 }
 
 .home.cat-single-hunt.has-hero #content,
@@ -165,9 +216,18 @@ body.admin-bar.single-chasse.cat-single-hunt.has-hero .hero-overlay {
     .home.cat-single-hunt.has-hero .hero-cta,
     .single-chasse.cat-single-hunt.has-hero .hero-cta,
     .home.cat-single-hunt.has-hero .hero-cta form,
-    .single-chasse.cat-single-hunt.has-hero .hero-cta form {
+    .single-chasse.cat-single-hunt.has-hero .hero-cta form,
+    .home.cat-single-hunt.has-hero .hero-reward,
+    .single-chasse.cat-single-hunt.has-hero .hero-reward {
         justify-content: flex-start;
         align-items: flex-start;
+    }
+
+    .home.cat-single-hunt.has-hero .hero-reward,
+    .single-chasse.cat-single-hunt.has-hero .hero-reward {
+        align-items: center;
+        margin-left: 0;
+        margin-right: 0;
     }
 
     .home.cat-single-hunt.has-hero .hero-end,
@@ -188,7 +248,7 @@ body.admin-bar.single-chasse.cat-single-hunt.has-hero .hero-overlay {
         --hero-focus: 56% 0%;
         align-items: flex-start;
         justify-content: flex-start;
-        padding: max(14rem, 48vh) 3rem 2.5rem;
+        padding: clamp(13.5rem, 37vh, 24rem) 3rem 2.5rem;
     }
 
     .home.cat-single-hunt.has-hero .hero-overlay::before,
@@ -208,6 +268,53 @@ body.admin-bar.single-chasse.cat-single-hunt.has-hero .hero-overlay {
     .single-chasse.cat-single-hunt.has-hero .hero-description {
         max-width: 26rem;
         margin-bottom: 1.15rem;
+    }
+}
+
+@media (--bp-wide) and (min-aspect-ratio: 4/3) and (max-height: 740px) {
+    .home.cat-single-hunt.has-hero .hero-overlay,
+    .single-chasse.cat-single-hunt.has-hero .hero-overlay {
+        padding-top: clamp(7rem, 26vh, 11rem);
+        padding-bottom: 1.25rem;
+    }
+
+    .home.cat-single-hunt.has-hero .hero-title,
+    .single-chasse.cat-single-hunt.has-hero .hero-title {
+        margin-bottom: 0.45rem;
+        font-size: 1.85rem;
+    }
+
+    .home.cat-single-hunt.has-hero .hero-description,
+    .single-chasse.cat-single-hunt.has-hero .hero-description,
+    .home.cat-single-hunt.has-hero .hero-reward,
+    .single-chasse.cat-single-hunt.has-hero .hero-reward {
+        margin-bottom: 0.5rem;
+    }
+
+    .home.cat-single-hunt.has-hero .hero-description,
+    .single-chasse.cat-single-hunt.has-hero .hero-description {
+        font-size: 0.95rem;
+    }
+
+    .home.cat-single-hunt.has-hero .hero-reward__lead,
+    .single-chasse.cat-single-hunt.has-hero .hero-reward__lead {
+        font-size: 1.15rem;
+    }
+
+    .home.cat-single-hunt.has-hero .hero-reward__title,
+    .single-chasse.cat-single-hunt.has-hero .hero-reward__title {
+        font-size: 0.9rem;
+    }
+
+    .home.cat-single-hunt.has-hero .hero-reward__icon svg,
+    .single-chasse.cat-single-hunt.has-hero .hero-reward__icon svg {
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+
+    .home.cat-single-hunt.has-hero .hero-cta .bouton-cta:not(:disabled),
+    .single-chasse.cat-single-hunt.has-hero .hero-cta .bouton-cta:not(:disabled) {
+        min-height: 3rem;
     }
 }
 
@@ -674,22 +781,6 @@ body.admin-bar.single-chasse.cat-single-hunt.has-hero .hero-overlay {
     margin-bottom: 0;
 }
 
-.single-hunt-home__reward {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-sm);
-    margin-top: var(--space-lg);
-    padding: var(--space-sm) var(--space-md);
-    border-left: 3px solid var(--color-primary);
-    background: rgba(255, 215, 0, 0.08);
-    color: var(--color-white);
-    font-weight: 700;
-}
-
-.single-hunt-home__reward span {
-    color: var(--color-primary);
-}
-
 .single-hunt-home__actions {
     display: flex;
     flex-wrap: wrap;
@@ -1112,11 +1203,6 @@ html[data-theme="day"] .site-home__eyebrow {
 html[data-theme="day"] .single-hunt-home__description,
 html[data-theme="day"] .single-hunt-home__editorial,
 html[data-theme="day"] .single-hunt-home__editorial .entry-content {
-    color: var(--shell-text);
-}
-
-html[data-theme="day"] .single-hunt-home__reward {
-    background: rgba(255, 215, 0, 0.2);
     color: var(--shell-text);
 }
 
