@@ -974,7 +974,7 @@ function cta_shell_render_player_ranking(): void
         $view = (new \ChassesAuTresor\Core\Progress\PlayerProgressionApplicationService(
             new \ChassesAuTresor\Core\Progress\ProgressionOverviewRepository($wpdb),
             new \ChassesAuTresor\Core\Progress\PlayerProgressionRepository($wpdb)
-        ))->rankingPage($user_id, $hunt_id);
+        ))->rankingPage($user_id, $hunt_id, 'cta_shell_ordered_riddle_ids');
         $view['board'] = 'joueurs';
         $view['views'] = $views;
     }
@@ -1031,6 +1031,57 @@ function cta_shell_team_ranking_fragment(int $user_id, int $hunt_id): array
 }
 
 /**
+ * Riddle IDs for progression and ranking, in the hunt's associated order.
+ *
+ * The ID set stays the current query set, so totals do not change. Associated
+ * IDs come first, in that field's order. Any remaining query ID is appended in
+ * the query order. An empty associated field keeps the query order.
+ *
+ * @return int[]
+ */
+function cta_shell_ordered_riddle_ids(int $hunt_id): array
+{
+    $current = [];
+    if (function_exists('recuperer_ids_enigmes_pour_chasse')) {
+        foreach ((array) recuperer_ids_enigmes_pour_chasse($hunt_id) as $id) {
+            $id = (int) $id;
+            if ($id > 0 && !in_array($id, $current, true)) {
+                $current[] = $id;
+            }
+        }
+    }
+
+    $associated = [];
+    if (function_exists('recuperer_enigmes_associees')) {
+        foreach ((array) recuperer_enigmes_associees($hunt_id) as $id) {
+            $id = (int) $id;
+            if ($id > 0 && !in_array($id, $associated, true)) {
+                $associated[] = $id;
+            }
+        }
+    }
+
+    if ($associated === []) {
+        return $current;
+    }
+
+    $currentSet = array_fill_keys($current, true);
+    $ordered = [];
+    foreach ($associated as $id) {
+        if (isset($currentSet[$id])) {
+            $ordered[] = $id;
+        }
+    }
+    foreach ($current as $id) {
+        if (!in_array($id, $ordered, true)) {
+            $ordered[] = $id;
+        }
+    }
+
+    return $ordered;
+}
+
+/**
  * Player progression for the current hunt. An empty note is shown when no hunt applies.
  */
 function cta_shell_render_team_stats(): void
@@ -1065,7 +1116,7 @@ function cta_shell_render_team_stats(): void
     $overview = (new \ChassesAuTresor\Core\Progress\PlayerProgressionApplicationService(
         new \ChassesAuTresor\Core\Progress\ProgressionOverviewRepository($wpdb),
         new \ChassesAuTresor\Core\Progress\PlayerProgressionRepository($wpdb)
-    ))->build($user_id, $hunt_id);
+    ))->build($user_id, $hunt_id, 'cta_shell_ordered_riddle_ids');
     echo (new \ChassesAuTresor\Core\Messages\PlayerProgressionRenderer())->render(
         $overview,
         $hunts,

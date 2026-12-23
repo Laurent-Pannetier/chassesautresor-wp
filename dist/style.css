@@ -3346,6 +3346,7 @@ a.ajout-link:focus-visible {
   --wpforms-field-border-color-spare: var(--shell-muted);
   --wpforms-button-background-color: var(--shell-primary-button-bg);
   --wpforms-button-text-color: var(--shell-primary-button-text);
+  --wpforms-button-border-radius: 999px;
 }
 
 .formulaire-contact-wrapper {
@@ -13474,7 +13475,7 @@ body #primary {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
-  padding: 0.85rem 0;
+  padding: 0.85rem 1rem;
 }
 
 .cat-site-footer__copyright {
@@ -13514,7 +13515,7 @@ body #primary {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    padding: 0.95rem 0;
+    padding: 0.95rem 1rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -18082,6 +18083,19 @@ html[data-theme=day] .hunt-banner__sphere::after {
   overflow: hidden;
 }
 
+.hunt-banner:has(.hunt-banner__frame) .hunt-banner__frame {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 6/1;
+  max-height: 250px;
+}
+
+@media (min-width: 1024px) {
+  .home.cat-single-hunt-cockpit .hunt-banner:has(.hunt-banner__frame),
+  .single-chasse.cat-single-hunt-cockpit .hunt-banner:has(.hunt-banner__frame) {
+    min-height: 0;
+  }
+}
 .hunt-banner__frame picture {
   display: block;
   width: 100%;
@@ -21729,6 +21743,100 @@ body.app-shell-active.has-hero.page:not(.home) #content.site-content {
   min-height: 2.5rem;
 }
 
+.page-introuvable {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  min-height: 50vh;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+.page-introuvable h1 {
+  margin: 0;
+  color: var(--shell-text);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.page-introuvable p {
+  margin: 0;
+  max-width: 36rem;
+  color: var(--shell-muted);
+  text-transform: none;
+}
+
+body:not(.shell-edition):not(.page-template-templates-page-devenir-organisateur-php) .app-shell .bouton-cta--color:not(:disabled):not(.bouton-cta--pending),
+body:not(.shell-edition):not(.page-template-templates-page-devenir-organisateur-php) .app-shell .bouton-cta--color:not(:disabled):not(.bouton-cta--pending):hover,
+body:not(.shell-edition):not(.page-template-templates-page-devenir-organisateur-php) .app-shell .bouton-cta--color:not(:disabled):not(.bouton-cta--pending):focus {
+  min-height: 2.75rem;
+  border-radius: 999px;
+  font-weight: 700;
+  transform: none;
+}
+
+body:not(.shell-edition):not(.page-template-templates-page-devenir-organisateur-php) .app-shell .bouton-cta--color:not(:disabled):not(.bouton-cta--pending) {
+  background: var(--shell-primary-button-bg);
+  border: 1px solid var(--shell-primary-button-bg);
+  color: var(--shell-primary-button-text);
+}
+
+body:not(.shell-edition):not(.page-template-templates-page-devenir-organisateur-php) .app-shell .bouton-cta--color:not(:disabled):not(.bouton-cta--pending):hover,
+body:not(.shell-edition):not(.page-template-templates-page-devenir-organisateur-php) .app-shell .bouton-cta--color:not(:disabled):not(.bouton-cta--pending):focus {
+  background: var(--shell-primary-button-hover);
+  border-color: var(--shell-primary-button-hover);
+  color: var(--shell-primary-button-text);
+}
+
+.app-equipe .bouton-secondaire:not(:disabled),
+.app-shell .myaccount-main .dashboard-card .bouton-secondaire:not(:disabled),
+.app-shell .myaccount-main .carte-orgy .bouton-secondaire:not(:disabled),
+.player-progress-reset__button:not(:disabled) {
+  min-height: 2.75rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--shell-text);
+  font-weight: 700;
+  transform: none;
+  box-shadow: none;
+}
+
+.app-equipe .bouton-secondaire:not(:disabled):hover,
+.app-equipe .bouton-secondaire:not(:disabled):focus,
+.app-shell .myaccount-main .dashboard-card .bouton-secondaire:not(:disabled):hover,
+.app-shell .myaccount-main .carte-orgy .bouton-secondaire:not(:disabled):hover,
+.app-shell .myaccount-main .dashboard-card .bouton-secondaire:not(:disabled):focus,
+.app-shell .myaccount-main .carte-orgy .bouton-secondaire:not(:disabled):focus,
+.player-progress-reset__button:not(:disabled):hover,
+.player-progress-reset__button:not(:disabled):focus {
+  background: var(--shell-surface-2);
+  border-color: currentColor;
+  color: var(--shell-text);
+  transform: none;
+}
+
+.equipe-grid--split .equipe-form .bouton-secondaire:not(:disabled),
+.equipe-grid--split .equipe-form .bouton-secondaire:not(:disabled):hover,
+.equipe-grid--split .equipe-form .bouton-secondaire:not(:disabled):focus {
+  min-height: 2.75rem;
+  border-radius: 999px;
+  background: var(--shell-primary-button-bg);
+  border-color: var(--shell-primary-button-bg);
+  color: var(--shell-primary-button-text);
+  font-weight: 700;
+  transform: none;
+}
+
+.equipe-grid--split .equipe-form .bouton-secondaire:not(:disabled):hover,
+.equipe-grid--split .equipe-form .bouton-secondaire:not(:disabled):focus {
+  background: var(--shell-primary-button-hover);
+  border-color: var(--shell-primary-button-hover);
+  color: var(--shell-primary-button-text);
+}
+
 /* Écran de connexion. Le cadre photo est 16/9 : l'image de chasse n'est pas étirée en portrait. */
 .auth-gate {
   --auth-bg: #0c1016;
@@ -22108,6 +22216,10 @@ body.auth-gate {
 
    Ne pas ajouter de retrait au texte, de largeur, de flex, de taille
    de police, ni de coupure de mot. Ces valeurs sont celles du livre.
+   Exception : les boutons d'inventaire gardent leur largeur
+   (flex: none), sinon le livre les étire.
+   Sur grand écran, le bandeau du livre réserve la place d'Accueil,
+   et de la roue d'édition quand elle est affichée.
    Ne pas descendre le bandeau pour dégager Accueil : ça laisse un
    vide au-dessus du titre. */
 .dedale-root.dedale-root {
@@ -22261,5 +22373,17 @@ body.admin-bar .dedale-root.dedale-root > header {
   }
   body.admin-bar .dedale-root.dedale-root > header {
     top: 46px;
+  }
+}
+.dedale-root.dedale-root .inv li button {
+  flex: none;
+}
+
+@media (min-width: 1024px) {
+  .dedale-root.dedale-root > header {
+    padding-right: 8rem;
+  }
+  body:has(.enigme-edit-toggle--desktop) .dedale-root.dedale-root > header {
+    padding-right: 11.75rem;
   }
 }

@@ -18,6 +18,10 @@
 
    Ne pas ajouter de retrait au texte, de largeur, de flex, de taille
    de police, ni de coupure de mot. Ces valeurs sont celles du livre.
+   Exception : les boutons d'inventaire gardent leur largeur
+   (flex: none), sinon le livre les étire.
+   Sur grand écran, le bandeau du livre réserve la place d'Accueil,
+   et de la roue d'édition quand elle est affichée.
    Ne pas descendre le bandeau pour dégager Accueil : ça laisse un
    vide au-dessus du titre. */
 
@@ -178,5 +182,19 @@ body.admin-bar .dedale-root.dedale-root > header {
 
   body.admin-bar .dedale-root.dedale-root > header {
     top: 46px;
+  }
+}
+
+.dedale-root.dedale-root .inv li button {
+  flex: none;
+}
+
+@media (--bp-desktop) {
+  .dedale-root.dedale-root > header {
+    padding-right: 8rem;
+  }
+
+  body:has(.enigme-edit-toggle--desktop) .dedale-root.dedale-root > header {
+    padding-right: 11.75rem;
   }
 }
