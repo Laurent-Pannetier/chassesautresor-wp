@@ -515,7 +515,7 @@ function cat_current_public_hunt_id(): int
 }
 
 /**
- * Public URL of a hunt page, with the enigmas anchor.
+ * Hunt homepage URL. Arrival stays at the top so the animated banner stays visible.
  */
 function cat_single_hunt_enigmas_url(int $huntId = 0): string
 {
@@ -537,7 +537,7 @@ function cat_single_hunt_enigmas_url(int $huntId = 0): string
         $base = home_url('/');
     }
 
-    return $base . '#enigmes';
+    return $base;
 }
 
 /**

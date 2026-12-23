@@ -5,6 +5,21 @@
     return;
   }
 
+  var revealHuntBanner = function () {
+    if (window.location.hash !== '#enigmes' || !document.querySelector('.hunt-banner')) {
+      return;
+    }
+    if (window.history && typeof window.history.replaceState === 'function') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    if (typeof window.scrollTo === 'function') {
+      window.scrollTo(0, 0);
+    }
+  };
+
+  revealHuntBanner();
+  window.addEventListener('load', revealHuntBanner);
+
   var readTheme = function () {
     return root.getAttribute('data-theme') === 'day' ? 'day' : 'night';
   };

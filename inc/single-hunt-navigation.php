@@ -62,7 +62,7 @@ function cta_get_single_hunt_enigmes_nav_url(): string
 
     return function_exists('cat_single_hunt_enigmas_url')
         ? cat_single_hunt_enigmas_url($huntId)
-        : ((string) get_permalink($huntId) . '#enigmes');
+        : (string) get_permalink($huntId);
 }
 
 /**
@@ -278,7 +278,7 @@ function cta_get_primary_hunt_cta(int $huntId, ?int $userId = null): array
     if ($singleHunt && cta_is_primary_hunt_staff($huntId, $userId)) {
         $staffUrl = function_exists('cat_single_hunt_enigmas_url')
             ? cat_single_hunt_enigmas_url($huntId)
-            : ((string) get_permalink($huntId) . '#enigmes');
+            : (string) get_permalink($huntId);
         $html = sprintf(
             '<a href="%s" class="bouton-cta bouton-cta--color">%s</a>',
             esc_url($staffUrl),
@@ -326,7 +326,7 @@ function cta_get_primary_hunt_cta(int $huntId, ?int $userId = null): array
         } elseif ($singleHunt) {
             $url = function_exists('cat_single_hunt_enigmas_url')
                 ? cat_single_hunt_enigmas_url($huntId)
-                : ((string) get_permalink($huntId) . '#enigmes');
+                : (string) get_permalink($huntId);
         } else {
             $url = get_permalink($huntId) . '#chasse-enigmes-wrapper';
         }

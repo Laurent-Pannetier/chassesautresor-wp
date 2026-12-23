@@ -649,7 +649,7 @@ function myaccount_get_organizer_nav(int $user_id): ?array
         if (function_exists('cat_is_single_hunt_mode') && cat_is_single_hunt_mode()) {
             $huntUrl = function_exists('cat_single_hunt_enigmas_url')
                 ? cat_single_hunt_enigmas_url((int) $chasse->ID)
-                : ((string) get_permalink($chasse->ID) . '#enigmes');
+                : (string) get_permalink($chasse->ID);
         }
 
         $chasse_item = [
