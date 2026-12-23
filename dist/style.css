@@ -12206,6 +12206,10 @@ body.admin-bar.single-chasse.cat-single-hunt.has-hero .hero-overlay {
   line-height: 1.75;
 }
 
+.single-hunt-home__description > p + p {
+  margin-top: 1em;
+}
+
 .single-hunt-home__description > :last-child,
 .single-hunt-home__editorial .entry-content > :last-child {
   margin-bottom: 0;
