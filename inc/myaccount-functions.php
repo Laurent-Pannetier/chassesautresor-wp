@@ -263,6 +263,16 @@ function myaccount_get_sidebar_nav_items(?WP_User $user = null): array
         : wc_get_account_endpoint_url('edit-account');
 
     $items = [];
+    $siteHomeUrl = function_exists('home_url') ? home_url('/') : '/';
+    $onSiteHome = function_exists('is_front_page') && is_front_page();
+    $items[] = cta_shell_nav_item(
+        'accueil-site',
+        __('Accueil du site', 'chassesautresor-com'),
+        'site',
+        $siteHomeUrl,
+        $onSiteHome,
+        'primary'
+    );
     if ($inHunt) {
         $items[] = cta_shell_nav_item(
             'accueil',

@@ -29,14 +29,19 @@ $render_link = static function (array $item): void {
     if (!empty($item['section'])) {
         $classes .= ' is-section';
     }
-    $icon = function_exists('cta_shell_icon') ? cta_shell_icon((string) ($item['icon'] ?? '')) : '';
+    $iconName = (string) ($item['icon'] ?? '');
+    $icon = function_exists('cta_shell_icon') ? cta_shell_icon($iconName) : '';
     echo '<a class="' . esc_attr($classes) . '" href="' . esc_url((string) $item['url']) . '"';
     if (!empty($item['current'])) {
         echo ' aria-current="page"';
     }
     echo '>';
-    echo '<span class="app-nav__icon app-nav__icon--' . esc_attr((string) $item['icon']) . '" aria-hidden="true">';
-    echo $icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    echo '<span class="app-nav__icon app-nav__icon--' . esc_attr($iconName) . '" aria-hidden="true">';
+    if ($iconName === 'site' && function_exists('get_stylesheet_directory_uri')) {
+        echo '<img src="' . esc_url(get_stylesheet_directory_uri() . '/assets/images/balezes/icon-192.png') . '" alt="">';
+    } else {
+        echo $icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    }
     echo '</span>';
     echo '<span class="app-nav__label">' . esc_html((string) $item['label']) . '</span>';
     $badge = (int) ($item['badge'] ?? 0);

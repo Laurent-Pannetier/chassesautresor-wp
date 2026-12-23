@@ -301,6 +301,108 @@ function cta_shell_is_hunt_context(): bool
     return true;
 }
 
+/**
+ * Hunt opened on this request: the hunt page, or the hunt of the enigma.
+ */
+function cta_shell_consulted_hunt_id(): int
+{
+    if (function_exists('is_singular') && is_singular('chasse') && function_exists('get_queried_object_id')) {
+        $huntId = (int) get_queried_object_id();
+        if ($huntId > 0) {
+            return $huntId;
+        }
+    }
+
+    if (
+        cta_shell_is_enigma_page()
+        && function_exists('recuperer_id_chasse_associee')
+        && function_exists('get_queried_object_id')
+    ) {
+        $huntId = (int) recuperer_id_chasse_associee((int) get_queried_object_id());
+        if ($huntId > 0) {
+            return $huntId;
+        }
+    }
+
+    return 0;
+}
+
+function cta_shell_user_can_recall_hunt(int $huntId, int $userId): bool
+{
+    if ($huntId <= 0 || $userId <= 0) {
+        return false;
+    }
+    if (function_exists('cat_hunt_switcher_user_can_access')) {
+        return cat_hunt_switcher_user_can_access($huntId, $userId);
+    }
+
+    return function_exists('get_post_status') && get_post_status($huntId) === 'publish';
+}
+
+/**
+ * Last hunt this account opened, when that hunt is still accessible.
+ */
+function cta_shell_remembered_hunt_id(): int
+{
+    if (!function_exists('is_user_logged_in') || !is_user_logged_in()) {
+        return 0;
+    }
+    if (!function_exists('get_current_user_id') || !function_exists('get_user_meta')) {
+        return 0;
+    }
+
+    $userId = (int) get_current_user_id();
+    $huntId = (int) get_user_meta($userId, 'cta_last_consulted_hunt', true);
+    if (!cta_shell_user_can_recall_hunt($huntId, $userId)) {
+        return 0;
+    }
+
+    return $huntId;
+}
+
+/**
+ * Stores the hunt opened on this request. Writes only when the hunt changes.
+ */
+function cta_shell_remember_consulted_hunt(): void
+{
+    if (!function_exists('is_user_logged_in') || !is_user_logged_in()) {
+        return;
+    }
+    if (!function_exists('get_current_user_id') || !function_exists('update_user_meta')) {
+        return;
+    }
+
+    $huntId = cta_shell_consulted_hunt_id();
+    $userId = (int) get_current_user_id();
+    if (!cta_shell_user_can_recall_hunt($huntId, $userId)) {
+        return;
+    }
+
+    $stored = function_exists('get_user_meta')
+        ? (int) get_user_meta($userId, 'cta_last_consulted_hunt', true)
+        : 0;
+    if ($stored === $huntId) {
+        return;
+    }
+
+    update_user_meta($userId, 'cta_last_consulted_hunt', $huntId);
+}
+
+/**
+ * Hunt shown in the top bar. Profile and archives reuse the last opened hunt.
+ */
+function cta_shell_header_hunt_id(): int
+{
+    if (cta_shell_is_hunt_context()) {
+        return cta_shell_current_hunt_id();
+    }
+    if (cta_shell_is_profile_context() || cta_shell_is_archives_page()) {
+        return cta_shell_remembered_hunt_id();
+    }
+
+    return 0;
+}
+
 function cta_shell_current_hunt_id(): int
 {
     if (function_exists('is_singular') && is_singular('chasse') && function_exists('get_queried_object_id')) {
@@ -1422,6 +1524,7 @@ function cta_shell_guard_archives_page(mixed $unused = null): void
     exit;
 }
 add_action('template_redirect', 'cta_shell_guard_archives_page', 0);
+add_action('template_redirect', 'cta_shell_remember_consulted_hunt', 20);
 
 /**
  * Serves the placeholder template for virtual shell pages.

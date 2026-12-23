@@ -30,12 +30,20 @@ if ($logged_in) {
 $home = function_exists('home_url') ? home_url('/') : '/';
 $login_url = function_exists('wp_login_url') ? wp_login_url($home) : $home;
 $in_hunt = function_exists('cta_shell_is_hunt_context') && cta_shell_is_hunt_context();
-$hunt_id = $in_hunt && function_exists('cta_shell_current_hunt_id')
-    ? cta_shell_current_hunt_id()
-    : 0;
+$hunt_id = function_exists('cta_shell_header_hunt_id')
+    ? cta_shell_header_hunt_id()
+    : ($in_hunt && function_exists('cta_shell_current_hunt_id') ? cta_shell_current_hunt_id() : 0);
+$on_archives = function_exists('cta_shell_is_archives_page') && cta_shell_is_archives_page();
 $hunt_title = $hunt_id > 0 && function_exists('get_the_title')
     ? (string) get_the_title($hunt_id)
     : '';
+$hunt_url = '';
+if ($hunt_id > 0 && function_exists('cta_get_hunt_page_url')) {
+    $hunt_url = cta_get_hunt_page_url($hunt_id);
+} elseif ($hunt_id > 0 && function_exists('get_permalink')) {
+    $permalink = get_permalink($hunt_id);
+    $hunt_url = is_string($permalink) ? $permalink : '';
+}
 $switcher = [
     'visible' => false,
     'hunts' => [],
@@ -43,7 +51,8 @@ $switcher = [
 ];
 if (
     $logged_in
-    && $in_hunt
+    && $hunt_id > 0
+    && !$on_archives
     && function_exists('cat_hunt_switcher_state')
 ) {
     $switcher = cat_hunt_switcher_state((int) $current_user->ID, $hunt_id);
@@ -90,7 +99,7 @@ $icon_markup = $hunt_id > 0 && function_exists('cta_shell_hunt_icon_markup')
         </div>
     </div>
     <div class="app-topbar__hunt">
-        <?php if ($in_hunt && $hunt_id > 0) : ?>
+        <?php if ($hunt_id > 0) : ?>
             <?php if (!empty($switcher['visible'])) : ?>
                 <button
                     type="button"
@@ -140,7 +149,11 @@ $icon_markup = $hunt_id > 0 && function_exists('cta_shell_hunt_icon_markup')
                     ?>
                 </span>
             <?php endif; ?>
-            <?php if ($hunt_title !== '') : ?>
+            <?php if ($hunt_title !== '' && $hunt_url !== '') : ?>
+                <a class="app-topbar__hunt-title" href="<?php echo esc_url($hunt_url); ?>">
+                    <?php echo esc_html($hunt_title); ?>
+                </a>
+            <?php elseif ($hunt_title !== '') : ?>
                 <span class="app-topbar__hunt-title"><?php echo esc_html($hunt_title); ?></span>
             <?php endif; ?>
         <?php endif; ?>
