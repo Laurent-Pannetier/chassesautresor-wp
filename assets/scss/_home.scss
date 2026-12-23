@@ -49,14 +49,14 @@ body.accueil-fullscreen {
 
 .home.cat-single-hunt.has-hero .hero-overlay,
 .single-chasse.cat-single-hunt.has-hero .hero-overlay {
-    --hero-focus: 74% 25%;
+    --hero-focus: 82% 0%;
     position: relative;
     flex: 1 1 auto;
     align-items: center;
     justify-content: flex-end;
     height: auto;
     min-height: calc(100svh - var(--shell-topbar-height));
-    padding: 1.5rem 1.25rem 1.75rem;
+    padding: 1.5rem 1.25rem 4.75rem;
     border-radius: 0;
     background-color: #060a1f;
     background-position: var(--hero-focus);
@@ -179,6 +179,22 @@ body.admin-bar.single-chasse.cat-single-hunt.has-hero .hero-overlay {
         margin-left: 0;
         margin-right: 0;
         text-align: left;
+    }
+}
+
+@media (--bp-wide) and (min-aspect-ratio: 4/3) {
+    .home.cat-single-hunt.has-hero .hero-overlay,
+    .single-chasse.cat-single-hunt.has-hero .hero-overlay {
+        --hero-focus: 56% 0%;
+        align-items: flex-start;
+        justify-content: flex-end;
+        padding: 2.5rem 3rem 3.25rem;
+    }
+
+    .home.cat-single-hunt.has-hero .hero-overlay::before,
+    .single-chasse.cat-single-hunt.has-hero .hero-overlay::before {
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 34%);
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 34%);
     }
 }
 

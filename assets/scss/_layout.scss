@@ -163,6 +163,7 @@ header.site-header {
   height: 60px;
   background: linear-gradient(to bottom, transparent, var(--color-background));
   z-index: 10;
+  pointer-events: none;
 }
 .has-hero .hero-overlay {
   display: flex;
