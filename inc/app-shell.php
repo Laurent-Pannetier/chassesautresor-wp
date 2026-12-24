@@ -817,11 +817,7 @@ function cta_shell_render_hunt_banner_photo(int $huntId, string $alt): void
     $source = cta_shell_hunt_banner_image_source($huntId);
     $mime = (string) ($source['mime'] ?? '');
     if (cta_shell_attachment_is_video($mime, (string) $source['url'])) {
-        $poster = (string) cta_shell_hunt_image_source($huntId)['url'];
-        if ($poster === $source['url']) {
-            $poster = '';
-        }
-        $html = cta_shell_hunt_banner_video_markup((string) $source['url'], $poster);
+        $html = cta_shell_hunt_banner_video_markup((string) $source['url'], '');
     } else {
         $html = cta_shell_hunt_banner_photo_markup($source['id'], $source['url'], $alt);
     }

@@ -57,6 +57,10 @@ $description = (string) ($huntInfo['description'] ?? '');
 $cta = function_exists('cta_get_primary_hunt_cta')
     ? cta_get_primary_hunt_cta($featuredId, $userId)
     : ['cta_html' => '', 'cta_message' => '', 'type' => ''];
+$finalCtaHtml = (string) ($cta['cta_html'] ?? '');
+if ($finalCtaHtml !== '' && function_exists('cat_prepare_homepage_hero_cta')) {
+    $finalCtaHtml = cat_prepare_homepage_hero_cta($finalCtaHtml);
+}
 $engagementError = isset($_GET['erreur'])
     ? sanitize_text_field(wp_unslash((string) $_GET['erreur']))
     : '';
@@ -240,7 +244,7 @@ $isDemoMode = function_exists('cat_is_demo_mode') && cat_is_demo_mode();
                 <?php esc_html_e('Votre prochaine découverte commence ici.', 'chassesautresor-com'); ?>
             </h2>
             <div class="single-hunt-home__actions single-hunt-home__actions--centered">
-                <?php echo $cta['cta_html'] ?? ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                <?php echo $finalCtaHtml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
             </div>
         </div>
     </section>

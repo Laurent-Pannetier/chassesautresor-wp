@@ -916,6 +916,20 @@ body.admin-bar.single-chasse.cat-single-hunt.has-hero .hero-overlay {
     justify-content: center;
 }
 
+.single-hunt-home__final-cta .bouton-cta:not(:disabled) {
+    margin-top: 0;
+    min-width: min(17rem, 100%);
+    min-height: 3.35rem;
+    padding: 0.75rem 1.6rem;
+    border-radius: 999px;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.single-hunt-home__final-cta .hero-cta__arrow {
+    margin-left: 0.45rem;
+}
+
 .single-hunt-home--empty {
     min-height: 50vh;
 }

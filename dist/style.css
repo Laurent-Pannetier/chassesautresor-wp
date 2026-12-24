@@ -12342,6 +12342,20 @@ body.admin-bar.single-chasse.cat-single-hunt.has-hero .hero-overlay {
   justify-content: center;
 }
 
+.single-hunt-home__final-cta .bouton-cta:not(:disabled) {
+  margin-top: 0;
+  min-width: min(17rem, 100%);
+  min-height: 3.35rem;
+  padding: 0.75rem 1.6rem;
+  border-radius: 999px;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.single-hunt-home__final-cta .hero-cta__arrow {
+  margin-left: 0.45rem;
+}
+
 .single-hunt-home--empty {
   min-height: 50vh;
 }
@@ -13135,7 +13149,6 @@ header.site-header {
   top: 0;
   left: 0;
   width: 100%;
-  background-image: url(...);
   background-size: cover;
   z-index: 10;
 }
@@ -17741,6 +17754,29 @@ img.avatar-pirate {
   box-shadow: var(--shell-shadow);
   transform: translateX(-105%);
   transition: transform 0.2s ease;
+  scrollbar-width: thin;
+  scrollbar-color: #3a4556 var(--shell-sidebar);
+}
+
+.app-sidebar::-webkit-scrollbar {
+  width: 0.5rem;
+}
+
+.app-sidebar::-webkit-scrollbar-track {
+  background: var(--shell-sidebar);
+}
+
+.app-sidebar::-webkit-scrollbar-thumb {
+  background: #3a4556;
+  border-radius: 999px;
+}
+
+html[data-theme=day] .app-sidebar {
+  scrollbar-color: #8b97a8 var(--shell-sidebar);
+}
+
+html[data-theme=day] .app-sidebar::-webkit-scrollbar-thumb {
+  background: #8b97a8;
 }
 
 .app-shell.is-nav-open .app-sidebar {

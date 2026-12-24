@@ -611,6 +611,29 @@ img.avatar-pirate {
   box-shadow: var(--shell-shadow);
   transform: translateX(-105%);
   transition: transform 0.2s ease;
+  scrollbar-width: thin;
+  scrollbar-color: #3a4556 var(--shell-sidebar);
+}
+
+.app-sidebar::-webkit-scrollbar {
+  width: 0.5rem;
+}
+
+.app-sidebar::-webkit-scrollbar-track {
+  background: var(--shell-sidebar);
+}
+
+.app-sidebar::-webkit-scrollbar-thumb {
+  background: #3a4556;
+  border-radius: 999px;
+}
+
+html[data-theme="day"] .app-sidebar {
+  scrollbar-color: #8b97a8 var(--shell-sidebar);
+}
+
+html[data-theme="day"] .app-sidebar::-webkit-scrollbar-thumb {
+  background: #8b97a8;
 }
 
 .app-shell.is-nav-open .app-sidebar {
