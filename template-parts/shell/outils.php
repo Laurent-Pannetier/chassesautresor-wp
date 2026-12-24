@@ -73,16 +73,7 @@ $fixture_total = class_exists(ChassesAuTresor\Core\Admin\StatisticsFixtureServic
     ? ChassesAuTresor\Core\Admin\StatisticsFixtureService::PLAYER_COUNT
     : 48;
 
-$protection = '';
-if (
-    $is_admin
-    && $is_development
-    && class_exists(ChassesAuTresor\Core\Messages\AccountToolsRenderer::class)
-) {
-    $tools_renderer = new ChassesAuTresor\Core\Messages\AccountToolsRenderer();
-    $protection = $tools_renderer->renderProtectionCard();
-}
-$show_development = $is_development && ($can_reset || $can_reset_riddle || $can_seed || $protection !== '');
+$show_development = $is_development && ($can_reset || $can_reset_riddle || $can_seed);
 $show_disabled = $is_admin;
 ?>
 <div class="myaccount-layout">
@@ -352,9 +343,6 @@ $show_disabled = $is_admin;
                                 </button>
                             </div>
                         </div>
-                    <?php endif; ?>
-                    <?php if ($protection !== '') : ?>
-                        <?php echo $protection; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                     <?php endif; ?>
                 </div>
             </section>

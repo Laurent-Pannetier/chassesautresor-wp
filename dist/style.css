@@ -15339,8 +15339,6 @@ body.woocommerce h2 {
   cursor: not-allowed;
 }
 
-.site-protection-card .stats-content,
-.site-protection-card .dashboard-card-content,
 .hunt-banner-sphere-card .dashboard-card-content {
   display: flex;
   align-items: center;

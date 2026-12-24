@@ -312,37 +312,6 @@ function charger_script_developpement_card() {
 }
 add_action('wp_enqueue_scripts', 'charger_script_developpement_card');
 
-function charger_script_site_protection_card() {
-    $development = function_exists('cat_is_development_mode') && cat_is_development_mode();
-    $on_outils = function_exists('cta_shell_request_slug')
-        && cta_shell_request_slug() === 'outils'
-        && current_user_can('administrator')
-        && $development;
-    if ($on_outils || (
-        $development
-        && preg_match('#^/mon-compte(?:/|$|\\?)#', $_SERVER['REQUEST_URI'] ?? '')
-    )) {
-        wp_enqueue_script(
-            'site-protection-card',
-            get_stylesheet_directory_uri() . '/assets/js/site-protection-card.js',
-            [],
-            filemtime(get_stylesheet_directory() . '/assets/js/site-protection-card.js'),
-            true
-        );
-        wp_localize_script(
-            'site-protection-card',
-            'siteProtectionCard',
-            [
-                'ajax_url'    => admin_url('admin-ajax.php'),
-                'nonce'       => wp_create_nonce('cta_site_protection'),
-                'activated'   => __('Activé', 'chassesautresor-com'),
-                'deactivated' => __('Désactivé', 'chassesautresor-com'),
-            ]
-        );
-    }
-}
-add_action('wp_enqueue_scripts', 'charger_script_site_protection_card');
-
 /**
  * Loads the home-banner sphere switch on the administrator tools page only.
  */
