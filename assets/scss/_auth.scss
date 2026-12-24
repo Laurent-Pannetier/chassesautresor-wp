@@ -234,6 +234,10 @@ body.auth-gate {
   margin: 0;
 }
 
+.auth-turnstile {
+  min-height: 4.1rem;
+}
+
 .auth-field {
   display: grid;
   gap: 0.35rem;

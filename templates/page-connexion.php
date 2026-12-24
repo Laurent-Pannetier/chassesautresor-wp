@@ -229,6 +229,17 @@ $showSocialConfirm = str_starts_with((string) ($auth['info'] ?? ''), 'social_');
                             <input type="checkbox" name="cgu" value="1" required>
                             <span><?php cta_auth_terms_html($privacyUrl); ?></span>
                         </label>
+                        <?php
+                        $turnstileSiteKey = function_exists('cat_turnstile_site_key')
+                            ? cat_turnstile_site_key()
+                            : '';
+                        if ($turnstileSiteKey !== '') :
+                            ?>
+                            <div
+                                class="cf-turnstile auth-turnstile"
+                                data-sitekey="<?php echo esc_attr($turnstileSiteKey); ?>"
+                            ></div>
+                        <?php endif; ?>
                         <button class="auth-submit" type="submit">
                             <?php esc_html_e('Créer le compte', 'chassesautresor-com'); ?>
                         </button>

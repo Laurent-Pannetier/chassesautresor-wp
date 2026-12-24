@@ -102,17 +102,31 @@ function cta_auth_screen_assets(): void
 
     $relative = '/assets/js/auth-screen.js';
     $path = get_stylesheet_directory() . $relative;
-    if (!is_readable($path)) {
+    if (is_readable($path)) {
+        wp_enqueue_script(
+            'cta-auth-screen',
+            get_stylesheet_directory_uri() . $relative,
+            [],
+            (string) filemtime($path),
+            true
+        );
+    }
+
+    $view = isset($_GET['vue']) ? sanitize_key((string) wp_unslash($_GET['vue'])) : 'login';
+    $siteKey = function_exists('cat_turnstile_site_key') ? cat_turnstile_site_key() : '';
+    if ($view !== 'inscription' || $siteKey === '') {
         return;
     }
 
     wp_enqueue_script(
-        'cta-auth-screen',
-        get_stylesheet_directory_uri() . $relative,
+        'cta-turnstile',
+        'https://challenges.cloudflare.com/turnstile/v0/api.js',
         [],
-        (string) filemtime($path),
+        null,
         true
     );
+    wp_script_add_data('cta-turnstile', 'async', true);
+    wp_script_add_data('cta-turnstile', 'defer', true);
 }
 add_action('wp_enqueue_scripts', 'cta_auth_screen_assets');
 
