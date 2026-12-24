@@ -361,14 +361,6 @@ $show_disabled = $is_admin;
                             'chassesautresor-com'
                         )
                     );
-                    myaccount_render_dashboard_placeholder(
-                        __('Taux de conversion', 'chassesautresor-com'),
-                        __('Inactif pour le moment.', 'chassesautresor-com')
-                    );
-                    myaccount_render_dashboard_placeholder(
-                        __('ACF', 'chassesautresor-com'),
-                        __('Inactif pour le moment.', 'chassesautresor-com')
-                    );
                     ?>
                 </div>
             </section>

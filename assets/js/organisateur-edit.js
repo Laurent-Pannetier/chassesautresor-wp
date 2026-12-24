@@ -14,7 +14,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (typeof initChampImage === 'function') initChampImage(bloc);
     } else if (
       champ === 'liens_publics'
-      || champ === 'coordonnees_bancaires'
       || bloc.querySelector('.champ-texte-editeur')
     ) {
       return;
@@ -87,31 +86,3 @@ window.mettreAJourCarteAjoutChasse = function () {
   }
 };
 
-// 🔄 Met à jour l'état (active/désactivée) de la carte de conversion
-window.mettreAJourCarteConversion = function () {
-  const carte = document.querySelector('.dashboard-card[data-stat="conversion"]');
-  if (!carte) return;
-
-  fetch('/wp-admin/admin-ajax.php', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      action: 'conversion_modal_content',
-      nonce: (window.organisateurData && organisateurData.conversionNonce)
-        || (window.ConversionModalAjax && ConversionModalAjax.nonce)
-        || (window.ConversionHistoryAjax && ConversionHistoryAjax.nonce)
-        || '',
-    }),
-  })
-    .then(res => res.json())
-    .then(res => {
-      if (!res.success) return;
-      const access = res.data?.access;
-      if (access) {
-        carte.classList.remove('disabled');
-      } else {
-        carte.classList.add('disabled');
-      }
-    })
-    .catch(() => {});
-};

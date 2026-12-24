@@ -14,12 +14,6 @@ if (!is_numeric($organisateur_id)) return;
 $liens_actifs = organisateur_get_liens_actifs($organisateur_id);
 $nb_liens     = count($liens_actifs);
 
-$iban  = get_field('iban', $organisateur_id);
-$bic   = get_field('bic', $organisateur_id);
-$iban_vide = empty($iban);
-$bic_vide  = empty($bic);
-$classe_vide_coordonnees = ($iban_vide || $bic_vide) ? 'champ-vide' : '';
-
 $base_url = get_permalink($organisateur_id);
 $est_contact = (strpos($_SERVER['REQUEST_URI'], '/contact') !== false);
 

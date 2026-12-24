@@ -5954,27 +5954,20 @@ body.shell-edition .champ-images-editeur .acf-hide-label > .acf-label {
 }
 
 body.shell-edition .champ-recompense-editeur,
-body.shell-edition .champ-liens-editeur,
-body.shell-edition .champ-coordonnees-editeur {
+body.shell-edition .champ-liens-editeur {
   width: 100%;
   margin-top: 0.75rem;
 }
 
-body.shell-edition .champ-recompense-editeur,
-body.shell-edition .champ-coordonnees-editeur {
+body.shell-edition .champ-recompense-editeur {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
-body.shell-edition .champ-coordonnees-editeur[hidden] {
-  display: none;
-}
-
 body.shell-edition .champ-recompense-editeur input,
 body.shell-edition .champ-recompense-editeur textarea,
-body.shell-edition .champ-liens-editeur input,
-body.shell-edition .champ-coordonnees-editeur input {
+body.shell-edition .champ-liens-editeur input {
   width: 100%;
 }
 
@@ -7161,26 +7154,6 @@ body.shell-edition .edition-tab.active:focus-visible {
   width: auto;
 }
 
-/* 📌 Actions de conversion en ligne */
-.liste-paiements .js-update-request {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  width: 100%;
-}
-
-.liste-paiements .js-update-request select {
-  flex: 0 0 auto;
-  width: auto;
-  font-size: 0.875rem;
-}
-
-.liste-paiements .js-update-request button {
-  flex: 0 0 auto;
-  padding: 2px 6px;
-}
-
 /* ========== ⚠️ ADMINISTRATION ACTIONS ========== */
 .edition-panel-footer {
   display: flex;
@@ -7244,47 +7217,6 @@ body.shell-edition .edition-tab.active:focus-visible {
   border-color: var(--color-editor-accent);
 }
 
-/* 📌 Toggle de l'historique de conversion */
-.conversion-history .conversion-history-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0 6px;
-  height: 24px;
-}
-
-.conversion-history .conversion-history-toggle::before {
-  content: "▶"; /* triangle right */
-  font-size: 0.875rem;
-  line-height: 1;
-}
-
-.conversion-history .conversion-history-toggle[aria-expanded=true]::before {
-  content: "▼"; /* triangle down */
-}
-
-.conversion-history .conversion-history-toggle-text {
-  font-size: 0.875rem;
-  line-height: 1;
-}
-
-/* 🔄 Loading spinner for conversion history */
-.conversion-history-loading {
-  display: none;
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--color-editor-border);
-  border-top-color: var(--color-editor-accent);
-  border-radius: 50%;
-  animation: conversion-history-spin 0.6s linear infinite;
-  margin-left: 0.5rem;
-}
-
-@keyframes conversion-history-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 /* Overlay indice */
 .indice-modal-overlay,
 .solution-modal-overlay {
@@ -10400,17 +10332,6 @@ header .points-link:hover {
   color: var(--color-editor-text-muted);
 }
 
-.conversion-rate-badge {
-  display: inline-block;
-  font-size: 0.75rem;
-  background-color: var(--color-white);
-  color: var(--color-editor-heading);
-  border: 1px solid var(--color-editor-text-muted);
-  padding: 2px 6px;
-  border-radius: 4px;
-  margin-bottom: 12px;
-}
-
 .modal-top-icon {
   display: block;
   font-size: 40px;
@@ -10421,21 +10342,6 @@ header .points-link:hover {
 .modal-title,
 .modal-description {
   text-align: center;
-}
-
-.conversion-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.conversion-row label {
-  margin: 0;
-}
-
-.conversion-row input[type=number] {
-  width: 80px;
 }
 
 .modal-actions {
@@ -10517,22 +10423,6 @@ header .points-link:hover {
 
 .points-modal button:hover {
   background-color: var(--color-editor-button-hover);
-}
-
-.points-modal .conversion-equivalent {
-  margin-top: var(--space-xs);
-}
-
-.points-modal .conversion-equivalent .label {
-  font-size: 0.875rem;
-  color: var(--color-editor-text-muted);
-}
-
-.points-modal .conversion-equivalent .amount {
-  display: block;
-  font-size: 2rem;
-  font-weight: 700;
-  color: var(--color-editor-heading);
 }
 
 .points-modal .points-feedback {
@@ -15020,33 +14910,6 @@ body #primary {
   list-style: disc;
 }
 
-/* tuile Taux de Conversion admin */
-/* 📌 Overlay pour bloquer la tuile par défaut */
-.overlay-taux {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.5); /* Assombrissement */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 10px;
-}
-
-.message-bloque {
-  background: rgba(255, 0, 0, 0.8); /* Fond rouge semi-transparent */
-  color: var(--color-white);
-  font-size: 14px;
-  padding: 8px 12px;
-  border-radius: 5px;
-  box-shadow: 0px 0px 8px rgba(255, 0, 0, 0.5);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  max-width: 80%;
-}
-
 /* tuile gestion des points */
 /* 📌 Ligne d'entrée utilisateur + action */
 .gestion-points-ligne {
@@ -15123,11 +14986,6 @@ body #primary {
   width: auto;
 }
 
-.conversion-history .points-history-pager .etiquette,
-.conversion-history .points-history-pager .pager-info {
-  color: var(--color-text-fond-clair);
-}
-
 .stats-header {
   display: flex;
   align-items: center;
@@ -15160,31 +15018,6 @@ body #primary {
 
 .table-organisateurs td[data-col=etat] .required {
   margin-left: var(--space-xxs);
-}
-
-/* 📌 Toggle d'historique de conversion */
-.conversion-history .conversion-history-toggle {
-  color: var(--color-text-fond-clair);
-}
-
-/* 📌 Actions de conversion en ligne */
-.liste-paiements .js-update-request {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  width: 100%;
-}
-
-.liste-paiements .js-update-request select {
-  flex: 0 0 auto;
-  width: auto;
-  font-size: 0.875rem;
-}
-
-.liste-paiements .js-update-request button {
-  flex: 0 0 auto;
-  padding: 2px 6px;
 }
 
 /* Tablette : 2 colonnes */

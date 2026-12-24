@@ -28,8 +28,6 @@ $nom_organisateur = get_the_title($organisateur_id);
 $site_internet = get_field('communication_site_internet', $organisateur_id);
 $reseaux_sociaux = get_field('communication_reseaux_sociaux', $organisateur_id);
 $statut_organisateur = get_post_status($organisateur_id);
-$iban = get_field('iban', $organisateur_id);
-$bic  = get_field('bic', $organisateur_id);
 
 // Vérification si l'organisateur a une description publique remplie
 $description = get_field('description_longue', $organisateur_id);

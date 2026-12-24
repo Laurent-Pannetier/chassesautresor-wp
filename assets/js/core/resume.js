@@ -18,12 +18,6 @@ window.mettreAJourResumeInfos = function () {
         estRempli = valeurTitre && valeurTitre !== titreParDefaut;
       }
 
-      if (champ === 'coordonnees_bancaires') {
-        const iban = document.getElementById('champ-iban')?.value.trim();
-        const bic = document.getElementById('champ-bic')?.value.trim();
-        estRempli = !!(iban && bic);
-      }
-
       if (champ === 'liens_publics') {
         const ul = bloc?.querySelector('.liste-liens-publics');
         // ➕ Ajout d'une condition fallback sur le dataset ou la classe
@@ -215,7 +209,6 @@ window.onChampSimpleMisAJour = function (champ, postId, valeur, cpt, extra) {
       'logo',
       'logo_organisateur',
       'email_contact',
-      'coordonnees_bancaires',
       'liens_publics'
     ];
     if (champsResume.includes(champ) && typeof window.mettreAJourResumeInfos === 'function') {

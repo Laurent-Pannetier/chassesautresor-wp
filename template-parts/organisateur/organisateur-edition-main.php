@@ -26,13 +26,6 @@ $reseaux      = get_field('reseaux_sociaux', $organisateur_id);
 $site         = get_field('lien_site_web', $organisateur_id);
 $email_contact = get_field('profil_public_email_contact', $organisateur_id);
 
-$iban = get_field('iban', $organisateur_id);
-$bic  = get_field('bic', $organisateur_id);
-$coordonnees_vides = empty($iban) && empty($bic);
-
-$conversion_access   = verifier_acces_conversion(get_current_user_id());
-$conversion_disabled = $conversion_access !== true;
-
 $liens_publics = get_field('liens_publics', $organisateur_id); // ← manquant !
 $liens_publics = is_array($liens_publics) ? array_filter($liens_publics, function ($entree) {
     $type_raw = $entree['type_de_lien'] ?? null;
@@ -41,11 +34,6 @@ $liens_publics = is_array($liens_publics) ? array_filter($liens_publics, functio
 
     return is_string($type) && trim($type) !== '' && is_string($url) && trim($url) !== '';
 }) : [];
-
-
-if (function_exists('charger_script_conversion')) {
-    charger_script_conversion(true);
-}
 
 
 $peut_editer_titre = champ_est_editable('post_title', $organisateur_id);
@@ -405,89 +393,7 @@ $is_complete = (
               <h3><?php esc_html_e('Points', 'chassesautresor-com'); ?></h3>
               <p class="stat-value"><?php echo esc_html($user_points); ?></p>
             </div>
-            <div class="dashboard-card<?php echo $conversion_disabled ? ' disabled' : ''; ?>" data-stat="conversion">
-              <i class="fa-solid fa-right-left" aria-hidden="true"></i>
-              <h3>Conversion</h3>
-              <button
-                type="button"
-                id="open-conversion-modal"
-                class="stat-value"
-              >
-                <?php esc_html_e('Convertir', 'chassesautresor-com'); ?>
-              </button>
-            </div>
-            <div class="dashboard-card champ-organisateur" data-stat="bank-details"
-              data-champ="coordonnees_bancaires"
-              data-cpt="organisateur"
-              data-post-id="<?= esc_attr($organisateur_id); ?>">
-              <i class="fa-solid fa-building-columns" aria-hidden="true"></i>
-              <h3>
-                <?= esc_html__('Coordonnées bancaires', 'chassesautresor-com'); ?>
-                <?php
-                get_template_part(
-                    'template-parts/common/help-icon',
-                    null,
-                    [
-                        'aria_label' => __('Informations sur les coordonnées bancaires', 'chassesautresor-com'),
-                        'classes'    => 'stat-help',
-                        'variant'    => 'aide-small',
-                        'title'      => __('Coordonnées bancaires', 'chassesautresor-com'),
-                        'message'    => __('Ces informations sont nécessaires uniquement pour vous verser les gains issus de la conversion de vos points en euros. Nous ne prélevons jamais d\'argent.', 'chassesautresor-com'),
-                    ]
-                );
-                ?>
-              </h3>
-              <?php if ($peut_editer) : ?>
-                <?php
-                  $bank_label = $coordonnees_vides
-                    ? __('Ajouter', 'chassesautresor-com')
-                    : __('Éditer', 'chassesautresor-com');
-                  $bank_aria = $coordonnees_vides
-                    ? __('Ajouter des coordonnées bancaires', 'chassesautresor-com')
-                    : __('Modifier les coordonnées bancaires', 'chassesautresor-com');
-                ?>
-                <button
-                  type="button"
-                  id="ouvrir-coordonnees"
-                  class="stat-value champ-modifier"
-                  aria-expanded="false"
-                  aria-label="<?php echo esc_attr($bank_aria); ?>"
-                  data-champ="coordonnees_bancaires"
-                  data-cpt="organisateur"
-                  data-post-id="<?php echo esc_attr($organisateur_id); ?>"
-                  data-label-add="<?php esc_attr_e('Ajouter', 'chassesautresor-com'); ?>"
-                  data-label-edit="<?php esc_attr_e('Éditer', 'chassesautresor-com'); ?>"
-                  data-aria-add="<?php esc_attr_e('Ajouter des coordonnées bancaires', 'chassesautresor-com'); ?>"
-                  data-aria-edit="<?php esc_attr_e('Modifier les coordonnées bancaires', 'chassesautresor-com'); ?>"
-                ><?php echo esc_html($bank_label); ?></button>
-                <div class="champ-coordonnees-editeur" hidden>
-                  <label for="champ-iban"><?php esc_html_e('IBAN', 'chassesautresor-com'); ?></label>
-                  <input
-                    type="text"
-                    id="champ-iban"
-                    name="iban"
-                    class="champ-input"
-                    placeholder="FR..."
-                    value="<?= esc_attr((string) $iban); ?>"
-                    autocomplete="off"
-                  />
-                  <div id="feedback-iban" class="champ-feedback"></div>
-                  <label for="champ-bic"><?php esc_html_e('BIC', 'chassesautresor-com'); ?></label>
-                  <input
-                    type="text"
-                    id="champ-bic"
-                    name="bic"
-                    class="champ-input"
-                    placeholder="XXXXXX..."
-                    value="<?= esc_attr((string) $bic); ?>"
-                    autocomplete="off"
-                  />
-                  <div id="feedback-bic" class="champ-feedback"></div>
-                </div>
-              <?php endif; ?>
-            </div>
           </div>
-          <?php echo render_conversion_history((int) $current_user->ID); ?>
           <?php echo render_points_history_table((int) $current_user->ID); ?>
         </div> <!-- .edition-panel-body -->
     </div>
@@ -520,7 +426,4 @@ $is_complete = (
 
     <div class="edition-panel-footer"></div>
   </section>
-<?php endif; ?>
-<?php if ($peut_editer) : ?>
-  <?php get_template_part('template-parts/modals/modal-conversion'); ?>
 <?php endif; ?>

@@ -364,27 +364,13 @@ require_once __DIR__ . '/../inc/user-functions.php';
 
 class MyAccountMessagesTest extends TestCase
 {
-    public function test_conversion_request_message_contains_link(): void
+    public function test_conversion_request_messages_are_removed(): void
     {
         $output = myaccount_get_important_messages();
 
-        $this->assertStringContainsString('<a', $output);
-        $this->assertStringContainsString(
-            'https://example.com/outils/?organisateur=99&section=revenus',
-            $output
-        );
-        $this->assertStringContainsString('demande de conversion', $output);
-    }
-
-    public function test_admin_conversion_request_message_has_no_points_link(): void
-    {
-        $output = myaccount_get_important_messages();
-        $this->assertStringContainsString(
-            'Des demandes de conversion sont en attente de traitement.',
-            $output
-        );
+        $this->assertStringNotContainsString('demande de conversion', $output);
         $this->assertStringNotContainsString(
-            'https://example.com/mon-compte/?section=points',
+            'Des demandes de conversion sont en attente de traitement.',
             $output
         );
     }

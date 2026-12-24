@@ -606,9 +606,6 @@
 .fa-lightbulb::before {
   content: "\f0eb"; }
 
-.fa-circle-exclamation::before {
-  content: "\f06a"; }
-
 .fa-lock::before {
   content: "\f023"; }
 
@@ -645,9 +642,6 @@
 .fa-angles-right::before {
   content: "\f101"; }
 
-.fa-euro-sign::before {
-  content: "\f153"; }
-
 .fa-circle-check::before {
   content: "\f058"; }
 
@@ -659,9 +653,6 @@
 
 .fa-up-down-left-right::before {
   content: "\f0b2"; }
-
-.fa-tools::before {
-  content: "\f7d9"; }
 
 .fa-circle::before {
   content: "\f111"; }
@@ -700,9 +691,6 @@
   content: "\f254"; }
 
 .fa-circle-info::before {
-  content: "\f05a"; }
-
-.fa-info-circle::before {
   content: "\f05a"; }
 
 .fa-landmark::before {
@@ -786,17 +774,11 @@
 .fa-angle-left::before {
   content: "\f104"; }
 
-.fa-right-left::before {
-  content: "\f362"; }
-
 .fa-paper-plane::before {
   content: "\f1d8"; }
 
 .fa-exclamation::before {
   content: "\21"; }
-
-.fa-building-columns::before {
-  content: "\f19c"; }
 
 .fa-discord:before {
   content: "\f392"; }
