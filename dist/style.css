@@ -15339,18 +15339,6 @@ body.woocommerce h2 {
   cursor: not-allowed;
 }
 
-.hunt-banner-sphere-card .dashboard-card-content {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.hunt-banner-sphere-card__note {
-  flex-basis: 100%;
-  margin: 0;
-}
-
 .myaccount-riddle-stats-list {
   list-style: none;
   margin: 0;
@@ -18228,80 +18216,8 @@ html[data-theme=day] .app-sidebar::-webkit-scrollbar-thumb {
     min-height: 250px;
   }
 }
-.hunt-banner__sphere,
 .hunt-banner__frame {
   height: var(--hunt-banner-height);
-}
-
-.hunt-banner__sphere {
-  position: relative;
-  background: radial-gradient(circle at 50% 46%, var(--shell-accent-soft), transparent 28rem), var(--shell-bg);
-}
-
-.hunt-banner__sphere::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  left: var(--hunt-sphere-x, 50%);
-  bottom: 5%;
-  width: var(--hunt-sphere-shadow, 28%);
-  height: 7%;
-  min-height: 0.55rem;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.4) 46%, transparent 70%), radial-gradient(ellipse at center, transparent 42%, rgba(231, 238, 246, 0.16) 64%, transparent 78%);
-  opacity: 0;
-  transform: translateX(-50%);
-  filter: blur(7px);
-  pointer-events: none;
-}
-
-html[data-theme=day] .hunt-banner__sphere::after {
-  background: radial-gradient(ellipse at center, rgba(21, 32, 51, 0.42) 0%, rgba(21, 32, 51, 0.16) 50%, transparent 74%);
-}
-
-.hunt-banner__canvas {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.hunt-banner__fallback {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  -o-object-fit: cover;
-     object-fit: cover;
-}
-
-.hunt-banner__sphere.is-ready .hunt-banner__canvas,
-.hunt-banner__sphere.is-ready::after {
-  opacity: 1;
-}
-
-.hunt-banner__sphere.is-pending .hunt-banner__fallback,
-.hunt-banner__sphere.is-ready .hunt-banner__fallback {
-  visibility: hidden;
-}
-
-.hunt-banner__sphere.is-fallback .hunt-banner__canvas {
-  display: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .hunt-banner__canvas,
-  .hunt-banner__sphere::after {
-    transition: opacity 0.35s ease;
-  }
-}
-.hunt-banner__frame {
   overflow: hidden;
 }
 

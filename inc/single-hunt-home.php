@@ -683,7 +683,7 @@ function cat_render_hunt_upcoming_notice(int $huntId): void
 }
 
 /**
- * Demo strip under the home sphere. The player's engagement stays in place.
+ * Demo strip under the home banner. The player's engagement stays in place.
  */
 function cat_render_demo_player_progress_reset(): void
 {

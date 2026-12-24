@@ -354,10 +354,6 @@ $show_disabled = $is_admin;
                 </h2>
                 <div class="dashboard-grid">
                     <?php
-                    if (function_exists('cta_shell_render_hunt_sphere_switch')) {
-                        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-                        echo cta_shell_render_hunt_sphere_switch();
-                    }
                     myaccount_render_dashboard_placeholder(
                         __('Points', 'chassesautresor-com'),
                         __(

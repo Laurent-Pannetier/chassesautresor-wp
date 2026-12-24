@@ -490,26 +490,6 @@ function cta_shell_close(): void
 }
 
 /**
- * Option that turns the rolling home-banner sphere on. Off is the normal mode.
- */
-function cta_shell_hunt_sphere_option(): string
-{
-    return 'cta_hunt_banner_sphere_enabled';
-}
-
-/**
- * The sphere is opt-in. Absent or any value other than "1" keeps the still image.
- */
-function cta_shell_hunt_sphere_enabled(): bool
-{
-    if (!function_exists('get_option')) {
-        return false;
-    }
-
-    return (string) get_option(cta_shell_hunt_sphere_option(), '0') === '1';
-}
-
-/**
  * Reads an ACF image or file value into an attachment source.
  *
  * @param mixed $imageData
@@ -603,7 +583,7 @@ function cta_shell_image_source_is_empty(array $source): bool
 }
 
 /**
- * Hunt visual used by the login screen, the cards and the sphere texture.
+ * Hunt visual used by the login screen and the cards.
  *
  * @return array{id:int,url:string}
  */
@@ -652,7 +632,7 @@ function cta_shell_hunt_banner_image_source(int $huntId): array
 }
 
 /**
- * Direct image URL for the sphere texture. WebP is preferred when Imagify has one.
+ * Direct hunt image URL. WebP is preferred when Imagify has one.
  */
 function cta_shell_hunt_image_url(int $huntId): string
 {
@@ -665,34 +645,6 @@ function cta_shell_hunt_image_url(int $huntId): string
     }
 
     return $image;
-}
-
-/**
- * Loads the rolling hunt sphere used by the home banner.
- */
-function cta_shell_enqueue_hunt_sphere(): void
-{
-    if (
-        !function_exists('wp_enqueue_script')
-        || !function_exists('get_stylesheet_directory')
-        || !function_exists('get_stylesheet_directory_uri')
-    ) {
-        return;
-    }
-
-    $relative = '/assets/js/hunt-banner-sphere.js';
-    $path = get_stylesheet_directory() . $relative;
-    if (!is_readable($path)) {
-        return;
-    }
-
-    wp_enqueue_script(
-        'cta-hunt-sphere',
-        get_stylesheet_directory_uri() . $relative,
-        [],
-        (string) filemtime($path),
-        true
-    );
 }
 
 /**
@@ -726,9 +678,8 @@ function cta_shell_hunt_banner_photo_markup(int $attachmentId, string $url, stri
 
 /**
  * Renders the hunt header.
- * A video in the home strip plays for every role, even when the sphere is on.
- * Otherwise the sphere is loaded only when an administrator has switched it on,
- * and the hunt image stays a normal picture Imagify can optimize.
+ * A video in the home strip plays for every role. Otherwise the hunt image
+ * stays a normal picture Imagify can optimize.
  */
 function cta_shell_render_hunt_banner(): void
 {
@@ -742,11 +693,7 @@ function cta_shell_render_hunt_banner(): void
 
     $label = esc_attr__('Image de la chasse', 'chassesautresor-com');
     echo '<section class="hunt-banner" aria-label="' . $label . '">';
-    if (cta_shell_hunt_sphere_enabled() && !cta_shell_hunt_banner_is_video($huntId)) {
-        cta_shell_render_hunt_banner_sphere($huntId, $alt);
-    } else {
-        cta_shell_render_hunt_banner_photo($huntId, $alt);
-    }
+    cta_shell_render_hunt_banner_photo($huntId, $alt);
     echo '</section>';
 }
 
@@ -761,27 +708,6 @@ function cta_shell_hunt_banner_is_video(int $huntId): bool
         (string) ($source['mime'] ?? ''),
         (string) ($source['url'] ?? '')
     );
-}
-
-/**
- * Rolling sphere. This is the only path that prints the canvas and loads its script.
- */
-function cta_shell_render_hunt_banner_sphere(int $huntId, string $alt): void
-{
-    $url = cta_shell_hunt_image_url($huntId);
-    if ($url === '') {
-        cta_shell_render_hunt_banner_empty();
-        return;
-    }
-
-    cta_shell_enqueue_hunt_sphere();
-    $src = esc_url($url);
-    echo '<div class="hunt-banner__sphere" data-hunt-sphere data-image="' . $src . '">';
-    echo '<canvas class="hunt-banner__canvas" aria-hidden="true"></canvas>';
-    echo '<img class="hunt-banner__fallback" src="' . $src . '" alt="' . esc_attr($alt) . '">';
-    echo '</div>';
-    echo '<script>(function(){var s=document.currentScript,n=s&&s.previousElementSibling;';
-    echo 'if(n){n.classList.add("is-pending");}})();</script>';
 }
 
 /**
@@ -810,7 +736,6 @@ function cta_shell_hunt_banner_video_markup(string $url, string $poster): string
 
 /**
  * Normal picture, or the MP4 stored in the same banner field.
- * No canvas and no sphere script.
  */
 function cta_shell_render_hunt_banner_photo(int $huntId, string $alt): void
 {
@@ -921,52 +846,6 @@ add_filter(
     20,
     4
 );
-
-/**
- * Administrator tile that turns the home-banner sphere on or off.
- */
-function cta_shell_render_hunt_sphere_switch(): string
-{
-    $isAdmin = function_exists('cta_shell_user_is_administrator') && cta_shell_user_is_administrator();
-    if (!$isAdmin) {
-        return '';
-    }
-
-    $enabled = cta_shell_hunt_sphere_enabled();
-    $status = $enabled
-        ? __('Activée', 'chassesautresor-com')
-        : __('Désactivée', 'chassesautresor-com');
-
-    ob_start();
-    ?>
-    <div class="dashboard-card hunt-banner-sphere-card" data-hunt-banner-sphere>
-        <div class="dashboard-card-header">
-            <i class="fas fa-globe" aria-hidden="true"></i>
-            <h3><?php esc_html_e('Sphère du bandeau', 'chassesautresor-com'); ?></h3>
-        </div>
-        <div class="dashboard-card-content">
-            <label class="switch-control">
-                <input
-                    type="checkbox"
-                    id="hunt-banner-sphere-toggle"
-                    <?php checked($enabled); ?>
-                    aria-label="<?php esc_attr_e('Activer la sphère du bandeau', 'chassesautresor-com'); ?>"
-                >
-                <span class="switch-slider"></span>
-            </label>
-            <span id="hunt-banner-sphere-status"><?php echo esc_html($status); ?></span>
-            <p class="hunt-banner-sphere-card__note">
-                <?php esc_html_e(
-                    'Désactivée, le bandeau sert l’image sans charger le script de la sphère.',
-                    'chassesautresor-com'
-                ); ?>
-            </p>
-        </div>
-    </div>
-    <?php
-
-    return (string) ob_get_clean();
-}
 
 /**
  * Player ranking or team ranking for the current hunt.
