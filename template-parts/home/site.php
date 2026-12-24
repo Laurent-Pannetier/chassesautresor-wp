@@ -257,9 +257,6 @@ $isShowcaseVisitor = function_exists('cat_is_showcase_visitor') && cat_is_showca
             <div class="single-hunt-home__actions single-hunt-home__actions--centered">
                 <?php if ($isShowcaseVisitor) : ?>
                     <?php
-                    if (function_exists('cat_render_showcase_countdown')) {
-                        cat_render_showcase_countdown('final');
-                    }
                     if (function_exists('cat_render_registration_notify_form')) {
                         cat_render_registration_notify_form();
                     }
