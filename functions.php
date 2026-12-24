@@ -345,6 +345,17 @@ add_action('wp_enqueue_scripts', function () {
 
     cta_enqueue_barlow();
 
+    if (function_exists('cat_is_showcase_visitor') && cat_is_showcase_visitor()) {
+        $countdown_path = $theme_path . '/assets/js/showcase-countdown.js';
+        wp_enqueue_script(
+            'cat-showcase-countdown',
+            $theme_uri . '/assets/js/showcase-countdown.js',
+            [],
+            file_exists($countdown_path) ? (string) filemtime($countdown_path) : null,
+            true
+        );
+    }
+
     wp_enqueue_style(
         'chassesautresor-cinzel',
         'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap',

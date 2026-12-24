@@ -106,11 +106,19 @@ $reward_detail = $reward_has_value ? $reward_title : '';
         </div>
       <?php endif; ?>
       <div class="hero-cta">
-        <?php if (!empty($cta_html)) : ?>
-          <?php echo $cta_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-        <?php endif; ?>
-        <?php if (!empty($cta_message)) : ?>
-          <div class="hero-cta__message"><?php echo wp_kses_post($cta_message); ?></div>
+        <?php if (function_exists('cat_is_showcase_visitor') && cat_is_showcase_visitor()) : ?>
+          <?php
+          if (function_exists('cat_render_showcase_countdown')) {
+              cat_render_showcase_countdown('hero');
+          }
+          ?>
+        <?php else : ?>
+          <?php if (!empty($cta_html)) : ?>
+            <?php echo $cta_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+          <?php endif; ?>
+          <?php if (!empty($cta_message)) : ?>
+            <div class="hero-cta__message"><?php echo wp_kses_post($cta_message); ?></div>
+          <?php endif; ?>
         <?php endif; ?>
       </div>
     </div>

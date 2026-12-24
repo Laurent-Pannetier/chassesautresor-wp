@@ -28,9 +28,16 @@ $badgeLabel = trim((string) ($badge['label'] ?? ''));
 $badgeStatus = sanitize_html_class((string) ($badge['status'] ?? ''));
 $staffLabel = trim((string) ($badge['staff_label'] ?? ''));
 $cardClass = 'site-home-card' . ($isHead ? ' site-home-card--head' : '');
+$cardLinked = !(function_exists('cat_is_showcase_visitor') && cat_is_showcase_visitor());
+$cardTag = $cardLinked ? 'a' : 'div';
 ?>
 <li class="<?php echo esc_attr($cardClass); ?>">
-    <a class="site-home-card__link" href="<?php echo esc_url($url !== '' ? $url : home_url('/')); ?>">
+    <<?php echo $cardTag; ?>
+        class="site-home-card__link"
+        <?php if ($cardLinked) : ?>
+            href="<?php echo esc_url($url !== '' ? $url : home_url('/')); ?>"
+        <?php endif; ?>
+    >
         <?php if ($isHead) : ?>
             <span class="site-home-card__head-mark" aria-hidden="true">★</span>
             <span class="screen-reader-text"><?php esc_html_e('En tête', 'chassesautresor-com'); ?></span>
@@ -60,5 +67,5 @@ $cardClass = 'site-home-card' . ($isHead ? ' site-home-card--head' : '');
                 <span class="site-home-card__summary"><?php echo esc_html($summary); ?></span>
             <?php endif; ?>
         </span>
-    </a>
+    </<?php echo $cardTag; ?>>
 </li>

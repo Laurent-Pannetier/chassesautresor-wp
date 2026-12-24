@@ -11602,6 +11602,11 @@ body.accueil-fullscreen {
   margin-left: 0.45rem;
 }
 
+.home.cat-single-hunt.has-hero .showcase-countdown,
+.single-chasse.cat-single-hunt.has-hero .showcase-countdown {
+  color: #f7f4ea;
+}
+
 .home.cat-single-hunt.has-hero .hero-reward__icon,
 .single-chasse.cat-single-hunt.has-hero .hero-reward__icon {
   flex: 0 0 auto;
@@ -12354,6 +12359,62 @@ body.admin-bar.single-chasse.cat-single-hunt.has-hero .hero-overlay {
 
 .single-hunt-home__final-cta .hero-cta__arrow {
   margin-left: 0.45rem;
+}
+
+.showcase-countdown {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.4rem 0 0;
+  text-align: center;
+}
+
+.showcase-countdown__date {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.showcase-countdown__remain {
+  margin: 0;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.showcase-notify {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+  width: min(24rem, 100%);
+  margin: 1rem auto 0;
+  text-align: left;
+}
+
+.showcase-notify__email,
+.showcase-notify__consent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.showcase-notify__consent {
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+.showcase-notify .bouton-cta {
+  margin-top: 0;
+  width: 100%;
+}
+
+.showcase-notify__status,
+.showcase-notify__error {
+  margin: 0;
+  text-align: center;
 }
 
 .single-hunt-home--empty {

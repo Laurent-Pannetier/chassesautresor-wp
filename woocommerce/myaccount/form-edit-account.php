@@ -210,6 +210,29 @@ $has_custom_avatar = $custom_avatar !== '';
                         <?php endif; ?>
                     </p>
                     <?php do_action('woocommerce_edit_account_form_fields'); ?>
+                    <?php if (function_exists('cat_is_development_mode') && cat_is_development_mode()) : ?>
+                        <?php
+                        $wantsNotice = class_exists(\ChassesAuTresor\Core\Site\RegistrationNotifyService::class)
+                            && (new \ChassesAuTresor\Core\Site\RegistrationNotifyService())
+                                ->userWantsNotice((int) $user->ID);
+                        ?>
+                        <p class="woocommerce-form-row form-row form-row-wide account-notify">
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="cat_notify_registration_open"
+                                    value="1"
+                                    <?php checked($wantsNotice); ?>
+                                >
+                                <?php
+                                esc_html_e(
+                                    'Me prévenir à l’ouverture des inscriptions',
+                                    'chassesautresor-com'
+                                );
+                                ?>
+                            </label>
+                        </p>
+                    <?php endif; ?>
                 </div>
                 <?php do_action('woocommerce_edit_account_form'); ?>
                 <div class="account-panel__actions">

@@ -60,6 +60,12 @@ if (
 $icon_markup = $hunt_id > 0 && function_exists('cta_shell_hunt_icon_markup')
     ? cta_shell_hunt_icon_markup($hunt_id)
     : (function_exists('cta_shell_icon') ? cta_shell_icon('hunt') : '');
+$hide_hunt_identity = function_exists('cat_is_showcase_visitor') && cat_is_showcase_visitor();
+if ($hide_hunt_identity) {
+    $hunt_id = 0;
+    $hunt_title = '';
+    $hunt_url = '';
+}
 ?>
 <header class="app-topbar">
     <div class="app-topbar__lead">

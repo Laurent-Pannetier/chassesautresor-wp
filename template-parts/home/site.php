@@ -39,6 +39,16 @@ if ($featuredId <= 0 || get_post_type($featuredId) !== 'chasse') {
                     'chassesautresor-com'
                 ); ?>
             </p>
+            <?php if (function_exists('cat_is_showcase_visitor') && cat_is_showcase_visitor()) : ?>
+                <?php
+                if (function_exists('cat_render_showcase_countdown')) {
+                    cat_render_showcase_countdown('empty');
+                }
+                if (function_exists('cat_render_registration_notify_form')) {
+                    cat_render_registration_notify_form();
+                }
+                ?>
+            <?php endif; ?>
         </section>
     </main>
     <?php
@@ -67,6 +77,7 @@ $engagementError = isset($_GET['erreur'])
 $featuredIsDraft = function_exists('cat_site_home_hunt_is_unpublished')
     && cat_site_home_hunt_is_unpublished($featuredId);
 $isDemoMode = function_exists('cat_is_demo_mode') && cat_is_demo_mode();
+$isShowcaseVisitor = function_exists('cat_is_showcase_visitor') && cat_is_showcase_visitor();
 ?>
 <main id="home-page" class="site-home single-hunt-home">
     <?php
@@ -85,7 +96,7 @@ $isDemoMode = function_exists('cat_is_demo_mode') && cat_is_demo_mode();
                 ?>
             </div>
         </div>
-    <?php elseif ($isDemoMode) : ?>
+    <?php elseif ($isDemoMode && !$isShowcaseVisitor) : ?>
         <div class="single-hunt-home__demo-notice" role="status">
             <div class="conteneur">
                 <?php
@@ -244,7 +255,18 @@ $isDemoMode = function_exists('cat_is_demo_mode') && cat_is_demo_mode();
                 <?php esc_html_e('Votre prochaine découverte commence ici.', 'chassesautresor-com'); ?>
             </h2>
             <div class="single-hunt-home__actions single-hunt-home__actions--centered">
-                <?php echo $finalCtaHtml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                <?php if ($isShowcaseVisitor) : ?>
+                    <?php
+                    if (function_exists('cat_render_showcase_countdown')) {
+                        cat_render_showcase_countdown('final');
+                    }
+                    if (function_exists('cat_render_registration_notify_form')) {
+                        cat_render_registration_notify_form();
+                    }
+                    ?>
+                <?php else : ?>
+                    <?php echo $finalCtaHtml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                <?php endif; ?>
             </div>
         </div>
     </section>
