@@ -38,7 +38,10 @@ $renderAuthor = static function (array $row): string {
             <p>
                 <strong><?php echo esc_html($renderAuthor($row)); ?></strong>
                 <?php echo esc_html((string) ($row['updated_at'] ?? '')); ?>
-                <?php echo esc_html(str_repeat('★', (int) ($row['note'] ?? 0))); ?>
+                <?php echo cat_hunt_review_stars_html((int) ($row['note'] ?? 0)); // phpcs:ignore ?>
+                <?php if ((int) ($row['test'] ?? 0) === 1) : ?>
+                    <span><?php esc_html_e('Avis de test', 'chassesautresor-com'); ?></span>
+                <?php endif; ?>
             </p>
             <p><?php echo esc_html((string) ($row['texte'] ?? '')); ?></p>
             <?php if ($service->hintFor((string) ($row['texte'] ?? ''), $huntId)) : ?>
@@ -78,14 +81,36 @@ $renderAuthor = static function (array $row): string {
             <p>
                 <strong><?php echo esc_html($renderAuthor($row)); ?></strong>
                 <?php echo esc_html((string) ($row['statut'] ?? '')); ?>
-                <?php echo esc_html(str_repeat('★', (int) ($row['note'] ?? 0))); ?>
+                <?php echo cat_hunt_review_stars_html((int) ($row['note'] ?? 0)); // phpcs:ignore ?>
+                <?php if ((int) ($row['test'] ?? 0) === 1) : ?>
+                    <span><?php esc_html_e('Avis de test', 'chassesautresor-com'); ?></span>
+                <?php endif; ?>
             </p>
             <p><?php echo esc_html((string) ($row['texte'] ?? '')); ?></p>
             <?php if ((string) ($row['statut'] ?? '') === 'publie') : ?>
-                <button type="button" class="bouton-texte" data-hunt-review-remove
-                    data-review-id="<?php echo esc_attr((string) (int) $row['id']); ?>">
-                    <?php esc_html_e('Retirer de la liste', 'chassesautresor-com'); ?>
-                </button>
+                <p>
+                    <?php
+                    esc_html_e(
+                        'Une mauvaise note ou une critique n’est pas un motif de retrait.',
+                        'chassesautresor-com'
+                    );
+                    ?>
+                </p>
+                <form class="hunt-review-moderation__actions" data-hunt-review-remove>
+                    <input type="hidden" name="avis_id" value="<?php echo esc_attr((string) (int) $row['id']); ?>">
+                    <label>
+                        <?php esc_html_e('Motif de retrait', 'chassesautresor-com'); ?>
+                        <select name="motif" required>
+                            <option value=""><?php esc_html_e('Choisir un motif', 'chassesautresor-com'); ?></option>
+                            <?php foreach ($reasons as $key => $label) : ?>
+                                <option value="<?php echo esc_attr($key); ?>"><?php echo esc_html($label); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                    <button type="submit" class="bouton-texte">
+                        <?php esc_html_e('Retirer de la liste', 'chassesautresor-com'); ?>
+                    </button>
+                </form>
             <?php endif; ?>
         </article>
     <?php endforeach; ?>

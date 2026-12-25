@@ -170,9 +170,16 @@ add_action('wp_enqueue_scripts', 'cta_hunt_review_enqueue');
 /**
  * Keep the public review list out of shared caches: the withdraw button depends on the viewer.
  */
-function cta_hunt_review_nocache_list(): void
+function cta_hunt_review_nocache_list(mixed $unused = null): void
 {
-    if (!function_exists('cta_shell_request_slug') || cta_shell_request_slug() !== 'avis') {
+    unset($unused);
+    $onList = function_exists('cta_shell_request_slug') && cta_shell_request_slug() === 'avis';
+    $workshopSeesTests = function_exists('cat_hunt_review_service')
+        && cat_hunt_review_service()->includeTestReviews();
+    $onReviewedPage = $onList
+        || (function_exists('is_front_page') && is_front_page())
+        || (function_exists('is_singular') && is_singular('chasse'));
+    if (!$onList && !($workshopSeesTests && $onReviewedPage)) {
         return;
     }
     if (!defined('DONOTCACHEPAGE')) {

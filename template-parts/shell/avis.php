@@ -11,20 +11,23 @@ $huntId = isset($_GET['chasse']) ? (int) $_GET['chasse'] : 0;
 if ($huntId <= 0 && function_exists('cat_get_primary_hunt_id')) {
     $huntId = (int) cat_get_primary_hunt_id();
 }
-if ($huntId <= 0 || get_post_type($huntId) !== 'chasse' || !function_exists('cat_hunt_review_service')) {
+$userId = (int) get_current_user_id();
+$readable = function_exists('cat_hunt_review_list_is_readable')
+    && cat_hunt_review_list_is_readable($huntId, $userId);
+if (!$readable || !function_exists('cat_hunt_review_service')) {
     echo '<p>' . esc_html__('Aucun avis à afficher.', 'chassesautresor-com') . '</p>';
     return;
 }
 
 $service = cat_hunt_review_service();
 $repository = cat_hunt_review_repository();
+$includeTest = $service->includeTestReviews();
 $summary = $service->summary($huntId);
 $page = isset($_GET['avis_page']) ? max(1, (int) $_GET['avis_page']) : 1;
 $size = \ChassesAuTresor\Core\Reviews\HuntReviewService::PAGE_SIZE;
 $totalPages = max(1, (int) ceil($summary['count'] / $size));
 $page = min($page, $totalPages);
-$rows = $repository->publishedPage($huntId, $size, ($page - 1) * $size);
-$userId = (int) get_current_user_id();
+$rows = $repository->publishedPage($huntId, $size, ($page - 1) * $size, $includeTest);
 $huntTitle = (string) get_the_title($huntId);
 ?>
 <p class="hunt-review-list__hunt"><?php echo esc_html($huntTitle); ?></p>
@@ -48,20 +51,18 @@ $huntTitle = (string) get_the_title($huntId);
             <?php
             $authorId = (int) ($row['user_id'] ?? 0);
             $author = $authorId > 0 ? get_userdata($authorId) : false;
-            $name = '';
-            if ($author) {
-                $name = trim((string) $author->display_name);
-                if ($name === '') {
-                    $name = (string) $author->user_login;
-                }
-            }
+            $name = cat_hunt_review_public_name($author);
             $written = (string) ($row['created_at'] ?? '');
             $published = (string) ($row['published_at'] ?? '');
+            $isTest = (int) ($row['test'] ?? 0) === 1;
             ?>
             <li class="hunt-review-list__item">
                 <p class="hunt-review-list__meta">
                     <strong><?php echo esc_html($name); ?></strong>
-                    <span><?php echo esc_html(str_repeat('★', (int) ($row['note'] ?? 0))); ?></span>
+                    <?php echo cat_hunt_review_stars_html((int) ($row['note'] ?? 0)); // phpcs:ignore ?>
+                    <?php if ($isTest) : ?>
+                        <span><?php esc_html_e('Avis de test', 'chassesautresor-com'); ?></span>
+                    <?php endif; ?>
                 </p>
                 <p class="hunt-review-list__text"><?php echo esc_html((string) ($row['texte'] ?? '')); ?></p>
                 <p class="hunt-review-list__dates">

@@ -183,21 +183,28 @@
     });
   });
 
-  document.querySelectorAll('[data-hunt-review-remove]').forEach(function (button) {
-    button.addEventListener('click', function () {
+  document.querySelectorAll('[data-hunt-review-remove]').forEach(function (formEl) {
+    formEl.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var motif = formEl.querySelector('[name="motif"]');
+      if (!motif || !motif.value) {
+        window.alert('Choisissez un motif de retrait.');
+        return;
+      }
       if (!window.confirm('Retirer cet avis de la liste publique ?')) {
         return;
       }
-      var body = new FormData();
+      var body = new FormData(formEl);
       body.append('action', 'cat_hunt_review_remove');
       body.append('nonce', window.ctaHuntReviews.nonce);
-      body.append('avis_id', button.getAttribute('data-review-id') || '');
       fetch(window.ctaHuntReviews.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body })
         .then(function (response) { return response.json(); })
         .then(function (payload) {
           if (payload && payload.success) {
             window.location.reload();
+            return;
           }
+          window.alert('Le retrait n’a pas pu être enregistré.');
         });
     });
   });
