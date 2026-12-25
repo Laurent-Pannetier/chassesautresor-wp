@@ -27,20 +27,13 @@ $badge_label = trim((string) ($status_badge['label'] ?? ''));
 $badge_status = sanitize_html_class((string) ($status_badge['status'] ?? ''));
 $end_line = trim((string) ($status_badge['end_line'] ?? ''));
 $reward_title = trim((string) ($args['recompense_titre'] ?? ''));
+$reward_short = trim((string) ($args['recompense_detail'] ?? ''));
 $reward_value_raw = $args['recompense_valeur'] ?? '';
-$reward_has_value = is_numeric($reward_value_raw) && (float) $reward_value_raw > 0;
-$reward_amount = '';
-if ($reward_has_value) {
-    $formatted_value = number_format_i18n((float) round((float) $reward_value_raw), 0);
-    $formatted_value = str_replace(["\u{202F}", ' '], "\u{00A0}", $formatted_value);
-    $reward_amount = sprintf(
-        /* translators: %s: prize amount, without the euro sign. */
-        __('À gagner : %s', 'chassesautresor-com'),
-        $formatted_value
-    ) . "\u{00A0}€";
-}
-$reward_lead = $reward_has_value ? $reward_amount : $reward_title;
-$reward_detail = $reward_has_value ? $reward_title : '';
+$reward_copy = function_exists('cat_hunt_hero_reward_copy')
+    ? cat_hunt_hero_reward_copy($reward_title, $reward_short, $reward_value_raw)
+    : ['lead' => $reward_title, 'detail' => ''];
+$reward_lead = (string) ($reward_copy['lead'] ?? '');
+$reward_detail = (string) ($reward_copy['detail'] ?? '');
 ?>
 <section
   class="bandeau-hero bandeau-hero--latest-chasse<?php echo $single_hunt ? ' is-home-hero-visible' : ''; ?>"

@@ -64,6 +64,18 @@ $liens = $infos_chasse['liens'];
 $recompense = $infos_chasse['champs']['lot'];
 $valeur     = $infos_chasse['champs']['valeur_recompense'];
 $titre_recompense = $infos_chasse['champs']['titre_recompense'];
+$detail_recompense = function_exists('get_field')
+    ? trim((string) get_field('chasse_infos_recompense_detail', $chasse_id))
+    : '';
+$libelle_recompense = function_exists('get_field')
+    ? trim((string) get_field('chasse_infos_recompense_valeur_libelle', $chasse_id))
+    : '';
+$image_recompense = function_exists('get_field') && function_exists('cat_hunt_reward_image_id')
+    ? cat_hunt_reward_image_id(get_field('chasse_infos_recompense_image', $chasse_id))
+    : 0;
+$image_recompense_url = $image_recompense > 0
+    ? (string) (wp_get_attachment_image_url($image_recompense, 'thumbnail') ?: '')
+    : '';
 $cout       = $infos_chasse['champs']['cout_points'];
 $date_debut = $infos_chasse['champs']['date_debut'];
 $date_fin   = $infos_chasse['champs']['date_fin'];
@@ -694,6 +706,10 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                             $recompense,
                             $valeur,
                             $titre_recompense,
+                            $detail_recompense,
+                            $libelle_recompense,
+                            $image_recompense,
+                            $image_recompense_url,
                             $peut_editer,
                             $chasse_id
                         ) {
@@ -755,6 +771,11 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                                     </label>
                                     <input id="champ-recompense-titre" type="text" maxlength="40"
                                         value="<?= esc_attr($titre_recompense); ?>">
+                                    <label for="champ-recompense-detail">
+                                        <?= esc_html__('Détail de la récompense', 'chassesautresor-com'); ?>
+                                    </label>
+                                    <input id="champ-recompense-detail" type="text" maxlength="120"
+                                        value="<?= esc_attr($detail_recompense); ?>">
                                     <label for="champ-recompense-texte">
                                         <?= esc_html__('Description de la récompense', 'chassesautresor-com'); ?>
                                     </label>
@@ -766,6 +787,33 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                                     </label>
                                     <input id="champ-recompense-valeur" type="number" min="0" max="5000000"
                                         step="0.01" inputmode="decimal" value="<?= esc_attr($valeurSaisie); ?>">
+                                    <label for="champ-recompense-valeur-libelle">
+                                        <?= esc_html__('Libellé de la valeur', 'chassesautresor-com'); ?>
+                                    </label>
+                                    <input id="champ-recompense-valeur-libelle" type="text" maxlength="160"
+                                        value="<?= esc_attr($libelle_recompense); ?>">
+                                    <p class="champ-recompense-image-label">
+                                        <?= esc_html__('Image de la récompense', 'chassesautresor-com'); ?>
+                                    </p>
+                                    <input type="hidden" id="champ-recompense-image"
+                                        value="<?= esc_attr((string) $image_recompense); ?>">
+                                    <img id="champ-recompense-image-preview"
+                                        src="<?= esc_url($image_recompense_url); ?>"
+                                        data-initial-src="<?= esc_url($image_recompense_url); ?>"
+                                        alt=""
+                                        <?php if ($image_recompense_url === '') : ?>hidden<?php endif; ?>>
+                                    <button type="button" id="bouton-choisir-recompense-image"
+                                        class="bouton-texte secondaire">
+                                        <?= esc_html__(
+                                            $image_recompense > 0 ? 'Changer l’image' : 'Choisir une image',
+                                            'chassesautresor-com'
+                                        ); ?>
+                                    </button>
+                                    <button type="button" id="bouton-retirer-recompense-image"
+                                        class="bouton-texte secondaire"
+                                        <?php if ($image_recompense <= 0) : ?>hidden<?php endif; ?>>
+                                        <?= esc_html__('Retirer l’image', 'chassesautresor-com'); ?>
+                                    </button>
                                     <button type="button" id="bouton-supprimer-recompense"
                                         class="bouton-texte secondaire">
                                         <?= esc_html__('Supprimer la récompense', 'chassesautresor-com'); ?>

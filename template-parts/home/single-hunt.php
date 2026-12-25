@@ -164,6 +164,14 @@ $editorialContent = $frontPage instanceof WP_Post
         </div>
     </section>
 
+    <?php
+    get_template_part(
+        'template-parts/home/hunt-treasure',
+        null,
+        ['chasse_id' => (int) $huntId]
+    );
+    ?>
+
     <?php if ($editorialContent !== '') : ?>
         <section
             class="single-hunt-home__editorial"

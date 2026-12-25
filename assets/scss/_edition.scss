@@ -1929,6 +1929,21 @@ body.shell-edition .champ-liens-editeur input {
   width: 100%;
 }
 
+body.shell-edition .champ-recompense-editeur input[type="hidden"] {
+  display: none;
+}
+
+body.shell-edition #champ-recompense-image-preview {
+  display: block;
+  width: auto;
+  max-width: 8rem;
+  height: auto;
+}
+
+body.shell-edition #champ-recompense-image-preview[hidden] {
+  display: none;
+}
+
 
 .edition-panel > .edition-panel-header {
   padding: var(--space-xs) 0;

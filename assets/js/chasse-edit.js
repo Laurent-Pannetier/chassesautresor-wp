@@ -300,9 +300,63 @@ window.rafraichirCarteSolutions = rafraichirCarteSolutions;
   // 🏆 Gestion de l'enregistrement de la récompense (titre, texte, valeur)
   // ================================
   const inputTitreRecompense = document.getElementById('champ-recompense-titre');
+  const inputDetailRecompense = document.getElementById('champ-recompense-detail');
   const inputTexteRecompense = document.getElementById('champ-recompense-texte');
   const inputValeurRecompense = document.getElementById('champ-recompense-valeur');
+  const inputLibelleRecompense = document.getElementById('champ-recompense-valeur-libelle');
+  const inputImageRecompense = document.getElementById('champ-recompense-image');
+  const previewImageRecompense = document.getElementById('champ-recompense-image-preview');
+  const boutonChoisirImageRecompense = document.getElementById('bouton-choisir-recompense-image');
+  const boutonRetirerImageRecompense = document.getElementById('bouton-retirer-recompense-image');
   const boutonSupprimerRecompense = document.getElementById('bouton-supprimer-recompense');
+
+  function queueRewardField(champ, value) {
+    if (window.ctaShellEditionSave?.queue) {
+      window.ctaShellEditionSave.queue(champ, value);
+    }
+  }
+
+  function showRewardImage(id, url) {
+    if (inputImageRecompense) inputImageRecompense.value = id ? String(id) : '';
+    if (previewImageRecompense) {
+      previewImageRecompense.src = url || '';
+      previewImageRecompense.hidden = !url;
+    }
+    if (boutonRetirerImageRecompense) boutonRetirerImageRecompense.hidden = !id;
+    if (boutonChoisirImageRecompense) {
+      boutonChoisirImageRecompense.textContent = wp.i18n.__(
+        id ? 'Changer l’image' : 'Choisir une image',
+        'chassesautresor-com'
+      );
+    }
+    queueRewardField('chasse_infos_recompense_image', id ? String(id) : '');
+  }
+
+  if (boutonChoisirImageRecompense) {
+    boutonChoisirImageRecompense.addEventListener('click', () => {
+      if (!window.wp || !window.wp.media) return;
+      const frame = window.wp.media({
+        title: wp.i18n.__('Choisir une image', 'chassesautresor-com'),
+        multiple: false,
+        library: { type: 'image' },
+        button: { text: wp.i18n.__('Utiliser cette image', 'chassesautresor-com') },
+      });
+      frame.on('select', () => {
+        const selection = frame.state().get('selection').first();
+        const id = selection?.id;
+        const url = selection?.attributes?.sizes?.thumbnail?.url || selection?.attributes?.url || '';
+        if (!id) return;
+        showRewardImage(id, url);
+      });
+      frame.open();
+    });
+  }
+
+  if (boutonRetirerImageRecompense) {
+    boutonRetirerImageRecompense.addEventListener('click', () => {
+      showRewardImage(0, '');
+    });
+  }
 
   function majAffichageRecompense(titre, texte, valeur) {
     const ligne = document.querySelector('.champ-chasse[data-champ="chasse_infos_recompense_valeur"]');
@@ -380,12 +434,18 @@ window.rafraichirCarteSolutions = rafraichirCarteSolutions;
       ))) return;
 
       if (inputTitreRecompense) inputTitreRecompense.value = '';
+      if (inputDetailRecompense) inputDetailRecompense.value = '';
       if (inputTexteRecompense) inputTexteRecompense.value = '';
       if (inputValeurRecompense) inputValeurRecompense.value = '';
+      if (inputLibelleRecompense) inputLibelleRecompense.value = '';
+      showRewardImage(0, '');
       [
         'chasse_infos_recompense_titre',
+        'chasse_infos_recompense_detail',
         'chasse_infos_recompense_texte',
         'chasse_infos_recompense_valeur',
+        'chasse_infos_recompense_valeur_libelle',
+        'chasse_infos_recompense_image',
       ].forEach((champ) => {
         window.ctaShellEditionSave?.queue(champ, '');
       });

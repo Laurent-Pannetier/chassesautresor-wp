@@ -199,6 +199,14 @@ $isShowcaseVisitor = function_exists('cat_is_showcase_visitor') && cat_is_showca
         </div>
     </section>
 
+    <?php
+    get_template_part(
+        'template-parts/home/hunt-treasure',
+        null,
+        ['chasse_id' => (int) $featuredId]
+    );
+    ?>
+
     <?php if ($editorialContent !== '') : ?>
         <section
             class="single-hunt-home__editorial"

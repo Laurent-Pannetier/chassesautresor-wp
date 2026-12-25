@@ -366,8 +366,11 @@
   function readReward(box) {
     return new Map([
       ['chasse_infos_recompense_titre', box.querySelector('#champ-recompense-titre')?.value ?? ''],
+      ['chasse_infos_recompense_detail', box.querySelector('#champ-recompense-detail')?.value ?? ''],
       ['chasse_infos_recompense_texte', box.querySelector('#champ-recompense-texte')?.value ?? ''],
       ['chasse_infos_recompense_valeur', box.querySelector('#champ-recompense-valeur')?.value ?? ''],
+      ['chasse_infos_recompense_valeur_libelle', box.querySelector('#champ-recompense-valeur-libelle')?.value ?? ''],
+      ['chasse_infos_recompense_image', box.querySelector('#champ-recompense-image')?.value ?? ''],
     ]);
   }
 
@@ -819,11 +822,25 @@
       const reward = bloc.querySelector('.champ-recompense-editeur');
       if (reward) {
         const titre = reward.querySelector('#champ-recompense-titre');
+        const detail = reward.querySelector('#champ-recompense-detail');
         const texte = reward.querySelector('#champ-recompense-texte');
         const valeur = reward.querySelector('#champ-recompense-valeur');
+        const libelle = reward.querySelector('#champ-recompense-valeur-libelle');
+        const image = reward.querySelector('#champ-recompense-image');
+        const preview = reward.querySelector('#champ-recompense-image-preview');
+        const removeImage = reward.querySelector('#bouton-retirer-recompense-image');
         if (titre) titre.value = baselines.get('chasse_infos_recompense_titre') ?? '';
+        if (detail) detail.value = baselines.get('chasse_infos_recompense_detail') ?? '';
         if (texte) texte.value = baselines.get('chasse_infos_recompense_texte') ?? '';
         if (valeur) valeur.value = baselines.get('chasse_infos_recompense_valeur') ?? '';
+        if (libelle) libelle.value = baselines.get('chasse_infos_recompense_valeur_libelle') ?? '';
+        if (image) image.value = baselines.get('chasse_infos_recompense_image') ?? '';
+        if (preview) {
+          const initial = preview.getAttribute('data-initial-src') || '';
+          preview.src = initial;
+          preview.hidden = initial === '';
+        }
+        if (removeImage) removeImage.hidden = !(image && image.value);
         return;
       }
 

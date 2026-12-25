@@ -234,6 +234,9 @@ if ( function_exists( 'cta_shell_open' ) ) {
                     'recompense_titre' => function_exists( 'get_field' )
                         ? (string) get_field( 'chasse_infos_recompense_titre', $latest_chasse_id )
                         : '',
+                    'recompense_detail' => function_exists( 'get_field' )
+                        ? (string) get_field( 'chasse_infos_recompense_detail', $latest_chasse_id )
+                        : '',
                     'recompense_valeur' => function_exists( 'get_field' )
                         ? get_field( 'chasse_infos_recompense_valeur', $latest_chasse_id )
                         : '',
