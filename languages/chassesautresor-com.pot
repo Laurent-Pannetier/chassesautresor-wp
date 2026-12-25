@@ -3058,3 +3058,16 @@ msgstr ""
 #: template-parts/common/indices-table.php
 msgid "Glisser pour changer l’ordre"
 msgstr ""
+
+#: inc/admin-functions.php
+msgid "Aucune chasse affichée"
+msgstr ""
+
+#: inc/admin-functions.php
+#, php-format
+msgid "%s est affichée"
+msgstr ""
+
+#: inc/admin-functions.php
+msgid "Aucun texte ajouté"
+msgstr ""

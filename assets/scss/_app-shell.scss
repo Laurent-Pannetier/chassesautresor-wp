@@ -4748,8 +4748,63 @@ html[data-theme="day"] .app-outils label {
   color: var(--shell-text);
 }
 
-html[data-theme="day"] .app-outils .site-home-composition__header h2 {
-  color: #8a5a12;
+.app-outils .site-home-composition {
+  margin-top: 1.75rem;
+}
+
+.app-outils .site-home-composition__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.85rem;
+  min-height: 44px;
+  padding: 0.35rem 0;
+  color: var(--shell-text);
+  cursor: pointer;
+  list-style: none;
+}
+
+.app-outils .site-home-composition__summary::-webkit-details-marker {
+  display: none;
+}
+
+.app-outils .site-home-composition__summary:focus-visible {
+  outline: 2px solid var(--shell-text);
+  outline-offset: 3px;
+}
+
+.app-outils .site-home-composition__title,
+.app-outils .site-home-composition__state,
+.app-outils .site-home-composition__status,
+.app-outils .site-home-composition__toggle {
+  color: var(--shell-text);
+}
+
+.app-outils .site-home-composition__title {
+  font-weight: 700;
+}
+
+.app-outils .site-home-composition__toggle {
+  margin-left: auto;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.app-outils .site-home-composition__toggle-open,
+.app-outils .site-home-composition[open] .site-home-composition__toggle-closed {
+  display: none;
+}
+
+.app-outils .site-home-composition[open] .site-home-composition__toggle-open {
+  display: inline;
+}
+
+.app-outils .site-home-composition-form textarea {
+  width: 100%;
+  max-width: 44rem;
+  min-height: 4.5rem;
+  overflow: hidden;
+  resize: none;
 }
 
 .app-outils .site-home-composition-form .bouton-primaire,
@@ -4782,31 +4837,85 @@ html[data-theme="day"] .app-outils .site-home-composition__header h2 {
   }
 }
 
-.app-outils .outils-reset-all {
-  margin-top: 1.25rem;
+.app-outils .outils-reset-dialog {
+  width: min(32rem, calc(100% - 2rem));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--shell-text);
 }
 
-.app-outils .outils-reset-dialog {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
+.app-outils .outils-reset-dialog::backdrop {
   background: rgba(12, 16, 22, 0.62);
 }
 
-.app-outils .outils-reset-dialog[hidden] {
-  display: none;
-}
-
 .app-outils .outils-reset-dialog__panel {
-  width: min(32rem, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
   padding: 1.25rem;
   border-radius: 0.9rem;
   background: var(--shell-surface);
   color: var(--shell-text);
+}
+
+.app-outils .outils-reset-dialog h3 {
+  margin: 0;
+  color: var(--shell-text);
+}
+
+.app-outils .outils-reset-dialog p,
+.app-outils .outils-reset-dialog label {
+  margin: 0;
+  color: var(--shell-text);
+}
+
+.app-outils .outils-reset-dialog input[type="text"] {
+  width: 100%;
+  min-height: 2.5rem;
+  color: var(--shell-text);
+  background: var(--shell-surface);
+  border: 1px solid var(--shell-border);
+}
+
+.app-outils .outils-reset-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+}
+
+.app-outils .outils-reset-dialog .btn-danger,
+.app-outils .outils-reset-dialog .btn-danger:hover,
+.app-outils .outils-reset-dialog .btn-danger:focus,
+.app-outils .outils-reset-dialog .btn-danger:focus-visible {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  margin: 0;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  background: var(--shell-danger-button-bg);
+  border-color: var(--shell-danger-button-bg);
+  color: var(--shell-danger-button-text);
+  font-weight: 700;
+  line-height: 1.2;
+  transform: none;
+  filter: none;
+}
+
+.app-outils .outils-reset-dialog [data-reset-stats-cancel],
+.app-outils .outils-reset-dialog [data-reset-stats-cancel]:hover,
+.app-outils .outils-reset-dialog [data-reset-stats-cancel]:focus,
+.app-outils .outils-reset-dialog [data-reset-stats-cancel]:focus-visible {
+  margin: 0;
+  padding: 0.35rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--shell-text);
+  text-decoration: underline;
 }
 
 .app-outils .outils-group {

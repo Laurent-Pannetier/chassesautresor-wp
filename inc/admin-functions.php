@@ -258,3 +258,37 @@ function cta_render_demo_reset_stats_button(): void
 {
     // Intentionally empty — kept for backward-compatible hook removal sites.
 }
+
+/**
+ * Build the folded homepage summary shown on the tools page.
+ */
+function cta_outils_home_composition_summary(string $huntTitle, string $editorial): string
+{
+    $huntTitle = trim($huntTitle);
+    if ($huntTitle === '') {
+        $state = __('Aucune chasse affichée', 'chassesautresor-com');
+    } else {
+        $state = sprintf(
+            /* translators: %s: hunt title displayed on the homepage. */
+            __('%s est affichée', 'chassesautresor-com'),
+            $huntTitle
+        );
+    }
+
+    $collapsed = preg_replace('/\s+/u', ' ', $editorial);
+    $text = trim(is_string($collapsed) ? $collapsed : $editorial);
+    if ($text === '') {
+        $detail = __('Aucun texte ajouté', 'chassesautresor-com');
+    } else {
+        $limit = 60;
+        $length = function_exists('mb_strlen') ? mb_strlen($text) : strlen($text);
+        if ($length > $limit) {
+            $detail = (function_exists('mb_substr') ? mb_substr($text, 0, $limit) : substr($text, 0, $limit))
+                . '…';
+        } else {
+            $detail = $text;
+        }
+    }
+
+    return $state . '. ' . $detail;
+}

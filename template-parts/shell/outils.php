@@ -95,173 +95,6 @@ $show_disabled = $is_admin;
                 <?php endif; ?>
             </div>
         </div>
-        <?php if ($can_compose_home) : ?>
-            <section class="site-home-composition" aria-labelledby="site-home-composition-title">
-                <div class="site-home-composition__header">
-                    <i class="fas fa-home" aria-hidden="true"></i>
-                    <h2 id="site-home-composition-title">
-                        <?php esc_html_e('Accueil du site', 'chassesautresor-com'); ?>
-                    </h2>
-                </div>
-                <form
-                    method="post"
-                    action="<?php echo esc_url(admin_url('admin-post.php')); ?>"
-                    class="site-home-composition-form"
-                    data-site-home-composition
-                >
-                    <input type="hidden" name="action" value="cat_save_site_home_composition">
-                    <?php wp_nonce_field('cat_save_site_home_composition'); ?>
-                    <?php
-                    $home_notice = isset($_GET['accueil'])
-                        ? sanitize_key((string) wp_unslash($_GET['accueil']))
-                        : '';
-                    $home_reason = isset($_GET['motif'])
-                        ? sanitize_text_field((string) wp_unslash($_GET['motif']))
-                        : '';
-                    if ($home_notice === 'enregistre') :
-                        ?>
-                        <p class="site-home-composition__status" role="status">
-                            <?php esc_html_e('Accueil enregistré.', 'chassesautresor-com'); ?>
-                        </p>
-                    <?php elseif ($home_notice === 'refuse' && $home_reason !== '') : ?>
-                        <p class="site-home-composition__status" role="status">
-                            <?php echo esc_html($home_reason); ?>
-                        </p>
-                    <?php endif; ?>
-                    <label for="site-home-editorial">
-                        <?php esc_html_e('Texte de présentation du site', 'chassesautresor-com'); ?>
-                    </label>
-                    <textarea
-                        id="site-home-editorial"
-                        name="editorial"
-                        rows="4"
-                        aria-describedby="site-home-editorial-help"
-                    ><?php echo esc_textarea($editorial_text); ?></textarea>
-                    <p id="site-home-editorial-help" class="site-home-composition__help">
-                        <?php
-                        esc_html_e(
-                            'Affiché sur l’accueil, après la présentation du trésor. '
-                            . 'Laissez vide pour reprendre le contenu de la page d’accueil.',
-                            'chassesautresor-com'
-                        );
-                        ?>
-                    </p>
-                    <?php if ($managed_hunt_ids === []) : ?>
-                        <p><?php esc_html_e('Aucune chasse à placer pour le moment.', 'chassesautresor-com'); ?></p>
-                    <?php elseif (count($managed_hunt_ids) === 1) : ?>
-                        <p>
-                            <?php
-                            echo esc_html(sprintf(
-                                /* translators: %s: hunt title. */
-                                __('%s est affichée sur l’accueil.', 'chassesautresor-com'),
-                                get_the_title((int) $managed_hunt_ids[0])
-                            ));
-                            ?>
-                        </p>
-                    <?php else : ?>
-                        <table class="site-home-composition-table">
-                            <thead>
-                                <tr>
-                                    <th scope="col"><?php esc_html_e('Chasse', 'chassesautresor-com'); ?></th>
-                                    <th scope="col"><?php esc_html_e('Mise en avant', 'chassesautresor-com'); ?></th>
-                                    <th scope="col"><?php esc_html_e('En tête', 'chassesautresor-com'); ?></th>
-                                    <th scope="col"><?php esc_html_e('Rang', 'chassesautresor-com'); ?></th>
-                                    <th scope="col"><?php esc_html_e('Archive', 'chassesautresor-com'); ?></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($managed_hunt_ids as $managed_hunt_id) : ?>
-                                    <?php
-                                    $managed_hunt_id = (int) $managed_hunt_id;
-                                    $is_featured = function_exists('cat_hunt_is_treated_as_featured')
-                                        && cat_hunt_is_treated_as_featured($managed_hunt_id);
-                                    $is_head = $is_featured
-                                        || (
-                                            function_exists('cat_hunt_is_head')
-                                            && cat_hunt_is_head($managed_hunt_id)
-                                        );
-                                    $is_archived = function_exists('cat_hunt_is_archived')
-                                        && cat_hunt_is_archived($managed_hunt_id);
-                                    $head_order = function_exists('cat_hunt_head_order')
-                                        ? cat_hunt_head_order($managed_hunt_id)
-                                        : 0;
-                                    $hunt_status = function_exists('get_post_status')
-                                        ? (string) get_post_status($managed_hunt_id)
-                                        : '';
-                                    $is_draft = in_array($hunt_status, ['draft', 'private', 'pending'], true);
-                                    $hunt_title = get_the_title($managed_hunt_id);
-                                    ?>
-                                    <tr>
-                                        <th scope="row" class="site-home-composition-list__title">
-                                            <?php echo esc_html($hunt_title); ?>
-                                            <?php if ($is_draft) : ?>
-                                                <span class="site-home-composition-list__draft">
-                                                    <?php esc_html_e('Brouillon', 'chassesautresor-com'); ?>
-                                                </span>
-                                            <?php endif; ?>
-                                        </th>
-                                        <td>
-                                            <label>
-                                                <input
-                                                    type="radio"
-                                                    name="featured_hunt_id"
-                                                    value="<?php echo esc_attr((string) $managed_hunt_id); ?>"
-                                                    <?php checked($is_featured); ?>
-                                                >
-                                                <span>
-                                                    <?php esc_html_e('Mise en avant', 'chassesautresor-com'); ?>
-                                                </span>
-                                            </label>
-                                        </td>
-                                        <td>
-                                            <label>
-                                                <input
-                                                    type="checkbox"
-                                                    name="head[<?php echo esc_attr((string) $managed_hunt_id); ?>]"
-                                                    value="1"
-                                                    <?php checked($is_head); ?>
-                                                    <?php disabled($is_featured); ?>
-                                                >
-                                                <span><?php esc_html_e('En tête', 'chassesautresor-com'); ?></span>
-                                            </label>
-                                        </td>
-                                        <td>
-                                            <label>
-                                                <span><?php esc_html_e('Rang', 'chassesautresor-com'); ?></span>
-                                                <input
-                                                    type="number"
-                                                    min="0"
-                                                    step="1"
-                                                    name="head_order[<?php
-                                                    echo esc_attr((string) $managed_hunt_id);
-                                                    ?>]"
-                                                    value="<?php echo esc_attr((string) $head_order); ?>"
-                                                >
-                                            </label>
-                                        </td>
-                                        <td>
-                                            <label>
-                                                <input
-                                                    type="checkbox"
-                                                    name="archive[<?php echo esc_attr((string) $managed_hunt_id); ?>]"
-                                                    value="1"
-                                                    <?php checked($is_archived); ?>
-                                                    <?php disabled($is_featured); ?>
-                                                >
-                                                <span><?php esc_html_e('Archive', 'chassesautresor-com'); ?></span>
-                                            </label>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    <?php endif; ?>
-                    <button type="submit" class="bouton-primaire" data-site-home-composition-save disabled>
-                        <?php esc_html_e('Enregistrer l’accueil', 'chassesautresor-com'); ?>
-                    </button>
-                </form>
-            </section>
-        <?php endif; ?>
         <?php if ($show_development) : ?>
             <section class="outils-group" aria-labelledby="outils-group-development">
                 <h2 id="outils-group-development" class="outils-group__title">
@@ -356,13 +189,12 @@ $show_disabled = $is_admin;
                                 </button>
                             </div>
                         </div>
-                        <div class="outils-reset-dialog" id="outils-reset-dialog" hidden>
-                            <div
-                                class="outils-reset-dialog__panel"
-                                role="dialog"
-                                aria-modal="true"
-                                aria-labelledby="outils-reset-title"
-                            >
+                        <dialog
+                            class="outils-reset-dialog"
+                            id="outils-reset-dialog"
+                            aria-labelledby="outils-reset-title"
+                        >
+                            <div class="outils-reset-dialog__panel">
                                 <h3 id="outils-reset-title">
                                     <?php esc_html_e('Tout réinitialiser', 'chassesautresor-com'); ?>
                                 </h3>
@@ -380,14 +212,16 @@ $show_disabled = $is_admin;
                                     <?php esc_html_e('Tapez EFFACER pour confirmer.', 'chassesautresor-com'); ?>
                                 </label>
                                 <input id="outils-reset-word" type="text" data-reset-stats-word autocomplete="off">
-                                <button type="button" class="btn-danger" data-reset-stats-confirm disabled>
-                                    <?php esc_html_e('Tout réinitialiser', 'chassesautresor-com'); ?>
-                                </button>
-                                <button type="button" class="bouton-texte" data-reset-stats-cancel>
-                                    <?php esc_html_e('Annuler', 'chassesautresor-com'); ?>
-                                </button>
+                                <div class="outils-reset-dialog__actions">
+                                    <button type="button" class="btn-danger" data-reset-stats-confirm disabled>
+                                        <?php esc_html_e('Tout réinitialiser', 'chassesautresor-com'); ?>
+                                    </button>
+                                    <button type="button" class="bouton-texte" data-reset-stats-cancel>
+                                        <?php esc_html_e('Annuler', 'chassesautresor-com'); ?>
+                                    </button>
+                                </div>
                             </div>
-                        </div>
+                        </dialog>
                     <?php endif; ?>
                     <?php if ($can_seed) : ?>
                         <?php
@@ -527,6 +361,186 @@ $show_disabled = $is_admin;
                     <?php endif; ?>
                 </div>
             </section>
+        <?php endif; ?>
+        <?php
+        $home_notice = isset($_GET['accueil'])
+            ? sanitize_key((string) wp_unslash($_GET['accueil']))
+            : '';
+        $home_reason = isset($_GET['motif'])
+            ? sanitize_text_field((string) wp_unslash($_GET['motif']))
+            : '';
+        $home_refused = $home_notice === 'refuse' && $home_reason !== '';
+        $displayed_hunt_id = function_exists('cat_get_displayed_home_hunt_id')
+            ? cat_get_displayed_home_hunt_id()
+            : 0;
+        $displayed_hunt_title = $displayed_hunt_id > 0 ? (string) get_the_title($displayed_hunt_id) : '';
+        $home_summary = function_exists('cta_outils_home_composition_summary')
+            ? cta_outils_home_composition_summary($displayed_hunt_title, (string) $editorial_text)
+            : '';
+        ?>
+        <?php if ($can_compose_home) : ?>
+            <details
+                class="site-home-composition"
+                data-site-home-composition-panel
+                <?php echo $home_refused ? 'open' : ''; ?>
+            >
+                <summary class="site-home-composition__summary">
+                    <span class="site-home-composition__title" id="site-home-composition-title">
+                        <?php esc_html_e('Accueil du site', 'chassesautresor-com'); ?>
+                    </span>
+                    <span class="site-home-composition__state">
+                        <?php echo esc_html($home_summary); ?>
+                    </span>
+                    <?php if ($home_notice === 'enregistre') : ?>
+                        <span class="site-home-composition__status" role="status">
+                            <?php esc_html_e('Accueil enregistré.', 'chassesautresor-com'); ?>
+                        </span>
+                    <?php endif; ?>
+                    <span class="site-home-composition__toggle">
+                        <span class="site-home-composition__toggle-closed">
+                            <?php esc_html_e('Modifier', 'chassesautresor-com'); ?>
+                        </span>
+                        <span class="site-home-composition__toggle-open">
+                            <?php esc_html_e('Fermer', 'chassesautresor-com'); ?>
+                        </span>
+                    </span>
+                </summary>
+                <form
+                    method="post"
+                    action="<?php echo esc_url(admin_url('admin-post.php')); ?>"
+                    class="site-home-composition-form"
+                    data-site-home-composition
+                >
+                    <input type="hidden" name="action" value="cat_save_site_home_composition">
+                    <?php wp_nonce_field('cat_save_site_home_composition'); ?>
+                    <?php if ($home_refused) : ?>
+                        <p class="site-home-composition__status" role="status">
+                            <?php echo esc_html($home_reason); ?>
+                        </p>
+                    <?php endif; ?>
+                    <label for="site-home-editorial">
+                        <?php esc_html_e('Texte de présentation du site', 'chassesautresor-com'); ?>
+                    </label>
+                    <textarea
+                        id="site-home-editorial"
+                        name="editorial"
+                        rows="3"
+                        aria-describedby="site-home-editorial-help"
+                    ><?php echo esc_textarea($editorial_text); ?></textarea>
+                    <p id="site-home-editorial-help" class="site-home-composition__help">
+                        <?php
+                        esc_html_e(
+                            'Affiché sur l’accueil, après la présentation du trésor. '
+                            . 'Laissez vide pour reprendre le contenu de la page d’accueil.',
+                            'chassesautresor-com'
+                        );
+                        ?>
+                    </p>
+                    <?php if ($managed_hunt_ids === []) : ?>
+                        <p><?php esc_html_e('Aucune chasse à placer pour le moment.', 'chassesautresor-com'); ?></p>
+                    <?php elseif (count($managed_hunt_ids) > 1) : ?>
+                        <table class="site-home-composition-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col"><?php esc_html_e('Chasse', 'chassesautresor-com'); ?></th>
+                                    <th scope="col"><?php esc_html_e('Mise en avant', 'chassesautresor-com'); ?></th>
+                                    <th scope="col"><?php esc_html_e('En tête', 'chassesautresor-com'); ?></th>
+                                    <th scope="col"><?php esc_html_e('Rang', 'chassesautresor-com'); ?></th>
+                                    <th scope="col"><?php esc_html_e('Archive', 'chassesautresor-com'); ?></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($managed_hunt_ids as $managed_hunt_id) : ?>
+                                    <?php
+                                    $managed_hunt_id = (int) $managed_hunt_id;
+                                    $is_featured = function_exists('cat_hunt_is_treated_as_featured')
+                                        && cat_hunt_is_treated_as_featured($managed_hunt_id);
+                                    $is_head = $is_featured
+                                        || (
+                                            function_exists('cat_hunt_is_head')
+                                            && cat_hunt_is_head($managed_hunt_id)
+                                        );
+                                    $is_archived = function_exists('cat_hunt_is_archived')
+                                        && cat_hunt_is_archived($managed_hunt_id);
+                                    $head_order = function_exists('cat_hunt_head_order')
+                                        ? cat_hunt_head_order($managed_hunt_id)
+                                        : 0;
+                                    $hunt_status = function_exists('get_post_status')
+                                        ? (string) get_post_status($managed_hunt_id)
+                                        : '';
+                                    $is_draft = in_array($hunt_status, ['draft', 'private', 'pending'], true);
+                                    $hunt_title = get_the_title($managed_hunt_id);
+                                    ?>
+                                    <tr>
+                                        <th scope="row" class="site-home-composition-list__title">
+                                            <?php echo esc_html($hunt_title); ?>
+                                            <?php if ($is_draft) : ?>
+                                                <span class="site-home-composition-list__draft">
+                                                    <?php esc_html_e('Brouillon', 'chassesautresor-com'); ?>
+                                                </span>
+                                            <?php endif; ?>
+                                        </th>
+                                        <td>
+                                            <label>
+                                                <input
+                                                    type="radio"
+                                                    name="featured_hunt_id"
+                                                    value="<?php echo esc_attr((string) $managed_hunt_id); ?>"
+                                                    <?php checked($is_featured); ?>
+                                                >
+                                                <span>
+                                                    <?php esc_html_e('Mise en avant', 'chassesautresor-com'); ?>
+                                                </span>
+                                            </label>
+                                        </td>
+                                        <td>
+                                            <label>
+                                                <input
+                                                    type="checkbox"
+                                                    name="head[<?php echo esc_attr((string) $managed_hunt_id); ?>]"
+                                                    value="1"
+                                                    <?php checked($is_head); ?>
+                                                    <?php disabled($is_featured); ?>
+                                                >
+                                                <span><?php esc_html_e('En tête', 'chassesautresor-com'); ?></span>
+                                            </label>
+                                        </td>
+                                        <td>
+                                            <label>
+                                                <span><?php esc_html_e('Rang', 'chassesautresor-com'); ?></span>
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    step="1"
+                                                    name="head_order[<?php
+                                                    echo esc_attr((string) $managed_hunt_id);
+                                                    ?>]"
+                                                    value="<?php echo esc_attr((string) $head_order); ?>"
+                                                >
+                                            </label>
+                                        </td>
+                                        <td>
+                                            <label>
+                                                <input
+                                                    type="checkbox"
+                                                    name="archive[<?php echo esc_attr((string) $managed_hunt_id); ?>]"
+                                                    value="1"
+                                                    <?php checked($is_archived); ?>
+                                                    <?php disabled($is_featured); ?>
+                                                >
+                                                <span><?php esc_html_e('Archive', 'chassesautresor-com'); ?></span>
+                                            </label>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    <?php endif; ?>
+                    <button type="submit" class="bouton-primaire" data-site-home-composition-save disabled>
+                        <?php esc_html_e('Enregistrer l’accueil', 'chassesautresor-com'); ?>
+                    </button>
+                </form>
+            </details>
         <?php endif; ?>
         <?php if ($show_disabled) : ?>
             <section class="outils-group" aria-labelledby="outils-group-disabled">

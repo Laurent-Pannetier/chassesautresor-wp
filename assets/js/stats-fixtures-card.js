@@ -20,10 +20,10 @@ function initStatsFixturesCard() {
     }
 
     root.dataset.statsFixturesBound = 'true';
-    const fixtureCount = Number(root.getAttribute('data-stats-fixtures-count') || '0');
+    const fixtureCount = () => Number(root.getAttribute('data-stats-fixtures-count') || '0');
     const syncButtons = () => {
         seedButton.disabled = huntSelect.value === '';
-        purgeButton.disabled = fixtureCount <= 0;
+        purgeButton.disabled = fixtureCount() <= 0;
     };
     huntSelect.addEventListener('change', syncButtons);
     syncButtons();
@@ -36,7 +36,7 @@ function initStatsFixturesCard() {
             if (action === 'seed' && huntSelect.value === '') {
                 return;
             }
-            if (action === 'purge' && fixtureCount <= 0) {
+            if (action === 'purge' && fixtureCount() <= 0) {
                 return;
             }
             const confirmText = action === 'purge'
@@ -102,6 +102,7 @@ function startFixtureTimer(root, status, purgeButton) {
         return;
     }
 
+    let timerId = 0;
     const render = () => {
         const left = expires - Math.floor(Date.now() / 1000);
         if (left <= 0) {
@@ -109,10 +110,14 @@ function startFixtureTimer(root, status, purgeButton) {
                 status.textContent = statsFixturesCard.expired || 'Les joueurs de test ont expiré.';
             }
             timer.textContent = statsFixturesCard.expired || 'Les joueurs de test ont expiré.';
+            root.setAttribute('data-stats-fixtures-count', '0');
             if (purgeButton) {
                 purgeButton.disabled = true;
             }
-            root.setAttribute('data-stats-fixtures-count', '0');
+            if (timerId) {
+                window.clearInterval(timerId);
+                timerId = 0;
+            }
             return false;
         }
         const minutes = Math.floor(left / 60);
@@ -126,7 +131,7 @@ function startFixtureTimer(root, status, purgeButton) {
     if (!render()) {
         return;
     }
-    window.setInterval(render, 1000);
+    timerId = window.setInterval(render, 1000);
 }
 
 document.addEventListener('DOMContentLoaded', initStatsFixturesCard);

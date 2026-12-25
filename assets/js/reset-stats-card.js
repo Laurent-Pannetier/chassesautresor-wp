@@ -8,21 +8,56 @@ function initResetStatsCard() {
         return;
     }
 
+    let opener = null;
+
     const syncConfirm = () => {
         if (confirmButton && word) {
             confirmButton.disabled = word.value !== 'EFFACER';
         }
     };
 
+    const dialogIsOpen = () => {
+        if (!dialog) {
+            return false;
+        }
+        return dialog.open === true || dialog.hasAttribute('open');
+    };
+
     const closeDialog = () => {
         if (!dialog) {
             return;
         }
-        dialog.hidden = true;
         if (word) {
             word.value = '';
         }
         syncConfirm();
+        if (typeof dialog.close === 'function' && dialogIsOpen()) {
+            dialog.close();
+        } else {
+            dialog.removeAttribute('open');
+        }
+        if (opener && typeof opener.focus === 'function') {
+            opener.focus();
+        }
+    };
+
+    const openDialog = (button) => {
+        if (!dialog || !word) {
+            return;
+        }
+        opener = button;
+        if (word) {
+            word.value = '';
+        }
+        syncConfirm();
+        if (typeof dialog.showModal === 'function') {
+            if (!dialogIsOpen()) {
+                dialog.showModal();
+            }
+        } else {
+            dialog.setAttribute('open', '');
+        }
+        word.focus();
     };
 
     const submitReset = () => {
@@ -76,18 +111,40 @@ function initResetStatsCard() {
         btn.dataset.resetStatsBound = 'true';
         btn.addEventListener('click', function (e) {
             e.preventDefault();
-            if (!dialog || !word) {
-                return;
-            }
-            dialog.hidden = false;
-            word.focus();
-            syncConfirm();
+            openDialog(btn);
         });
     });
+
+    if (dialog && dialog.dataset.resetStatsDialogBound !== 'true') {
+        dialog.dataset.resetStatsDialogBound = 'true';
+        dialog.addEventListener('cancel', (event) => {
+            event.preventDefault();
+            closeDialog();
+        });
+        dialog.addEventListener('click', (event) => {
+            if (event.target === dialog) {
+                closeDialog();
+            }
+        });
+        dialog.addEventListener('close', () => {
+            if (word) {
+                word.value = '';
+            }
+            syncConfirm();
+            if (opener && typeof opener.focus === 'function') {
+                opener.focus();
+            }
+        });
+    }
 
     if (word && word.dataset.resetStatsWordBound !== 'true') {
         word.dataset.resetStatsWordBound = 'true';
         word.addEventListener('input', syncConfirm);
+        word.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+            }
+        });
     }
     if (confirmButton && confirmButton.dataset.resetStatsConfirmBound !== 'true') {
         confirmButton.dataset.resetStatsConfirmBound = 'true';

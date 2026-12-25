@@ -3351,3 +3351,16 @@ msgstr "Les énigmes ouvriront à la date de début de la chasse."
 #, php-format
 msgid "Voir l’énigme %s"
 msgstr "Voir l’énigme %s"
+
+#: inc/admin-functions.php
+msgid "Aucune chasse affichée"
+msgstr "Aucune chasse affichée"
+
+#: inc/admin-functions.php
+#, php-format
+msgid "%s est affichée"
+msgstr "%s est affichée"
+
+#: inc/admin-functions.php
+msgid "Aucun texte ajouté"
+msgstr "Aucun texte ajouté"

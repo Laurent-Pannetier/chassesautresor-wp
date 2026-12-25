@@ -3390,3 +3390,16 @@ msgstr "The riddles will open on the hunt start date."
 #, php-format
 msgid "Voir l’énigme %s"
 msgstr "View the puzzle %s"
+
+#: inc/admin-functions.php
+msgid "Aucune chasse affichée"
+msgstr "No hunt displayed"
+
+#: inc/admin-functions.php
+#, php-format
+msgid "%s est affichée"
+msgstr "%s is displayed"
+
+#: inc/admin-functions.php
+msgid "Aucun texte ajouté"
+msgstr "No text added"
