@@ -26,7 +26,14 @@
     }
 
     function updateUnreadBadge(count) {
-        document.querySelectorAll('.app-nav__badge').forEach(function (badge) {
+        document.querySelectorAll('.app-nav__link').forEach(function (link) {
+            if (!link.querySelector('.app-nav__icon--notifications')) {
+                return;
+            }
+            var badge = link.querySelector('.app-nav__badge');
+            if (!badge) {
+                return;
+            }
             if (count <= 0) {
                 badge.remove();
                 return;

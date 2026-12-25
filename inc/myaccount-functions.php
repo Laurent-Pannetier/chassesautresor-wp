@@ -382,7 +382,10 @@ function myaccount_get_sidebar_nav_items(?WP_User $user = null): array
         $items[array_key_last($items)]['badge'] = cat_notification_unread_count((int) $user->ID);
     }
 
-    if (function_exists('cat_user_trophy_count')) {
+    if (
+        function_exists('cat_user_trophy_count')
+        && cta_shell_location_is_current('trophees')
+    ) {
         foreach ($items as $index => $item) {
             if (($item['key'] ?? '') !== 'trophees') {
                 continue;

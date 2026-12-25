@@ -673,6 +673,22 @@ function cta_shell_outils_hunt_title_url(int $huntId): string
 }
 
 /**
+ * Riddle title under Outils: statistics once the hunt is active, otherwise the editor.
+ */
+function cta_shell_outils_riddle_title_url(int $riddleId, int $huntId): string
+{
+    $section = 'parametres';
+    if ($huntId > 0 && function_exists('get_field')) {
+        $validation = (string) get_field('chasse_cache_statut_validation', $huntId);
+        if (in_array($validation, ['valide', 'active'], true)) {
+            $section = 'stats';
+        }
+    }
+
+    return cta_shell_edition_url('enigme', $riddleId, $section);
+}
+
+/**
  * Hunt titles under Outils. One hunt may show its riddles at a time.
  */
 function cta_shell_render_outils_submenu(): void
@@ -808,7 +824,7 @@ function cta_shell_render_outils_submenu(): void
             echo '" data-nav-cpt="enigme" data-nav-id="' . esc_attr((string) $riddleId) . '"';
             echo ' data-riddle-id="' . esc_attr((string) $riddleId) . '">';
             echo '<a class="app-nav__sublink' . ($isCurrent ? ' is-active' : '') . '" href="';
-            echo esc_url(cta_shell_edition_url('enigme', $riddleId, 'parametres')) . '"';
+            echo esc_url(cta_shell_outils_riddle_title_url($riddleId, $huntId)) . '"';
             if ($isCurrent) {
                 echo ' aria-current="page"';
             }
