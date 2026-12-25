@@ -83,6 +83,10 @@ function cta_hunt_review_render_dialog(): void
     </button>
     <div class="hunt-review-dialog" id="hunt-review-dialog" hidden>
         <div class="hunt-review-dialog__panel" role="dialog" aria-modal="true" aria-labelledby="hunt-review-title">
+            <button type="button" class="hunt-review-dialog__close" data-hunt-review-close>
+                <span aria-hidden="true">&times;</span>
+                <span class="screen-reader-text"><?php esc_html_e('Fermer', 'chassesautresor-com'); ?></span>
+            </button>
             <h2 id="hunt-review-title"><?php esc_html_e('Votre avis sur la chasse', 'chassesautresor-com'); ?></h2>
             <?php if ($reason !== '') : ?>
                 <p class="hunt-review-dialog__reason"><?php echo esc_html($reason); ?></p>
@@ -129,6 +133,14 @@ function cta_hunt_review_render_dialog(): void
             </form>
         </div>
     </div>
+    <p class="hunt-review-sent" id="hunt-review-sent" role="status" hidden></p>
+    <template id="hunt-review-revision-icon">
+        <?php
+        if (function_exists('cta_shell_icon')) {
+            echo cta_shell_icon('review-edit'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        }
+        ?>
+    </template>
     <?php
 }
 add_action('wp_footer', 'cta_hunt_review_render_dialog');

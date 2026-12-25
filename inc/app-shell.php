@@ -59,6 +59,8 @@ function cta_shell_icon(string $name): string
             . ' 0-8 1.7-8 5v1.3h16V19.2c0-3.3-4.6-5-8-5z"/>',
         'review' => '<path fill="currentColor" d="M12 3.4 14.5 9l6 .5-4.6 3.9 1.4 5.8L12 16.8 6.7 19.2'
             . 'l1.4-5.8L3.5 9.5l6-.5z"/>',
+        'review-edit' => '<path fill="currentColor" d="M4 17.2V20h2.8l8.2-8.2-2.8-2.8L4 17.2zM19.7 7.3c.4-.4.4-1'
+            . ' 0-1.4l-1.6-1.6c-.4-.4-1-.4-1.4 0l-1.3 1.3 2.8 2.8 1.5-1.1z"/>',
         'tools' => '<path fill="currentColor" d="M14.2 3.2a4.4 4.4 0 0 0-4.1 6.1L4.4 15a2.2 2.2 0 0 0'
             . ' 3.1 3.1l5.7-5.7a4.4 4.4 0 0 0 6.1-4.1l-2.6 2.6-2.3-2.3 2.6-2.6a4.4 4.4 0 0 0-2.8-.8z"/>',
         'points' => '<path fill="currentColor" d="M12 2.5a9.5 9.5 0 1 0 9.5 9.5A9.5 9.5 0 0 0 12'

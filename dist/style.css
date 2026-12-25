@@ -22611,6 +22611,7 @@ html[data-theme=day] .hunt-review-mention__gauge {
 }
 
 .hunt-review-dialog__panel {
+  position: relative;
   width: min(32rem, 100%);
   max-height: calc(100vh - 2rem);
   overflow: auto;
@@ -22618,6 +22619,28 @@ html[data-theme=day] .hunt-review-mention__gauge {
   border-radius: 0.9rem;
   background: var(--shell-surface, #171d27);
   color: inherit;
+}
+
+.hunt-review-dialog__close {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.hunt-review-sent {
+  margin: 0.35rem 1rem 0.75rem;
+  color: var(--shell-muted, #c9d2de);
+  font-size: 0.85rem;
 }
 
 .hunt-review-stars {

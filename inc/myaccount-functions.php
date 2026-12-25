@@ -342,10 +342,13 @@ function myaccount_get_sidebar_nav_items(?WP_User $user = null): array
         if ($reviewUrl !== '' && function_exists('add_query_arg')) {
             $reviewUrl = (string) add_query_arg('avis', '1', $reviewUrl);
         }
+        $reviewIcon = in_array($reviewLabel, ['Modifier mon avis', 'Corriger mon avis'], true)
+            ? 'review-edit'
+            : 'review';
         $reviewItem = cta_shell_nav_item(
             'avis-joueur',
             $reviewLabel,
-            'review',
+            $reviewIcon,
             $reviewUrl !== '' ? $reviewUrl : home_url('/'),
             false,
             'primary'

@@ -6,7 +6,9 @@
   var status = document.getElementById('hunt-review-status');
   var send = document.getElementById('hunt-review-send');
   var previous = null;
-  var MIN = 80;
+  var openedNote = '';
+  var openedText = '';
+  var MIN = 50;
   var MAX = 1000;
 
   function usefulLength(value) {
@@ -30,12 +32,27 @@
     send.disabled = useful < MIN || useful > MAX || !noted;
   }
 
+  function currentNote() {
+    var noted = form && form.querySelector('input[name="note"]:checked');
+    return noted ? noted.value : '';
+  }
+
+  function snapshot() {
+    openedNote = currentNote();
+    openedText = text ? text.value : '';
+  }
+
+  function isDirty() {
+    return currentNote() !== openedNote || (text ? text.value : '') !== openedText;
+  }
+
   function openDialog() {
     if (!dialog) {
       return;
     }
     previous = document.activeElement;
     dialog.hidden = false;
+    snapshot();
     refreshCount();
     var first = dialog.querySelector('input, textarea, button');
     if (first) {
@@ -54,6 +71,44 @@
     document.dispatchEvent(new CustomEvent('cta:hunt-review-closed'));
   }
 
+  function requestClose() {
+    if (isDirty() && !window.confirm('Fermer sans envoyer cet avis ?')) {
+      return;
+    }
+    closeDialog();
+  }
+
+  function markReviewPending(label) {
+    var textLabel = label || 'Modifier mon avis';
+    document.querySelectorAll('[data-hunt-review-open]').forEach(function (opener) {
+      var span = opener.querySelector('.app-nav__label');
+      if (span) {
+        span.textContent = textLabel;
+      } else if (!opener.hidden) {
+        opener.textContent = textLabel;
+      }
+      var icon = opener.querySelector('.app-nav__icon');
+      var template = document.getElementById('hunt-review-revision-icon');
+      if (icon && template) {
+        icon.className = 'app-nav__icon app-nav__icon--review-edit';
+        icon.innerHTML = template.innerHTML;
+      }
+    });
+    var successReview = document.querySelector('.cta-success-overlay__review');
+    if (successReview) {
+      successReview.textContent = textLabel;
+    }
+    var sent = document.getElementById('hunt-review-sent');
+    var link = document.querySelector('.app-nav__link[data-hunt-review-open]');
+    if (sent) {
+      if (link) {
+        link.insertAdjacentElement('afterend', sent);
+      }
+      sent.hidden = false;
+      sent.textContent = 'Merci ! Votre avis sera relu avant d’être publié.';
+    }
+  }
+
   document.addEventListener('click', function (event) {
     var opener = event.target.closest('[data-hunt-review-open]');
     if (!opener) {
@@ -67,23 +122,15 @@
   });
 
   document.querySelectorAll('[data-hunt-review-close]').forEach(function (button) {
-    button.addEventListener('click', closeDialog);
+    button.addEventListener('click', requestClose);
   });
-
-  if (dialog) {
-    dialog.addEventListener('click', function (event) {
-      if (event.target === dialog) {
-        closeDialog();
-      }
-    });
-  }
 
   document.addEventListener('keydown', function (event) {
     if (!dialog || dialog.hidden) {
       return;
     }
     if (event.key === 'Escape') {
-      closeDialog();
+      requestClose();
       return;
     }
     if (event.key !== 'Tab') {
@@ -132,7 +179,9 @@
             status.textContent = 'L’avis n’a pas pu être envoyé.';
             return;
           }
-          status.textContent = payload.data && payload.data.message ? payload.data.message : '';
+          snapshot();
+          markReviewPending(payload.data && payload.data.label ? payload.data.label : '');
+          closeDialog();
         })
         .catch(function () {
           status.textContent = 'L’avis n’a pas pu être envoyé.';
