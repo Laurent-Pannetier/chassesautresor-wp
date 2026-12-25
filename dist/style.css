@@ -20399,6 +20399,16 @@ body.admin-bar.shell-edition .app-sidebar {
   color: var(--shell-muted);
 }
 
+.app-shell .myaccount-main .stats-fixtures-status {
+  margin: 0 0 0.45rem;
+  font-weight: 700;
+  color: var(--shell-text);
+}
+
+.app-shell .myaccount-main .stats-fixtures-timer {
+  margin: 0 0 0.75rem;
+}
+
 .app-shell .hunt-lifecycle-card__state-badge {
   background: var(--shell-state-neutral-bg);
   border-color: var(--shell-state-neutral-border);

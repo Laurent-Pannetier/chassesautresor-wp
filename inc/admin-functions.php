@@ -163,6 +163,10 @@ function charger_script_stats_fixtures_card(): void
         ),
         'error' => __('La mise à jour des joueurs de test a échoué.', 'chassesautresor-com'),
         'ajaxError' => __('Impossible de contacter le serveur.', 'chassesautresor-com'),
+        'timerLabel' => __(
+            'Retrait automatique dans %1$s, à %2$s.',
+            'chassesautresor-com'
+        ),
     ]);
 }
 add_action('wp_enqueue_scripts', 'charger_script_stats_fixtures_card');

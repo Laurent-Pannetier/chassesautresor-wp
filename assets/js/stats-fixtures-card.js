@@ -19,6 +19,7 @@ function initStatsFixturesCard() {
     };
     huntSelect.addEventListener('change', syncButtons);
     syncButtons();
+    startFixtureTimer(root);
 
     actionButtons.forEach((button) => {
         button.addEventListener('click', function (event) {
@@ -73,6 +74,37 @@ function initStatsFixturesCard() {
                 });
         });
     });
+}
+
+function startFixtureTimer(root) {
+    const timer = root.querySelector('[data-stats-fixtures-timer]');
+    if (!timer || typeof statsFixturesCard === 'undefined' || !statsFixturesCard.timerLabel) {
+        return;
+    }
+    const expires = Number(timer.getAttribute('data-expires') || '0');
+    const clock = timer.getAttribute('data-clock') || '';
+    if (!expires || !clock) {
+        return;
+    }
+
+    const render = () => {
+        const left = expires - Math.floor(Date.now() / 1000);
+        if (left <= 0) {
+            window.location.reload();
+            return false;
+        }
+        const minutes = Math.floor(left / 60);
+        const seconds = String(left % 60).padStart(2, '0');
+        timer.textContent = statsFixturesCard.timerLabel
+            .replace('%1$s', minutes + ':' + seconds)
+            .replace('%2$s', clock);
+        return true;
+    };
+
+    if (!render()) {
+        return;
+    }
+    window.setInterval(render, 1000);
 }
 
 document.addEventListener('DOMContentLoaded', initStatsFixturesCard);

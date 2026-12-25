@@ -312,33 +312,78 @@ $show_disabled = $is_admin;
                                     ));
                                     ?>
                                 </p>
-                                <p>
-                                    <?php
-                                    $fixture_minutes = class_exists(
-                                        ChassesAuTresor\Core\Admin\StatisticsFixtureLifetime::class
+                                <?php
+                                $fixture_present = function_exists('cat_count_statistics_fixtures')
+                                    ? cat_count_statistics_fixtures()
+                                    : 0;
+                                $fixture_minutes = class_exists(
+                                    ChassesAuTresor\Core\Admin\StatisticsFixtureLifetime::class
+                                )
+                                    ? (int) (
+                                        ChassesAuTresor\Core\Admin\StatisticsFixtureLifetime::SECONDS / 60
                                     )
-                                        ? (int) (
-                                            ChassesAuTresor\Core\Admin\StatisticsFixtureLifetime::SECONDS / 60
-                                        )
-                                        : 30;
-                                    echo esc_html(sprintf(
-                                        /* translators: %d: minutes before fixture players are removed. */
-                                        __(
-                                            'Ils sont retirés automatiquement au bout de %d minutes. '
-                                            . 'Trois avis de test sont placés sur l’accueil, '
-                                            . 'visibles seulement dans l’atelier.',
+                                    : 30;
+                                $fixture_expires = function_exists('cat_stats_fixtures_expires_at')
+                                    ? cat_stats_fixtures_expires_at()
+                                    : 0;
+                                $fixture_clock = $fixture_expires > time() && function_exists('wp_date')
+                                    ? wp_date('H:i', $fixture_expires)
+                                    : '';
+                                ?>
+                                <p class="stats-fixtures-status" data-stats-fixtures-status>
+                                    <?php
+                                    if ($fixture_present > 0) {
+                                        echo esc_html(sprintf(
+                                            /* translators: %d: fixture players currently stored. */
+                                            _n(
+                                                '%d joueur de test est en place. Tu peux le retirer.',
+                                                '%d joueurs de test sont en place. Tu peux les retirer.',
+                                                $fixture_present,
+                                                'chassesautresor-com'
+                                            ),
+                                            $fixture_present
+                                        ));
+                                    } else {
+                                        esc_html_e(
+                                            'Aucun joueur de test n’est en place. Tu peux en ajouter.',
                                             'chassesautresor-com'
-                                        ),
-                                        $fixture_minutes
-                                    ));
-                                    $fixture_expires = function_exists('cat_stats_fixtures_expires_at')
-                                        ? cat_stats_fixtures_expires_at()
-                                        : 0;
-                                    if ($fixture_expires > time() && function_exists('wp_date')) {
-                                        echo ' ' . esc_html(sprintf(
-                                            /* translators: %s: local time when fixture players are removed. */
-                                            __('Retrait automatique à %s.', 'chassesautresor-com'),
-                                            wp_date('H:i', $fixture_expires)
+                                        );
+                                    }
+                                    ?>
+                                </p>
+                                <p
+                                    class="stats-fixtures-timer"
+                                    data-stats-fixtures-timer
+                                    data-expires="<?php echo esc_attr((string) max(0, $fixture_expires)); ?>"
+                                    data-clock="<?php echo esc_attr($fixture_clock); ?>"
+                                >
+                                    <?php
+                                    if ($fixture_present > 0 && $fixture_clock !== '') {
+                                        $fixture_left = max(0, $fixture_expires - time());
+                                        echo esc_html(sprintf(
+                                            /* translators: 1: remaining minutes and seconds, 2: local removal time. */
+                                            __('Retrait automatique dans %1$s, à %2$s.', 'chassesautresor-com'),
+                                            sprintf('%d:%02d', intdiv($fixture_left, 60), $fixture_left % 60),
+                                            $fixture_clock
+                                        ));
+                                    } elseif ($fixture_present > 0) {
+                                        echo esc_html(sprintf(
+                                            /* translators: %d: minutes before fixture players are removed. */
+                                            __(
+                                                'Ils seront retirés automatiquement au bout de %d minutes.',
+                                                'chassesautresor-com'
+                                            ),
+                                            $fixture_minutes
+                                        ));
+                                    } else {
+                                        echo esc_html(sprintf(
+                                            /* translators: %d: minutes before fixture players are removed. */
+                                            __(
+                                                'Après création, ils sont retirés '
+                                                . 'automatiquement au bout de %d minutes.',
+                                                'chassesautresor-com'
+                                            ),
+                                            $fixture_minutes
                                         ));
                                     }
                                     ?>
