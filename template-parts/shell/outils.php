@@ -312,6 +312,37 @@ $show_disabled = $is_admin;
                                     ));
                                     ?>
                                 </p>
+                                <p>
+                                    <?php
+                                    $fixture_minutes = class_exists(
+                                        ChassesAuTresor\Core\Admin\StatisticsFixtureLifetime::class
+                                    )
+                                        ? (int) (
+                                            ChassesAuTresor\Core\Admin\StatisticsFixtureLifetime::SECONDS / 60
+                                        )
+                                        : 30;
+                                    echo esc_html(sprintf(
+                                        /* translators: %d: minutes before fixture players are removed. */
+                                        __(
+                                            'Ils sont retirés automatiquement au bout de %d minutes. '
+                                            . 'Trois avis de test sont placés sur l’accueil, '
+                                            . 'visibles seulement dans l’atelier.',
+                                            'chassesautresor-com'
+                                        ),
+                                        $fixture_minutes
+                                    ));
+                                    $fixture_expires = function_exists('cat_stats_fixtures_expires_at')
+                                        ? cat_stats_fixtures_expires_at()
+                                        : 0;
+                                    if ($fixture_expires > time() && function_exists('wp_date')) {
+                                        echo ' ' . esc_html(sprintf(
+                                            /* translators: %s: local time when fixture players are removed. */
+                                            __('Retrait automatique à %s.', 'chassesautresor-com'),
+                                            wp_date('H:i', $fixture_expires)
+                                        ));
+                                    }
+                                    ?>
+                                </p>
                                 <label for="cat-stats-fixtures-hunt">
                                     <?php esc_html_e('Chasse', 'chassesautresor-com'); ?>
                                 </label>
