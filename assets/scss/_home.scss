@@ -991,6 +991,34 @@ body.admin-bar.single-chasse.cat-single-hunt.has-hero .hero-overlay {
     text-align: center;
 }
 
+html[data-theme="day"] .showcase-notify,
+html[data-theme="day"] .showcase-notify label,
+html[data-theme="day"] .showcase-notify__email span,
+html[data-theme="day"] .showcase-notify__consent span,
+html[data-theme="day"] .showcase-notify__status {
+    color: var(--shell-text);
+}
+
+html[data-theme="day"] .showcase-notify__error {
+    color: var(--color-error-on-light);
+}
+
+html[data-theme="day"] .showcase-notify input[type="email"] {
+    color: var(--shell-text);
+    background: var(--shell-surface);
+    border: 1px solid var(--shell-border);
+}
+
+html[data-theme="day"] .site-home .showcase-countdown,
+html[data-theme="day"] .single-hunt-home--empty .showcase-countdown {
+    color: var(--shell-text);
+}
+
+html[data-theme="day"] .home.cat-single-hunt.has-hero .showcase-countdown,
+html[data-theme="day"] .single-chasse.cat-single-hunt.has-hero .showcase-countdown {
+    color: #f7f4ea;
+}
+
 .single-hunt-home--empty {
     min-height: 50vh;
 }

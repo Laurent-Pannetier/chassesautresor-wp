@@ -144,6 +144,27 @@ html[data-theme="day"] .hunt-review-mention__gauge {
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
+.hunt-review-list .is-off,
+.hunt-review-moderation .is-off {
+  color: rgba(255, 255, 255, 0.22);
+}
+
+.hunt-review-list [aria-hidden="true"],
+.hunt-review-moderation [aria-hidden="true"] {
+  color: var(--color-primary);
+  letter-spacing: 0.08em;
+}
+
+html[data-theme="day"] .hunt-review-list .is-off,
+html[data-theme="day"] .hunt-review-moderation .is-off {
+  color: rgba(21, 32, 51, 0.2);
+}
+
+html[data-theme="day"] .hunt-review-list [aria-hidden="true"],
+html[data-theme="day"] .hunt-review-moderation [aria-hidden="true"] {
+  color: var(--color-primary-dark);
+}
+
 .hunt-review-moderation__hint {
   font-weight: 600;
 }
@@ -170,25 +191,119 @@ html[data-theme="day"] .bandeau-hero .hunt-review-mention__gauge {
 }
 
 .home-hunt-reviews {
-  margin: 2rem auto;
+  margin: 0;
+}
+
+.home-hunt-reviews__inner {
+  max-width: 74rem;
+  margin-inline: auto;
+}
+
+.home-hunt-reviews__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-bottom: var(--space-2xl);
+}
+
+.home-hunt-reviews__head h2 {
+  margin-bottom: 0;
+}
+
+.home-hunt-reviews__average {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+}
+
+.home-hunt-reviews__average strong {
+  color: var(--color-white);
+  font-family: var(--font-titre);
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.home-hunt-reviews__average > span:not(.screen-reader-text) {
+  display: grid;
+  gap: 0.15rem;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.home-hunt-reviews__gauge {
+  width: max-content;
+  background: linear-gradient(
+    90deg,
+    var(--color-primary) var(--note),
+    rgba(255, 255, 255, 0.22) var(--note)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+  line-height: 1;
 }
 
 .home-hunt-reviews__list {
   display: grid;
-  gap: 1rem;
-  margin: 1rem 0;
+  gap: var(--space-md);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .home-hunt-reviews__item {
-  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-xl);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 0.8rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.home-hunt-reviews__stars {
+  margin: 0 0 var(--space-md);
+  color: var(--color-primary);
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.home-hunt-reviews__stars .is-off {
+  color: rgba(255, 255, 255, 0.22);
+}
+
+.home-hunt-reviews__text {
+  margin: 0 0 var(--space-lg);
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+.home-hunt-reviews__more {
+  margin: 0 0 var(--space-lg);
+  font-size: 1.05rem;
+  line-height: 1.65;
 }
 
 .home-hunt-reviews__more summary {
+  list-style: none;
   cursor: pointer;
+}
+
+.home-hunt-reviews__more summary::-webkit-details-marker {
+  display: none;
+}
+
+.home-hunt-reviews__more summary:focus-visible,
+.home-hunt-reviews__foot a:focus-visible {
+  outline: 3px solid #7eebf8;
+  outline-offset: 3px;
+}
+
+.home-hunt-reviews__more .home-hunt-reviews__text {
+  margin: 0;
 }
 
 .home-hunt-reviews__more[open] .home-hunt-reviews__excerpt,
@@ -196,8 +311,117 @@ html[data-theme="day"] .bandeau-hero .hunt-review-mention__gauge {
   display: none;
 }
 
+.home-hunt-reviews__toggle {
+  color: var(--color-primary);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.home-hunt-reviews__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin-top: auto;
+  padding-top: var(--space-md);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.9rem;
+}
+
+.home-hunt-reviews__meta strong {
+  color: var(--color-white);
+}
+
+.home-hunt-reviews__meta span {
+  color: var(--color-text-muted);
+}
+
+.home-hunt-reviews__meta .home-hunt-reviews__test {
+  margin-left: auto;
+  padding: 0.1rem 0.55rem;
+  border: 1px dashed currentColor;
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+
+.home-hunt-reviews__foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.home-hunt-reviews__foot a {
+  color: var(--color-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  text-underline-offset: 0.25em;
+}
+
 @media (min-width: 768px) {
+  .home-hunt-reviews__head,
+  .home-hunt-reviews__foot {
+    flex-direction: row;
+    align-items: end;
+    justify-content: space-between;
+  }
+}
+
+@media (min-width: 960px) {
   .home-hunt-reviews__list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-lg);
   }
+}
+
+html[data-theme="day"] .home-hunt-reviews__item {
+  border-color: var(--shell-border);
+  background: var(--shell-surface);
+}
+
+html[data-theme="day"] .home-hunt-reviews__text,
+html[data-theme="day"] .home-hunt-reviews__more,
+html[data-theme="day"] .home-hunt-reviews__average strong,
+html[data-theme="day"] .home-hunt-reviews__meta strong {
+  color: var(--shell-text);
+}
+
+html[data-theme="day"] .home-hunt-reviews__meta {
+  border-top-color: var(--shell-border);
+}
+
+html[data-theme="day"] .home-hunt-reviews__meta span,
+html[data-theme="day"] .home-hunt-reviews__average > span:not(.screen-reader-text),
+html[data-theme="day"] .home-hunt-reviews__foot {
+  color: var(--shell-muted);
+}
+
+html[data-theme="day"] .home-hunt-reviews__stars {
+  color: var(--color-primary-dark);
+}
+
+html[data-theme="day"] .home-hunt-reviews__stars .is-off {
+  color: rgba(21, 32, 51, 0.2);
+}
+
+html[data-theme="day"] .home-hunt-reviews__gauge {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-primary-dark) var(--note),
+    rgba(21, 32, 51, 0.2) var(--note)
+  );
+  color: transparent;
+}
+
+html[data-theme="day"] .home-hunt-reviews__toggle,
+html[data-theme="day"] .home-hunt-reviews__foot a {
+  color: #8a5a12;
+}
+
+.site-home > section > .conteneur,
+.site-home > section.conteneur {
+  max-width: 74rem;
+  margin-inline: auto;
 }

@@ -223,7 +223,8 @@ body.app-shell-active #masthead {
   flex: 0 0 auto;
 }
 
-body.home .app-topbar__brand {
+body.home .app-topbar__brand,
+.app-shell--no-nav .app-topbar__brand {
   display: block;
 }
 
@@ -242,6 +243,13 @@ body.home .app-topbar__brand {
   height: 1.35rem;
   object-fit: contain;
   object-position: left center;
+}
+
+@media (max-width: 22.5rem) {
+  .app-shell--no-nav .app-topbar__brand img,
+  .app-shell--no-nav .app-topbar__brand .custom-logo {
+    max-width: 7.5rem;
+  }
 }
 
 .app-topbar__brand img.app-topbar__logo--day {
