@@ -1,5 +1,5 @@
 {
-let META = null, PAR = {}, st = null, tab = "fiche", flash = [];
+let META = null, PAR = {}, st = null, tab = "fiche", flash = [], skipVictoryOverlay = false;
 const root = document.getElementById("dedale");
 const $ = (s) => root.querySelector(s);
 const DEDALE_STALE = { dedaleStale: true };
@@ -25,7 +25,7 @@ async function dedaleApi(path, body) {
   try { res = await fetch(((window.DEDALE || {}).rest || "") + path, opt); }
   catch (e) { return travel && gen !== dedaleGen ? DEDALE_STALE : null; }
   if (travel && gen !== dedaleGen) return DEDALE_STALE;
-  if (!res.ok) return null;
+  if (!res.ok && !(path === "/reset" && res.status === 429)) return null;
   return res.json();
 }
 function absorb(data) {
@@ -33,6 +33,7 @@ function absorb(data) {
   if (data.meta) META = data.meta;
   (data.paragraphs || []).forEach((p) => { PAR[p.n] = p; });
   if (data.st) st = data.st;
+  if (typeof data.replay_wait !== "undefined") window.DEDALE_REPLAY_WAIT = Number(data.replay_wait) || 0;
 }
 function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { dedaleApi("/state", {st}); }, 400); }
 function load() { return null; }
@@ -394,10 +395,47 @@ function showEnd() {
   h += p && p.end ? '<p class="sub">Paragraphe ' + p.n + " · " + esc(p.ti) + "</p>" + textHTML(p.tx) : "<p>Votre Endurance est tombée à zéro" + (p ? " au paragraphe " + p.n + " (" + esc(p.ti) + ")" : "") + ". Le Dédale garde une volontaire de plus.</p>";
   h += "<p>Paragraphes parcourus : " + Object.keys(st.visited).length + " · Paradoxe : " + st.para + "</p>" + (!won && st.cheat && st.snaps && st.snaps.length ? '<div class="row" style="margin-bottom:10px"><button class="big cheat" id="undo">Revenir en arrière d\'un cran</button></div>' : "") + "<button class=\"big\" id=\"again\">Nouvelle aventure (nouveau tirage)</button>";
   $("#ovin").innerHTML = h;
-  $("#again").onclick = async () => { if (!beginPassage()) return; try { const data = await dedaleApi("/reset", {}); if (!data || data.dedaleStale || !data.st) return; PAR = {}; absorb(data); flash = []; render(); } finally { endPassage(); } };
+  const again = $("#again");
+  const againLabel = again ? again.textContent : "";
+  let wait = Number(window.DEDALE_REPLAY_WAIT || 0);
+  const armWait = () => {
+    if (!again || won) return;
+    if (wait <= 0) {
+      again.disabled = false;
+      again.textContent = againLabel;
+      return;
+    }
+    again.disabled = true;
+    again.textContent = "Nouvelle aventure dans " + wait + " s";
+    window.setTimeout(() => { wait -= 1; armWait(); }, 1000);
+  };
+  armWait();
+  if (won && !skipVictoryOverlay && typeof window.ctaOpenSuccessOverlay === "function") {
+    window.ctaOpenSuccessOverlay({ kind: "dedale" });
+  }
+  if (won) skipVictoryOverlay = true;
+  again.onclick = async () => {
+    if (again.disabled || !beginPassage()) return;
+    try {
+      const data = await dedaleApi("/reset", {});
+      if (!data || data.dedaleStale) return;
+      if (data.replay_wait) {
+        wait = Number(data.replay_wait) || 0;
+        window.DEDALE_REPLAY_WAIT = wait;
+        armWait();
+        return;
+      }
+      if (!data.st) return;
+      PAR = {};
+      absorb(data);
+      flash = [];
+      skipVictoryOverlay = false;
+      render();
+    } finally { endPassage(); }
+  };
   const u = $("#undo"); if (u) u.onclick = async () => { if (!beginPassage()) return; try { const data = await dedaleApi("/undo", {}); if (!data || data.dedaleStale || !data.st) return; absorb(data); flash.push(["good", "Mode triche : retour au paragraphe " + st.cur + "."]); window.scrollTo(0, 0); render(); } finally { endPassage(); } };
 }
 
 /* ---------- chargement ---------- */
-dedaleApi("", null).then((data) => { if (!data || data.dedaleStale) throw new Error("livre"); absorb(data); if (!st) st = fresh(); render(); }).catch((e) => { $("#page").innerHTML = '<div class="body"><p>Impossible d\'ouvrir le livre : ' + esc(e.message) + "</p></div>"; });
+dedaleApi("", null).then((data) => { if (!data || data.dedaleStale) throw new Error("livre"); absorb(data); if (!st) st = fresh(); if (st.over === "won") skipVictoryOverlay = true; render(); }).catch((e) => { $("#page").innerHTML = '<div class="body"><p>Impossible d\'ouvrir le livre : ' + esc(e.message) + "</p></div>"; });
 }

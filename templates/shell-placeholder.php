@@ -87,6 +87,16 @@ if ($slug === 'archives') :
     get_footer();
     return;
 endif;
+if ($slug === 'avis') :
+    ?>
+    <main class="app-page app-avis" id="app-avis">
+        <h1 class="app-placeholder__title"><?php echo esc_html($title); ?></h1>
+        <?php get_template_part('template-parts/shell/avis'); ?>
+    </main>
+    <?php
+    get_footer();
+    return;
+endif;
 if ($slug === 'reglement') :
     ?>
     <main class="app-page app-reglement" id="app-reglement">

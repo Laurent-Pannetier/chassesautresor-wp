@@ -339,6 +339,14 @@ if ($edition_active && !$est_complet) {
         data-post-id="<?= esc_attr($chasse_id); ?>">
         <?= esc_html($titre); ?>
       </h1>
+      <?php
+      if (function_exists('cat_hunt_review_mention_html')) {
+          echo cat_hunt_review_mention_html((int) $chasse_id, false); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+      }
+      if (function_exists('cta_hunt_review_fallback_html')) {
+          echo cta_hunt_review_fallback_html((int) $chasse_id); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+      }
+      ?>
 
       <?php if (!empty($date_decouverte) && !empty($gagnants)) : ?>
         <?php

@@ -134,6 +134,11 @@ $isShowcaseVisitor = function_exists('cat_is_showcase_visitor') && cat_is_showca
     <section class="single-hunt-home__story" aria-labelledby="single-hunt-story-title">
         <div class="conteneur single-hunt-home__story-grid">
             <div>
+                <?php
+                if (function_exists('cat_hunt_review_mention_html')) {
+                    echo cat_hunt_review_mention_html((int) $featuredId, true); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                }
+                ?>
                 <p class="single-hunt-home__eyebrow"><?php esc_html_e('Votre mission', 'chassesautresor-com'); ?></p>
                 <h2 id="single-hunt-story-title">
                     <?php esc_html_e('Une histoire à lire, un trésor à trouver', 'chassesautresor-com'); ?>

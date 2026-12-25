@@ -517,6 +517,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
             ?>
 
             <?php
+            $deathDelay = max(0, (int) get_post_meta($enigme_id, 'enigme_dedale_delai_mort', true));
+            get_template_part(
+                'template-parts/common/edition-row',
+                null,
+                [
+                    'class'      => 'champ-enigme champ-dedale-delai'
+                        . ($est_dedale ? '' : ' cache')
+                        . ($peut_editer ? '' : ' champ-desactive'),
+                    'attributes' => [
+                        'data-champ'   => 'enigme_dedale_delai_mort',
+                        'data-cpt'     => 'enigme',
+                        'data-post-id' => $enigme_id,
+                    ],
+                    'label' => function () {
+                        ?>
+                        <label for="enigme-dedale-delai-mort">
+                            <?= esc_html__('Délai avant de rejouer après une mort (minutes)', 'chassesautresor-com'); ?>
+                        </label>
+                        <?php
+                    },
+                    'content' => function () use ($deathDelay, $peut_editer) {
+                        ?>
+                        <input
+                            type="number"
+                            id="enigme-dedale-delai-mort"
+                            class="champ-input champ-number"
+                            min="0"
+                            max="1440"
+                            step="1"
+                            value="<?= esc_attr((string) $deathDelay); ?>"
+                            <?= $peut_editer ? '' : 'disabled'; ?>
+                        >
+                        <div class="champ-feedback"></div>
+                        <?php
+                    },
+                ]
+            );
+            ?>
+
+            <?php
             get_template_part(
                 'template-parts/common/edition-row',
                 null,

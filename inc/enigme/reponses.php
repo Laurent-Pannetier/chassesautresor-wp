@@ -151,6 +151,45 @@ defined('ABSPATH') || exit;
 /**
  * Charge le script gérant la soumission automatique des réponses.
  */
+function charger_script_overlay_reussite(): void
+{
+    if (!is_singular('enigme')) {
+        return;
+    }
+    $path = '/assets/js/success-overlay.js';
+    if (!file_exists(get_stylesheet_directory() . $path)) {
+        return;
+    }
+    wp_enqueue_script(
+        'cta-success-overlay',
+        get_stylesheet_directory_uri() . $path,
+        [],
+        (string) filemtime(get_stylesheet_directory() . $path),
+        true
+    );
+    $riddleId = (int) get_the_ID();
+    $icon = function_exists('enigme_a_une_image')
+        && enigme_a_une_image($riddleId)
+        && function_exists('get_image_enigme')
+        ? (string) get_image_enigme($riddleId, 'thumbnail')
+        : '';
+    wp_localize_script(
+        'cta-success-overlay',
+        'ctaSuccessOverlay',
+        [
+            'stepTitle' => __('Bien vu !', 'chassesautresor-com'),
+            'riddleTitle' => __('Énigme résolue', 'chassesautresor-com'),
+            'variantTitle' => __('Presque', 'chassesautresor-com'),
+            'dedaleTitle' => __('Le Dédale est franchi', 'chassesautresor-com'),
+            'continueLabel' => __('Continuer', 'chassesautresor-com'),
+            'reviewLabel' => __('Donner mon avis sur la chasse', 'chassesautresor-com'),
+            'riddleName' => get_the_title($riddleId),
+            'icon' => $icon,
+        ]
+    );
+}
+add_action('wp_enqueue_scripts', 'charger_script_overlay_reussite');
+
 function charger_script_reponse_automatique() {
     if (is_singular('enigme')) {
         charger_script_delai_soumission();
@@ -158,7 +197,7 @@ function charger_script_reponse_automatique() {
         wp_enqueue_script(
             'reponse-automatique',
             get_stylesheet_directory_uri() . $path,
-            ['riddle-retry-countdown', 'enigme-image-viewer'],
+            ['riddle-retry-countdown', 'enigme-image-viewer', 'cta-success-overlay'],
             filemtime(get_stylesheet_directory() . $path),
             true
         );
@@ -190,7 +229,7 @@ function charger_script_etapes_enigme(): void
     wp_enqueue_script(
         'riddle-step-player',
         get_stylesheet_directory_uri() . $path,
-        ['riddle-retry-countdown', 'leaflet', 'enigme-image-viewer'],
+        ['riddle-retry-countdown', 'leaflet', 'enigme-image-viewer', 'cta-success-overlay'],
         filemtime(get_stylesheet_directory() . $path),
         true
     );

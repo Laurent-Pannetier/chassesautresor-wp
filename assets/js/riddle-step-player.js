@@ -396,6 +396,9 @@ document.addEventListener('submit', async event => {
     const keyValues = [...form.querySelectorAll('.riddle-keys__input')].map(input => input.value);
     if (hiddenAnswer) hiddenAnswer.value = JSON.stringify(keyValues);
   }
+  const captured = typeof window.ctaCaptureAnswer === 'function'
+    ? window.ctaCaptureAnswer(form)
+    : { widget: 'text', text: (form.querySelector('[name="reponse"]') || {}).value || '' };
   const data = new FormData(form);
   data.append('action', form.dataset.widgetAction);
   form.setAttribute('aria-busy', 'true');
@@ -428,6 +431,9 @@ document.addEventListener('submit', async event => {
         duration: isVariant ? undefined : 3800,
         anchor: feedback
       });
+      if (isVariant && typeof window.ctaOpenSuccessOverlay === 'function') {
+        window.ctaOpenSuccessOverlay({ kind: 'variant', message });
+      }
       const answerInput = form.querySelector('input[name="reponse"]');
       if (answerInput) answerInput.value = '';
       form.querySelectorAll('.riddle-keys__input').forEach(input => {
@@ -452,29 +458,50 @@ document.addEventListener('submit', async event => {
       window.clearRiddleSessionHint?.(hintStorageKey);
     }
     const unlocked = unlockRiddleStepContent(form, result.data);
-    if (!unlocked?.target) {
-      // Server already advanced; reload rather than leave the overlay stuck
-      // with a false "wrong answer" and a later "step unavailable".
-      window.location.reload();
+    const reveal = () => {
+      if (!unlocked?.target) {
+        window.location.reload();
+        return;
+      }
+      const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const gallery = window.EnigmeGallery?.getGallery?.();
+      const showRevealedPage = unlocked.revealedIndex >= 0 && gallery;
+      if (showRevealedPage && typeof window.EnigmeGallery.selectSlide === 'function') {
+        window.EnigmeGallery.selectSlide(gallery, unlocked.revealedIndex);
+      }
+      const revealedSlide = showRevealedPage
+        ? gallery.querySelector(
+            `.galerie-enigme__slide[data-gallery-index="${unlocked.revealedIndex}"]`
+          )
+        : null;
+      const scrollTarget = revealedSlide || (showRevealedPage ? gallery : unlocked.target);
+      focusUnlockedContent(scrollTarget);
+      scrollTarget.scrollIntoView({
+        behavior: reducedMotion ? 'auto' : 'smooth',
+        block: 'start'
+      });
+    };
+    const clickStep = form.classList.contains('riddle-step-click-form');
+    const resolved = Boolean(result.data.riddle_resolved);
+    const showOverlay = typeof window.ctaOpenSuccessOverlay === 'function'
+      && (resolved || !clickStep);
+    if (!showOverlay) {
+      reveal();
       return;
     }
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const gallery = window.EnigmeGallery?.getGallery?.();
-    const showRevealedPage = unlocked.revealedIndex >= 0 && gallery;
-    if (showRevealedPage && typeof window.EnigmeGallery.selectSlide === 'function') {
-      window.EnigmeGallery.selectSlide(gallery, unlocked.revealedIndex);
+    if (typeof window.closeImmersiveReplyWidget === 'function') {
+      window.closeImmersiveReplyWidget(form);
     }
-    const revealedSlide = showRevealedPage
-      ? gallery.querySelector(
-          `.galerie-enigme__slide[data-gallery-index="${unlocked.revealedIndex}"]`
-        )
-      : null;
-    const scrollTarget = revealedSlide || (showRevealedPage ? gallery : unlocked.target);
-    focusUnlockedContent(scrollTarget);
-    scrollTarget.scrollIntoView({
-      behavior: reducedMotion ? 'auto' : 'smooth',
-      block: 'start'
-    });
+    try {
+      window.ctaOpenSuccessOverlay({
+        kind: resolved ? 'riddle' : 'step',
+        answer: clickStep ? { widget: 'click', text: '' } : captured,
+        reviewOffer: Boolean(result.data.review_offer),
+        onClose: reveal
+      });
+    } catch (overlayError) {
+      reveal();
+    }
   } catch (error) {
     const message = error instanceof Error && error.message
       ? error.message

@@ -57,6 +57,8 @@ function cta_shell_icon(string $name): string
             . '8.28 7.48 L19.14 6.98C19.62 6.73 20.17 6.21 20.41 5.87Z"/>',
         'profile' => '<path fill="currentColor" d="M12 12.2a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-3.4'
             . ' 0-8 1.7-8 5v1.3h16V19.2c0-3.3-4.6-5-8-5z"/>',
+        'review' => '<path fill="currentColor" d="M12 3.4 14.5 9l6 .5-4.6 3.9 1.4 5.8L12 16.8 6.7 19.2'
+            . 'l1.4-5.8L3.5 9.5l6-.5z"/>',
         'tools' => '<path fill="currentColor" d="M14.2 3.2a4.4 4.4 0 0 0-4.1 6.1L4.4 15a2.2 2.2 0 0 0'
             . ' 3.1 3.1l5.7-5.7a4.4 4.4 0 0 0 6.1-4.1l-2.6 2.6-2.3-2.3 2.6-2.6a4.4 4.4 0 0 0-2.8-.8z"/>',
         'points' => '<path fill="currentColor" d="M12 2.5a9.5 9.5 0 1 0 9.5 9.5A9.5 9.5 0 0 0 12'
@@ -124,6 +126,7 @@ function cta_shell_page_titles(): array
         'classement'     => __('Classement', 'chassesautresor-com'),
         'notifications'  => __('Notifications', 'chassesautresor-com'),
         'archives'       => __('Archives', 'chassesautresor-com'),
+        'avis'           => __('Avis', 'chassesautresor-com'),
     ];
 }
 

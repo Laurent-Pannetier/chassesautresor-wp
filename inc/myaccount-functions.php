@@ -121,6 +121,7 @@ function cta_shell_request_slug(): string
         'classement',
         'notifications',
         'archives',
+        'avis',
     ];
 
     return in_array($path, $allowed, true) ? $path : '';
@@ -324,6 +325,32 @@ function myaccount_get_sidebar_nav_items(?WP_User $user = null): array
             cta_shell_location_is_current('classement'),
             'primary'
         );
+    }
+
+    $reviewHuntId = 0;
+    if ($inHunt && function_exists('cta_shell_current_hunt_id')) {
+        $reviewHuntId = (int) cta_shell_current_hunt_id();
+    }
+    if ($reviewHuntId <= 0 && function_exists('cta_hunt_review_context_id')) {
+        $reviewHuntId = cta_hunt_review_context_id();
+    }
+    $reviewLabel = ($reviewHuntId > 0 && function_exists('cat_hunt_review_menu_label'))
+        ? cat_hunt_review_menu_label((int) $user->ID, $reviewHuntId)
+        : '';
+    if ($reviewLabel !== '') {
+        $reviewUrl = function_exists('get_permalink') ? (string) get_permalink($reviewHuntId) : '';
+        if ($reviewUrl !== '' && function_exists('add_query_arg')) {
+            $reviewUrl = (string) add_query_arg('avis', '1', $reviewUrl);
+        }
+        $reviewItem = cta_shell_nav_item(
+            'avis-joueur',
+            $reviewLabel,
+            'review',
+            $reviewUrl !== '' ? $reviewUrl : home_url('/'),
+            false,
+            'primary'
+        );
+        $items[] = $reviewItem;
     }
 
     if (cta_shell_user_sees_outils($user)) {

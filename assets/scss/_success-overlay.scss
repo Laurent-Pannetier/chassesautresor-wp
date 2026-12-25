@@ -1,0 +1,260 @@
+.cta-success-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  overflow: hidden auto;
+  background: rgba(4, 6, 10, 0.95);
+}
+
+.cta-success-overlay[hidden] {
+  display: none;
+}
+
+.cta-success-overlay canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cta-success-overlay__scene {
+  position: relative;
+  width: min(45rem, 100%);
+  padding: 2.5rem 1.25rem 6rem;
+  text-align: center;
+}
+
+.cta-success-overlay__title {
+  margin: 0;
+  color: #fff0b0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.cta-success-overlay__name,
+.cta-success-overlay__message {
+  margin: 0.4rem 0 0;
+}
+
+.cta-success-overlay__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.cta-success-overlay__medal,
+.cta-success-overlay__wave {
+  display: none;
+}
+
+.cta-success-overlay.is-riddle .cta-success-overlay__medal,
+.cta-success-overlay.is-dedale .cta-success-overlay__medal {
+  display: grid;
+  place-items: center;
+  width: 10.75rem;
+  height: 10.75rem;
+  margin: 0 auto 1.8rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 32%, #ffe49a, #dfa63a 55%, #a96a14);
+  box-shadow: 0 0 0 7px #171313, 0 0 0 11px #c98a1b, 0 0 70px rgba(255, 150, 40, 0.5);
+  animation: cta-success-stamp 0.5s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+  animation-delay: 80ms;
+}
+
+.cta-success-overlay__medal[hidden] {
+  display: none;
+}
+
+.cta-success-overlay__medal img {
+  width: 8rem;
+  height: 8rem;
+  object-fit: contain;
+}
+
+.cta-success-overlay.is-riddle .cta-success-overlay__wave,
+.cta-success-overlay.is-dedale .cta-success-overlay__wave {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 7.8rem;
+  width: 10.75rem;
+  height: 10.75rem;
+  margin-left: -5.375rem;
+  margin-top: -5.375rem;
+  border-radius: 50%;
+  border: 4px solid #ffd700;
+  opacity: 0;
+  pointer-events: none;
+  animation: cta-success-wave 0.8s ease-out forwards;
+  animation-delay: 550ms;
+}
+
+.cta-success-overlay.is-riddle .cta-success-overlay__title,
+.cta-success-overlay.is-dedale .cta-success-overlay__title {
+  color: #ffd700;
+  font-size: clamp(1.8rem, 7vw, 3.2rem);
+  animation: cta-success-rise 0.45s ease-out both;
+  animation-delay: 680ms;
+}
+
+.cta-success-overlay__frame {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  margin: 1.1rem auto 1.6rem;
+  padding: 1.4rem 1.2rem;
+}
+
+.cta-success-overlay__frame[hidden] {
+  display: none;
+}
+
+.cta-success-overlay__value {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.02em;
+  max-width: 100%;
+  color: #ffd700;
+  font-size: var(--corps, 2.4rem);
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.cta-success-overlay__word {
+  display: inline-flex;
+  margin: 0 0.16em;
+}
+
+.cta-success-overlay__letter {
+  color: #2b1a10;
+  animation: cta-success-fire 0.62s ease-out both;
+  animation-delay: calc(var(--i) * var(--pas, 90ms) + var(--deb, 180ms));
+}
+
+.cta-success-overlay__dot {
+  width: 1em;
+  height: 1em;
+  margin: 0 0.13em;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  animation: cta-success-drop 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  animation-delay: calc(var(--i) * var(--pas, 90ms) + var(--deb, 180ms));
+}
+
+.cta-success-overlay__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.cta-success-overlay__continue,
+.cta-success-overlay__review {
+  border-radius: 0.6rem;
+  padding: 0.75rem 1.4rem;
+}
+
+.cta-success-overlay__continue {
+  border: 0;
+  background: #ffd700;
+  color: #152033;
+  font-weight: 600;
+}
+
+.cta-success-overlay__review {
+  border: 1px solid rgba(255, 240, 176, 0.5);
+  background: transparent;
+  color: #fff0b0;
+}
+
+@keyframes cta-success-fire {
+  0% {
+    color: #2b1a10;
+    text-shadow: none;
+  }
+  32% {
+    color: #fff;
+    text-shadow: 0 0 0.12em #fff, 0 0 0.4em #ff7a1f, 0 0 0.9em #ff3d00;
+  }
+  100% {
+    color: #ffd700;
+    text-shadow: 0 0 0.22em rgba(255, 140, 30, 0.55);
+  }
+}
+
+@keyframes cta-success-drop {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes cta-success-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(3.4) rotate(-14deg);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes cta-success-wave {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(5.5);
+  }
+}
+
+@keyframes cta-success-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (max-width: 560px) {
+  .cta-success-overlay__scene {
+    padding: 2rem 0.9rem 8rem;
+  }
+
+  .cta-success-overlay.is-riddle .cta-success-overlay__medal,
+  .cta-success-overlay.is-dedale .cta-success-overlay__medal,
+  .cta-success-overlay.is-riddle .cta-success-overlay__wave,
+  .cta-success-overlay.is-dedale .cta-success-overlay__wave {
+    width: 8.75rem;
+    height: 8.75rem;
+  }
+
+  .cta-success-overlay__medal img {
+    width: 6.5rem;
+    height: 6.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-success-overlay canvas,
+  .cta-success-overlay__wave {
+    display: none;
+  }
+
+  .cta-success-overlay *,
+  .cta-success-overlay *::before,
+  .cta-success-overlay *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+  }
+}

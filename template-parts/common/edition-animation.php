@@ -84,6 +84,15 @@ if ($objet_type === 'chasse') {
     </h2>
   </div>
   <div class="edition-panel-body">
+    <?php
+    if (
+        $objet_type === 'chasse'
+        && function_exists('cat_hunt_review_service')
+        && cat_hunt_review_service()->canModerate((int) get_current_user_id(), (int) $objet_id)
+    ) {
+        get_template_part('template-parts/chasse/chasse-avis-relecture', null, ['chasse_id' => (int) $objet_id]);
+    }
+    ?>
     <div class="edition-panel-section edition-panel-section-ligne">
       <div class="section-content">
         <div class="dashboard-grid stats-cards">

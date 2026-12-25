@@ -204,6 +204,16 @@
         if (document.visibilityState === 'hidden' || overlayLoading || overlayOpen) {
             return;
         }
+        if (typeof window.ctaSuccessOverlayBusy === 'function' && window.ctaSuccessOverlayBusy()) {
+            if (overlayRetryTimer) {
+                window.clearTimeout(overlayRetryTimer);
+            }
+            overlayRetryTimer = window.setTimeout(function () {
+                overlayRetryTimer = null;
+                loadNextOverlay();
+            }, 800);
+            return;
+        }
         overlayLoading = true;
         request('cat_notification_overlay_next', {}).then(function (payload) {
             if (!payload.success || !payload.data.notification) {
@@ -224,4 +234,6 @@
     bindCenter();
     loadNextOverlay();
     document.addEventListener('visibilitychange', loadNextOverlay);
+    document.addEventListener('cta:success-overlay-closed', loadNextOverlay);
+    document.addEventListener('cta:hunt-review-closed', loadNextOverlay);
 })();

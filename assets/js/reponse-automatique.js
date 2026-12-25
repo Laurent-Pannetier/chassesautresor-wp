@@ -82,6 +82,9 @@ function initFormulaireAutomatique() {
       const keyValues = [...form.querySelectorAll('.riddle-keys__input')].map(input => input.value);
       if (hiddenAnswer) hiddenAnswer.value = JSON.stringify(keyValues);
     }
+    const captured = typeof window.ctaCaptureAnswer === 'function'
+      ? window.ctaCaptureAnswer(form)
+      : { widget: 'text', text: (form.querySelector('[name="reponse"]') || {}).value || '' };
     const data = new URLSearchParams(new FormData(form));
     data.append('action', form.dataset.widgetAction || 'soumettre_reponse_automatique');
 
@@ -146,22 +149,42 @@ function initFormulaireAutomatique() {
                 anchor: feedback
               });
             }
+            if (typeof window.ctaOpenSuccessOverlay === 'function') {
+              window.ctaOpenSuccessOverlay({
+                kind: 'variant',
+                message: res.data.message || ''
+              });
+            }
           } else if (res.data.resultat === 'bon') {
             document.dispatchEvent(new CustomEvent('cta:riddle-resolved'));
             if (hintStorageKey) {
               window.clearRiddleSessionHint?.(hintStorageKey);
             }
-            feedback.className = 'reponse-feedback';
-            feedback.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--color-success);"></i> ${__('Bonne réponse', 'chassesautresor-com')}`;
-            feedback.style.display = 'block';
-            const titre = form.querySelector('h3');
-            const chrome = form.querySelector('.riddle-widget-immersive__chrome');
-            form.replaceChildren(...[chrome, titre, feedback].filter(Boolean));
-            const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-            window.setTimeout(
-              () => dismissResolvedReply(form),
-              reducedMotion ? 700 : RESOLVED_REPLY_MS
-            );
+            const finish = () => dismissResolvedReply(form);
+            if (typeof window.closeImmersiveReplyWidget === 'function') {
+              window.closeImmersiveReplyWidget(form);
+            }
+            if (typeof window.ctaOpenSuccessOverlay === 'function') {
+              try {
+                window.ctaOpenSuccessOverlay({
+                  kind: 'riddle',
+                  answer: captured,
+                  reviewOffer: Boolean(res.data.review_offer),
+                  onClose: finish
+                });
+              } catch (overlayError) {
+                finish();
+              }
+            } else {
+              feedback.className = 'reponse-feedback';
+              feedback.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--color-success);"></i> ${__('Bonne réponse', 'chassesautresor-com')}`;
+              feedback.style.display = 'block';
+              const titre = form.querySelector('h3');
+              const chrome = form.querySelector('.riddle-widget-immersive__chrome');
+              form.replaceChildren(...[chrome, titre, feedback].filter(Boolean));
+              const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+              window.setTimeout(finish, reducedMotion ? 700 : RESOLVED_REPLY_MS);
+            }
           } else {
             feedback.className = 'reponse-feedback';
             window.showRiddleEphemeralNotice?.(

@@ -1,0 +1,184 @@
+<?php
+/**
+ * Hunt review dialog, public list assets and fallback link.
+ *
+ * @package chassesautresor
+ */
+
+defined('ABSPATH') || exit;
+
+/**
+ * Current hunt for the review entry.
+ */
+function cta_hunt_review_context_id(): int
+{
+    if (function_exists('cta_shell_current_hunt_id')) {
+        $huntId = (int) cta_shell_current_hunt_id();
+        if ($huntId > 0) {
+            return $huntId;
+        }
+    }
+    if (function_exists('cat_current_public_hunt_id')) {
+        return (int) cat_current_public_hunt_id();
+    }
+
+    return 0;
+}
+
+/**
+ * Fallback link on the hunt page. The dialog opens from this link.
+ */
+function cta_hunt_review_fallback_html(int $huntId): string
+{
+    $userId = function_exists('get_current_user_id') ? (int) get_current_user_id() : 0;
+    if (
+        $huntId <= 0
+        || $userId <= 0
+        || !function_exists('cat_hunt_review_menu_label')
+    ) {
+        return '';
+    }
+    $label = cat_hunt_review_menu_label($userId, $huntId);
+    if ($label === '') {
+        return '';
+    }
+    $url = function_exists('get_permalink') ? (string) get_permalink($huntId) : '';
+    if ($url === '') {
+        return '';
+    }
+    $url = add_query_arg('avis', '1', $url);
+
+    return '<p class="hunt-review-fallback"><a href="' . esc_url($url) . '" data-hunt-review-open>'
+        . esc_html($label) . '</a></p>';
+}
+
+/**
+ * Print the review dialog once, for a player who may compose one.
+ */
+function cta_hunt_review_render_dialog(): void
+{
+    if (!function_exists('is_user_logged_in') || !is_user_logged_in()) {
+        return;
+    }
+    $huntId = cta_hunt_review_context_id();
+    $userId = (int) get_current_user_id();
+    $onRiddle = function_exists('is_singular') && is_singular('enigme');
+    $service = function_exists('cat_hunt_review_service') ? cat_hunt_review_service() : null;
+    $allowed = $service && ($onRiddle
+        ? $service->canPrepareDialog($userId, $huntId)
+        : $service->canCompose($userId, $huntId));
+    if ($huntId <= 0 || !$allowed) {
+        return;
+    }
+
+    $review = cat_hunt_review_repository()->findForPlayer($huntId, $userId);
+    $note = is_array($review) ? (int) ($review['note'] ?? 0) : 0;
+    $text = is_array($review) ? (string) ($review['texte'] ?? '') : '';
+    $reason = is_array($review) && (string) ($review['statut'] ?? '') === 'refuse'
+        ? \ChassesAuTresor\Core\Reviews\HuntReviewReasons::label((string) ($review['motif'] ?? ''))
+        : '';
+    ?>
+    <button type="button" class="screen-reader-text" data-hunt-review-open hidden>
+        <?php esc_html_e('Donner mon avis sur la chasse', 'chassesautresor-com'); ?>
+    </button>
+    <div class="hunt-review-dialog" id="hunt-review-dialog" hidden>
+        <div class="hunt-review-dialog__panel" role="dialog" aria-modal="true" aria-labelledby="hunt-review-title">
+            <h2 id="hunt-review-title"><?php esc_html_e('Votre avis sur la chasse', 'chassesautresor-com'); ?></h2>
+            <?php if ($reason !== '') : ?>
+                <p class="hunt-review-dialog__reason"><?php echo esc_html($reason); ?></p>
+            <?php endif; ?>
+            <form id="hunt-review-form" data-hunt-id="<?php echo esc_attr((string) $huntId); ?>">
+                <fieldset class="hunt-review-stars">
+                    <legend><?php esc_html_e('Note de 1 à 5 étoiles', 'chassesautresor-com'); ?></legend>
+                    <?php for ($star = 5; $star >= 1; $star--) : ?>
+                        <input type="radio" name="note" id="hunt-review-star-<?php echo esc_attr((string) $star); ?>"
+                            value="<?php echo esc_attr((string) $star); ?>"
+                            <?php checked($note, $star); ?>>
+                        <label for="hunt-review-star-<?php echo esc_attr((string) $star); ?>"
+                            title="<?php echo esc_attr(sprintf(
+                                /* translators: %d: star count */
+                                _n('%d étoile', '%d étoiles', $star, 'chassesautresor-com'),
+                                $star
+                            )); ?>">★</label>
+                    <?php endfor; ?>
+                </fieldset>
+                <label class="screen-reader-text" for="hunt-review-text">
+                    <?php esc_html_e('Votre avis', 'chassesautresor-com'); ?>
+                </label>
+                <textarea id="hunt-review-text" name="texte" rows="6"
+                    placeholder="<?php esc_attr_e('Ce qui vous a plu, ce qui vous a manqué…', 'chassesautresor-com'); ?>"
+                ><?php echo esc_textarea($text); ?></textarea>
+                <p class="hunt-review-dialog__help">
+                    <?php
+                    esc_html_e(
+                        'Ne citez aucune réponse ni aucune piste, même si vous pensez qu’elle est fausse.',
+                        'chassesautresor-com'
+                    );
+                    ?>
+                </p>
+                <p class="hunt-review-dialog__count" id="hunt-review-count" role="status"></p>
+                <p class="hunt-review-dialog__status" id="hunt-review-status" role="status"></p>
+                <div class="hunt-review-dialog__actions">
+                    <button type="submit" class="bouton-cta" id="hunt-review-send" disabled>
+                        <?php esc_html_e('Envoyer mon avis', 'chassesautresor-com'); ?>
+                    </button>
+                    <button type="button" class="bouton-texte" data-hunt-review-close>
+                        <?php esc_html_e('Retour', 'chassesautresor-com'); ?>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <?php
+}
+add_action('wp_footer', 'cta_hunt_review_render_dialog');
+
+/**
+ * Load the review script where a player can open the dialog or withdraw a review.
+ */
+function cta_hunt_review_enqueue(): void
+{
+    $path = get_stylesheet_directory() . '/assets/js/hunt-reviews.js';
+    if (!file_exists($path)) {
+        return;
+    }
+    $onList = function_exists('cta_shell_request_slug') && cta_shell_request_slug() === 'avis';
+    $loggedIn = function_exists('is_user_logged_in') && is_user_logged_in();
+    if (!$onList && !$loggedIn) {
+        return;
+    }
+
+    wp_enqueue_script(
+        'cta-hunt-reviews',
+        get_stylesheet_directory_uri() . '/assets/js/hunt-reviews.js',
+        [],
+        (string) filemtime($path),
+        true
+    );
+    wp_localize_script(
+        'cta-hunt-reviews',
+        'ctaHuntReviews',
+        [
+            'ajaxUrl' => admin_url('admin-ajax.php'),
+            'nonce' => wp_create_nonce('cat_hunt_review'),
+            'open' => isset($_GET['avis']) && (string) $_GET['avis'] === '1',
+        ]
+    );
+}
+add_action('wp_enqueue_scripts', 'cta_hunt_review_enqueue');
+
+/**
+ * Keep the public review list out of shared caches: the withdraw button depends on the viewer.
+ */
+function cta_hunt_review_nocache_list(): void
+{
+    if (!function_exists('cta_shell_request_slug') || cta_shell_request_slug() !== 'avis') {
+        return;
+    }
+    if (!defined('DONOTCACHEPAGE')) {
+        define('DONOTCACHEPAGE', true);
+    }
+    nocache_headers();
+    do_action('litespeed_control_set_nocache', 'hunt reviews');
+}
+add_action('template_redirect', 'cta_hunt_review_nocache_list', 0);

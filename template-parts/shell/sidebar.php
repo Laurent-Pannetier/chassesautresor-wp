@@ -35,6 +35,9 @@ $render_link = static function (array $item): void {
     if (!empty($item['current'])) {
         echo ' aria-current="page"';
     }
+    if (($item['key'] ?? '') === 'avis-joueur') {
+        echo ' data-hunt-review-open';
+    }
     echo '>';
     echo '<span class="app-nav__icon app-nav__icon--' . esc_attr($iconName) . '" aria-hidden="true">';
     if ($iconName === 'site' && function_exists('get_stylesheet_directory_uri')) {

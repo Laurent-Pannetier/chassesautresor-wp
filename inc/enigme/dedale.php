@@ -13,7 +13,7 @@ function cat_enigme_afficher_dedale(int $enigme_id): void
     $img = get_theme_file_uri('assets/js/dedale-img.js');
     $engine = get_theme_file_uri('assets/js/dedale-engine.js');
     wp_enqueue_script('dedale-img', $img, [], null, true);
-    wp_register_script('dedale-engine', $engine, ['dedale-img'], null, true);
+    wp_register_script('dedale-engine', $engine, ['dedale-img', 'cta-success-overlay'], null, true);
     wp_localize_script('dedale-engine', 'DEDALE', [
         'rest' => esc_url_raw(rest_url('chassesautresor/v1/dedale/' . $enigme_id)),
         'nonce' => wp_create_nonce('wp_rest'),

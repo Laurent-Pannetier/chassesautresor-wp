@@ -147,6 +147,14 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
           </button>
           <button <?= cta_shell_edition_tab_button_attr('chasse', 'chasse-tab-animation'); ?>>
             <?= esc_html__('Animation', 'chassesautresor-com'); ?>
+            <?php
+            $pendingReviews = function_exists('cat_hunt_review_repository')
+                ? cat_hunt_review_repository()->pendingCount((int) $chasse_id)
+                : 0;
+            if ($pendingReviews > 0) {
+                echo ' <span class="hunt-review-tab-count">' . esc_html((string) $pendingReviews) . '</span>';
+            }
+            ?>
           </button>
         </div>
     </div>
@@ -778,6 +786,45 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
               <div class="resume-bloc resume-reglages">
                 <h3><?= esc_html__('Réglages', 'chassesautresor-com'); ?></h3>
                 <ul class="resume-infos">
+
+                <!-- Avis des joueurs -->
+                <?php
+                $reviewsOpen = function_exists('get_post_meta')
+                    && (string) get_post_meta((int) $chasse_id, 'chasse_avis_joueurs', true) === '1';
+                get_template_part(
+                    'template-parts/common/edition-row',
+                    null,
+                    [
+                        'class' => 'champ-chasse ' . ($reviewsOpen ? 'champ-rempli' : 'champ-vide')
+                            . ($peut_editer ? '' : ' champ-desactive'),
+                        'attributes' => [
+                            'data-champ' => 'chasse_avis_joueurs',
+                            'data-cpt' => 'chasse',
+                            'data-post-id' => $chasse_id,
+                        ],
+                        'no_icon' => true,
+                        'label' => function () {
+                            ?>
+                            <label for="chasse-avis-joueurs">
+                                <?= esc_html__('Avis des joueurs', 'chassesautresor-com'); ?>
+                            </label>
+                            <?php
+                        },
+                        'content' => function () use ($reviewsOpen, $peut_editer) {
+                            ?>
+                            <input
+                                id="chasse-avis-joueurs"
+                                type="checkbox"
+                                value="1"
+                                <?= $reviewsOpen ? 'checked' : ''; ?>
+                                <?= $peut_editer ? '' : 'disabled'; ?>
+                            >
+                            <div class="champ-feedback"></div>
+                            <?php
+                        },
+                    ]
+                );
+                ?>
 
                 <!-- Règlement -->
                 <?php

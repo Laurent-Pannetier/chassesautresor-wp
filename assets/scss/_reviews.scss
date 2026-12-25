@@ -1,0 +1,101 @@
+.hunt-review-mention {
+  display: inline-block;
+  margin: 0.35rem 0 0.75rem;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.hunt-review-fallback {
+  margin: 0.5rem 0 1rem;
+}
+
+.hunt-review-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(4, 6, 10, 0.72);
+}
+
+.hunt-review-dialog[hidden] {
+  display: none;
+}
+
+.hunt-review-dialog__panel {
+  width: min(32rem, 100%);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  padding: 1.25rem;
+  border-radius: 0.9rem;
+  background: var(--shell-surface, #171d27);
+  color: inherit;
+}
+
+.hunt-review-stars {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 0.15rem;
+  margin: 0 0 0.75rem;
+  border: 0;
+  padding: 0;
+}
+
+.hunt-review-stars input {
+  position: absolute;
+  opacity: 0;
+}
+
+.hunt-review-stars input:focus-visible + label {
+  outline: 3px solid #7eebf8;
+  border-radius: 6px;
+}
+
+.hunt-review-stars label {
+  font-size: 2rem;
+  line-height: 1;
+  color: #4d596b;
+  cursor: pointer;
+}
+
+.hunt-review-stars label:hover,
+.hunt-review-stars label:hover ~ label,
+.hunt-review-stars input:checked ~ label {
+  color: #ffd700;
+}
+
+.hunt-review-dialog textarea {
+  width: 100%;
+  min-height: 8rem;
+}
+
+.hunt-review-dialog__count.is-over {
+  color: #ffb3aa;
+}
+
+.hunt-review-dialog__actions,
+.hunt-review-moderation__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.hunt-review-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hunt-review-list__item,
+.hunt-review-moderation__item {
+  margin: 0 0 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.hunt-review-moderation__hint {
+  font-weight: 600;
+}
