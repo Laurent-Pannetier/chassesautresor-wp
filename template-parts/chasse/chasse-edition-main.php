@@ -843,7 +843,8 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                     'template-parts/common/edition-row',
                     null,
                     [
-                        'class' => 'champ-chasse ' . ($reviewsOpen ? 'champ-rempli' : 'champ-vide')
+                        'class' => 'champ-chasse champ-booleen '
+                            . ($reviewsOpen ? 'champ-rempli' : 'champ-vide')
                             . ($peut_editer ? '' : ' champ-desactive'),
                         'attributes' => [
                             'data-champ' => 'chasse_avis_joueurs',
@@ -860,13 +861,18 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                         },
                         'content' => function () use ($reviewsOpen, $peut_editer) {
                             ?>
-                            <input
-                                id="chasse-avis-joueurs"
-                                type="checkbox"
-                                value="1"
-                                <?= $reviewsOpen ? 'checked' : ''; ?>
-                                <?= $peut_editer ? '' : 'disabled'; ?>
-                            >
+                            <div class="champ-mode-options">
+                                <label class="switch-control">
+                                    <input
+                                        id="chasse-avis-joueurs"
+                                        type="checkbox"
+                                        value="1"
+                                        <?= $reviewsOpen ? 'checked' : ''; ?>
+                                        <?= $peut_editer ? '' : 'disabled'; ?>
+                                    >
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </div>
                             <div class="champ-feedback"></div>
                             <?php
                         },
