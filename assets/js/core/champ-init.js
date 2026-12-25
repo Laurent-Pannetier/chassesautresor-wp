@@ -555,19 +555,24 @@ function initZoneClicEdition(bouton) {
   zone.style.cursor = 'pointer';
 
   zone.addEventListener('click', (e) => {
-
-    if (
-      e.target.closest('.champ-modifier') ||
-      e.target.closest('.champ-annuler') ||
-      e.target.closest('.champ-enregistrer') ||
-      e.target.closest('.icone-info') ||
-      e.target.closest('input, select, textarea, a')
-    ) {
-      return;
-    }
+    if (clicReserveALEdition(e.target)) return;
 
     bouton.click();
   });
+}
+
+function clicReserveALEdition(cible) {
+  if (!cible || typeof cible.closest !== 'function') return false;
+
+  return Boolean(
+    cible.closest('.champ-modifier, .champ-annuler, .champ-enregistrer, .icone-info')
+    || cible.closest('input, select, textarea, a, button')
+    || cible.closest(
+      '.champ-texte-editeur, .champ-recompense-editeur, .champ-liens-editeur, .champ-images-editeur'
+    )
+    || cible.closest('.wp-editor-wrap, .acf-editor-wrap, .mce-tinymce, .mce-panel, .mce-floatpanel')
+    || cible.closest('.tox, .tox-tinymce')
+  );
 }
 
 function initZonesClicEdition() {
