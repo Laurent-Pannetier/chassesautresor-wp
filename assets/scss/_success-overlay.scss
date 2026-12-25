@@ -71,9 +71,11 @@
 }
 
 .cta-success-overlay__medal img {
+  display: block;
   width: 8rem;
   height: 8rem;
-  object-fit: contain;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .cta-success-overlay.is-riddle .cta-success-overlay__wave,

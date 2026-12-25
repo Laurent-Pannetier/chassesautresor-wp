@@ -22537,10 +22537,12 @@ body.admin-bar .dedale-root.dedale-root > header {
 }
 
 .cta-success-overlay__medal img {
+  display: block;
   width: 8rem;
   height: 8rem;
-  -o-object-fit: contain;
-     object-fit: contain;
+  border-radius: 50%;
+  -o-object-fit: cover;
+     object-fit: cover;
 }
 
 .cta-success-overlay.is-riddle .cta-success-overlay__wave,
