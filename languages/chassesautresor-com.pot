@@ -685,6 +685,11 @@ msgstr ""
 msgid "Énigmes"
 msgstr ""
 
+#: inc/shell-edition.php
+#, php-format
+msgid "Énigmes : %s"
+msgstr ""
+
 #: single-chasse.php:222
 #, php-format
 msgid "Énigmes de %s"

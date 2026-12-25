@@ -1,3 +1,10 @@
+function confirmUnsavedHomeText() {
+    if (typeof window.confirmSiteHomeCompositionLeave === 'function') {
+        return window.confirmSiteHomeCompositionLeave();
+    }
+    return true;
+}
+
 function initStatsFixturesCard() {
     const root = document.querySelector('[data-stats-fixtures]');
     if (!root || typeof statsFixturesCard === 'undefined' || root.dataset.statsFixturesBound === 'true') {
@@ -5,48 +12,56 @@ function initStatsFixturesCard() {
     }
 
     const huntSelect = root.querySelector('[data-stats-fixtures-hunt]');
-    const actionButtons = root.querySelectorAll('[data-stats-fixtures-action]');
-    if (!huntSelect || !actionButtons.length) {
+    const seedButton = root.querySelector('[data-stats-fixtures-action="seed"]');
+    const purgeButton = root.querySelector('[data-stats-fixtures-action="purge"]');
+    const status = root.querySelector('[data-stats-fixtures-status]');
+    if (!huntSelect || !seedButton || !purgeButton) {
         return;
     }
 
     root.dataset.statsFixturesBound = 'true';
+    const fixtureCount = Number(root.getAttribute('data-stats-fixtures-count') || '0');
     const syncButtons = () => {
-        const ready = huntSelect.value !== '';
-        actionButtons.forEach((button) => {
-            button.disabled = !ready;
-        });
+        seedButton.disabled = huntSelect.value === '';
+        purgeButton.disabled = fixtureCount <= 0;
     };
     huntSelect.addEventListener('change', syncButtons);
     syncButtons();
-    startFixtureTimer(root);
+    startFixtureTimer(root, status, purgeButton);
 
-    actionButtons.forEach((button) => {
+    [seedButton, purgeButton].forEach((button) => {
         button.addEventListener('click', function (event) {
             event.preventDefault();
-            if (huntSelect.value === '') {
+            const action = button.getAttribute('data-stats-fixtures-action');
+            if (action === 'seed' && huntSelect.value === '') {
                 return;
             }
-            const action = button.getAttribute('data-stats-fixtures-action');
+            if (action === 'purge' && fixtureCount <= 0) {
+                return;
+            }
             const confirmText = action === 'purge'
                 ? statsFixturesCard.confirmPurge
                 : statsFixturesCard.confirmSeed;
             if (!window.confirm(confirmText)) {
                 return;
             }
+            if (!confirmUnsavedHomeText()) {
+                return;
+            }
 
             huntSelect.disabled = true;
-            actionButtons.forEach((item) => {
-                item.disabled = true;
-            });
+            seedButton.disabled = true;
+            purgeButton.disabled = true;
             const ajaxAction = action === 'purge'
                 ? 'cta_purge_statistics_fixtures'
                 : 'cta_seed_statistics_fixtures';
             const body = new URLSearchParams({
                 action: ajaxAction,
                 nonce: statsFixturesCard.nonce,
-                hunt_id: huntSelect.value,
             });
+            if (action === 'seed') {
+                body.set('hunt_id', huntSelect.value);
+            }
 
             window.fetch(statsFixturesCard.ajax_url, {
                 method: 'POST',
@@ -76,7 +91,7 @@ function initStatsFixturesCard() {
     });
 }
 
-function startFixtureTimer(root) {
+function startFixtureTimer(root, status, purgeButton) {
     const timer = root.querySelector('[data-stats-fixtures-timer]');
     if (!timer || typeof statsFixturesCard === 'undefined' || !statsFixturesCard.timerLabel) {
         return;
@@ -90,7 +105,14 @@ function startFixtureTimer(root) {
     const render = () => {
         const left = expires - Math.floor(Date.now() / 1000);
         if (left <= 0) {
-            window.location.reload();
+            if (status) {
+                status.textContent = statsFixturesCard.expired || 'Les joueurs de test ont expiré.';
+            }
+            timer.textContent = statsFixturesCard.expired || 'Les joueurs de test ont expiré.';
+            if (purgeButton) {
+                purgeButton.disabled = true;
+            }
+            root.setAttribute('data-stats-fixtures-count', '0');
             return false;
         }
         const minutes = Math.floor(left / 60);

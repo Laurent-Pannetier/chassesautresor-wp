@@ -97,6 +97,12 @@ function initRiddleResetStatsCard() {
             .then((data) => {
                 if (data.success) {
                     window.alert(riddleResetStatsCard.success);
+                    if (
+                        typeof window.confirmSiteHomeCompositionLeave === 'function'
+                        && !window.confirmSiteHomeCompositionLeave()
+                    ) {
+                        return;
+                    }
                     window.location.reload();
                     return;
                 }

@@ -18,11 +18,15 @@ $headIds = is_array($groups['head'] ?? null) ? $groups['head'] : [];
 $otherIds = is_array($groups['others'] ?? null) ? $groups['others'] : [];
 $frontPage = get_queried_object();
 $editorialContent = '';
+$editorialFromPage = false;
 if (class_exists(\ChassesAuTresor\Core\Site\SiteHomeCompositionService::class)) {
     $editorialContent = (new \ChassesAuTresor\Core\Site\SiteHomeCompositionService())->editorialText();
 }
 if ($editorialContent === '' && $frontPage instanceof WP_Post) {
     $editorialContent = trim((string) apply_filters('the_content', $frontPage->post_content));
+    $editorialFromPage = $editorialContent !== '';
+} elseif ($editorialContent !== '') {
+    $editorialContent = wpautop(esc_html($editorialContent));
 }
 
 if ($featuredId <= 0 || get_post_type($featuredId) !== 'chasse') {
@@ -213,7 +217,13 @@ $isShowcaseVisitor = function_exists('cat_is_showcase_visitor') && cat_is_showca
             aria-label="<?php esc_attr_e('À propos du site', 'chassesautresor-com'); ?>"
         >
             <div class="conteneur entry-content">
-                <?php echo $editorialContent; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                <?php
+                if (!empty($editorialFromPage)) {
+                    echo $editorialContent; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                } else {
+                    echo wp_kses_post($editorialContent);
+                }
+                ?>
             </div>
         </section>
     <?php endif; ?>

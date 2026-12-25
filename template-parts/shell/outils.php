@@ -111,35 +111,75 @@ $show_disabled = $is_admin;
                 >
                     <input type="hidden" name="action" value="cat_save_site_home_composition">
                     <?php wp_nonce_field('cat_save_site_home_composition'); ?>
+                    <?php
+                    $home_notice = isset($_GET['accueil'])
+                        ? sanitize_key((string) wp_unslash($_GET['accueil']))
+                        : '';
+                    $home_reason = isset($_GET['motif'])
+                        ? sanitize_text_field((string) wp_unslash($_GET['motif']))
+                        : '';
+                    if ($home_notice === 'enregistre') :
+                        ?>
+                        <p class="site-home-composition__status" role="status">
+                            <?php esc_html_e('Accueil enregistré.', 'chassesautresor-com'); ?>
+                        </p>
+                    <?php elseif ($home_notice === 'refuse' && $home_reason !== '') : ?>
+                        <p class="site-home-composition__status" role="status">
+                            <?php echo esc_html($home_reason); ?>
+                        </p>
+                    <?php endif; ?>
                     <label for="site-home-editorial">
-                        <?php esc_html_e('Texte libre', 'chassesautresor-com'); ?>
+                        <?php esc_html_e('Texte de présentation du site', 'chassesautresor-com'); ?>
                     </label>
                     <textarea
                         id="site-home-editorial"
                         name="editorial"
                         rows="4"
+                        aria-describedby="site-home-editorial-help"
                     ><?php echo esc_textarea($editorial_text); ?></textarea>
+                    <p id="site-home-editorial-help" class="site-home-composition__help">
+                        <?php
+                        esc_html_e(
+                            'Affiché sur l’accueil, après la présentation du trésor. '
+                            . 'Laissez vide pour reprendre le contenu de la page d’accueil.',
+                            'chassesautresor-com'
+                        );
+                        ?>
+                    </p>
                     <?php if ($managed_hunt_ids === []) : ?>
                         <p><?php esc_html_e('Aucune chasse à placer pour le moment.', 'chassesautresor-com'); ?></p>
+                    <?php elseif (count($managed_hunt_ids) === 1) : ?>
+                        <p>
+                            <?php
+                            echo esc_html(sprintf(
+                                /* translators: %s: hunt title. */
+                                __('%s est affichée sur l’accueil.', 'chassesautresor-com'),
+                                get_the_title((int) $managed_hunt_ids[0])
+                            ));
+                            ?>
+                        </p>
                     <?php else : ?>
-                        <div class="site-home-composition-table" role="table">
-                            <div class="site-home-composition-table__head" role="row">
-                                <span role="columnheader"><?php esc_html_e('Chasse', 'chassesautresor-com'); ?></span>
-                                <span role="columnheader">
-                                    <?php esc_html_e('Mise en avant', 'chassesautresor-com'); ?>
-                                </span>
-                                <span role="columnheader"><?php esc_html_e('En tête', 'chassesautresor-com'); ?></span>
-                                <span role="columnheader"><?php esc_html_e('Rang', 'chassesautresor-com'); ?></span>
-                                <span role="columnheader"><?php esc_html_e('Archive', 'chassesautresor-com'); ?></span>
-                            </div>
-                            <ul class="site-home-composition-list">
+                        <table class="site-home-composition-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col"><?php esc_html_e('Chasse', 'chassesautresor-com'); ?></th>
+                                    <th scope="col"><?php esc_html_e('Mise en avant', 'chassesautresor-com'); ?></th>
+                                    <th scope="col"><?php esc_html_e('En tête', 'chassesautresor-com'); ?></th>
+                                    <th scope="col"><?php esc_html_e('Rang', 'chassesautresor-com'); ?></th>
+                                    <th scope="col"><?php esc_html_e('Archive', 'chassesautresor-com'); ?></th>
+                                </tr>
+                            </thead>
+                            <tbody>
                                 <?php foreach ($managed_hunt_ids as $managed_hunt_id) : ?>
                                     <?php
                                     $managed_hunt_id = (int) $managed_hunt_id;
-                                    $is_featured = function_exists('cat_hunt_is_featured')
-                                        && cat_hunt_is_featured($managed_hunt_id);
-                                    $is_head = function_exists('cat_hunt_is_head')
-                                        && cat_hunt_is_head($managed_hunt_id);
+                                    $is_featured = function_exists('cat_hunt_is_treated_as_featured')
+                                        && cat_hunt_is_treated_as_featured($managed_hunt_id);
+                                    $is_head = $is_featured
+                                        || (
+                                            function_exists('cat_hunt_is_head')
+                                            && cat_hunt_is_head($managed_hunt_id)
+                                        );
                                     $is_archived = function_exists('cat_hunt_is_archived')
                                         && cat_hunt_is_archived($managed_hunt_id);
                                     $head_order = function_exists('cat_hunt_head_order')
@@ -149,59 +189,72 @@ $show_disabled = $is_admin;
                                         ? (string) get_post_status($managed_hunt_id)
                                         : '';
                                     $is_draft = in_array($hunt_status, ['draft', 'private', 'pending'], true);
+                                    $hunt_title = get_the_title($managed_hunt_id);
                                     ?>
-                                    <li role="row">
-                                        <strong class="site-home-composition-list__title">
-                                            <?php echo esc_html(get_the_title($managed_hunt_id)); ?>
+                                    <tr>
+                                        <th scope="row" class="site-home-composition-list__title">
+                                            <?php echo esc_html($hunt_title); ?>
                                             <?php if ($is_draft) : ?>
                                                 <span class="site-home-composition-list__draft">
                                                     <?php esc_html_e('Brouillon', 'chassesautresor-com'); ?>
                                                 </span>
                                             <?php endif; ?>
-                                        </strong>
-                                        <label>
-                                            <input
-                                                type="radio"
-                                                name="featured_hunt_id"
-                                                value="<?php echo esc_attr((string) $managed_hunt_id); ?>"
-                                                <?php checked($is_featured); ?>
-                                            >
-                                            <span><?php esc_html_e('Mise en avant', 'chassesautresor-com'); ?></span>
-                                        </label>
-                                        <label>
-                                            <input
-                                                type="checkbox"
-                                                name="head[<?php echo esc_attr((string) $managed_hunt_id); ?>]"
-                                                value="1"
-                                                <?php checked($is_head); ?>
-                                                <?php disabled($is_featured); ?>
-                                            >
-                                            <span><?php esc_html_e('En tête', 'chassesautresor-com'); ?></span>
-                                        </label>
-                                        <label>
-                                            <span><?php esc_html_e('Rang', 'chassesautresor-com'); ?></span>
-                                            <input
-                                                type="number"
-                                                min="0"
-                                                step="1"
-                                                name="head_order[<?php echo esc_attr((string) $managed_hunt_id); ?>]"
-                                                value="<?php echo esc_attr((string) $head_order); ?>"
-                                            >
-                                        </label>
-                                        <label>
-                                            <input
-                                                type="checkbox"
-                                                name="archive[<?php echo esc_attr((string) $managed_hunt_id); ?>]"
-                                                value="1"
-                                                <?php checked($is_archived); ?>
-                                                <?php disabled($is_featured); ?>
-                                            >
-                                            <span><?php esc_html_e('Archive', 'chassesautresor-com'); ?></span>
-                                        </label>
-                                    </li>
+                                        </th>
+                                        <td>
+                                            <label>
+                                                <input
+                                                    type="radio"
+                                                    name="featured_hunt_id"
+                                                    value="<?php echo esc_attr((string) $managed_hunt_id); ?>"
+                                                    <?php checked($is_featured); ?>
+                                                >
+                                                <span>
+                                                    <?php esc_html_e('Mise en avant', 'chassesautresor-com'); ?>
+                                                </span>
+                                            </label>
+                                        </td>
+                                        <td>
+                                            <label>
+                                                <input
+                                                    type="checkbox"
+                                                    name="head[<?php echo esc_attr((string) $managed_hunt_id); ?>]"
+                                                    value="1"
+                                                    <?php checked($is_head); ?>
+                                                    <?php disabled($is_featured); ?>
+                                                >
+                                                <span><?php esc_html_e('En tête', 'chassesautresor-com'); ?></span>
+                                            </label>
+                                        </td>
+                                        <td>
+                                            <label>
+                                                <span><?php esc_html_e('Rang', 'chassesautresor-com'); ?></span>
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    step="1"
+                                                    name="head_order[<?php
+                                                    echo esc_attr((string) $managed_hunt_id);
+                                                    ?>]"
+                                                    value="<?php echo esc_attr((string) $head_order); ?>"
+                                                >
+                                            </label>
+                                        </td>
+                                        <td>
+                                            <label>
+                                                <input
+                                                    type="checkbox"
+                                                    name="archive[<?php echo esc_attr((string) $managed_hunt_id); ?>]"
+                                                    value="1"
+                                                    <?php checked($is_archived); ?>
+                                                    <?php disabled($is_featured); ?>
+                                                >
+                                                <span><?php esc_html_e('Archive', 'chassesautresor-com'); ?></span>
+                                            </label>
+                                        </td>
+                                    </tr>
                                 <?php endforeach; ?>
-                            </ul>
-                        </div>
+                            </tbody>
+                        </table>
                     <?php endif; ?>
                     <button type="submit" class="bouton-primaire" data-site-home-composition-save disabled>
                         <?php esc_html_e('Enregistrer l’accueil', 'chassesautresor-com'); ?>
@@ -215,31 +268,17 @@ $show_disabled = $is_admin;
                     <?php esc_html_e('Développement', 'chassesautresor-com'); ?>
                 </h2>
                 <div class="dashboard-grid">
-                    <?php if ($can_reset || $can_reset_riddle) : ?>
+                    <?php if ($can_reset_riddle) : ?>
                         <div class="dashboard-card" data-riddle-reset>
                             <div class="dashboard-card-header">
                                 <i class="fas fa-undo" aria-hidden="true"></i>
                                 <h3><?php esc_html_e('Réinitialisation', 'chassesautresor-com'); ?></h3>
                             </div>
                             <div class="dashboard-card-content">
-                                <?php if ($can_reset) : ?>
                                     <p>
                                         <?php
                                         esc_html_e(
-                                            'Tout efface les statistiques de toutes les chasses.',
-                                            'chassesautresor-com'
-                                        );
-                                        ?>
-                                    </p>
-                                    <button type="button" class="btn-danger" data-reset-stats>
-                                        <?php esc_html_e('Tout', 'chassesautresor-com'); ?>
-                                    </button>
-                                <?php endif; ?>
-                                <?php if ($can_reset_riddle) : ?>
-                                    <p>
-                                        <?php
-                                        esc_html_e(
-                                            'Ou choisissez une chasse, puis une énigme. '
+                                            'Choisissez une chasse, puis une énigme. '
                                             . 'Cela efface cette énigme, ses indices, '
                                             . 'et les énigmes qui en dépendent.',
                                             'chassesautresor-com'
@@ -259,7 +298,10 @@ $show_disabled = $is_admin;
                                             <?php esc_html_e('Choisir une chasse', 'chassesautresor-com'); ?>
                                         </option>
                                         <?php foreach ($riddle_reset_hunts as $reset_hunt_id) : ?>
-                                            <option value="<?php echo esc_attr((string) $reset_hunt_id); ?>">
+                                            <option
+                                                value="<?php echo esc_attr((string) $reset_hunt_id); ?>"
+                                                <?php selected(count($riddle_reset_hunts) === 1); ?>
+                                            >
                                                 <?php echo esc_html(get_the_title($reset_hunt_id)); ?>
                                             </option>
                                         <?php endforeach; ?>
@@ -289,12 +331,75 @@ $show_disabled = $is_admin;
                                         );
                                         ?>
                                     </script>
-                                <?php endif; ?>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+                    <?php if ($can_reset) : ?>
+                        <div class="dashboard-card outils-reset-all" data-reset-stats-card>
+                            <div class="dashboard-card-header">
+                                <i class="fas fa-undo" aria-hidden="true"></i>
+                                <h3><?php esc_html_e('Tout réinitialiser', 'chassesautresor-com'); ?></h3>
+                            </div>
+                            <div class="dashboard-card-content">
+                                <p>
+                                    <?php
+                                    esc_html_e(
+                                        'Efface pour tous les joueurs et toutes les chasses : '
+                                        . 'participations, progression, gagnants, trophées, points, '
+                                        . 'notifications et avis. Cette action est définitive.',
+                                        'chassesautresor-com'
+                                    );
+                                    ?>
+                                </p>
+                                <button type="button" class="btn-danger" data-reset-stats>
+                                    <?php esc_html_e('Tout réinitialiser', 'chassesautresor-com'); ?>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="outils-reset-dialog" id="outils-reset-dialog" hidden>
+                            <div
+                                class="outils-reset-dialog__panel"
+                                role="dialog"
+                                aria-modal="true"
+                                aria-labelledby="outils-reset-title"
+                            >
+                                <h3 id="outils-reset-title">
+                                    <?php esc_html_e('Tout réinitialiser', 'chassesautresor-com'); ?>
+                                </h3>
+                                <p>
+                                    <?php
+                                    esc_html_e(
+                                        'Efface pour tous les joueurs et toutes les chasses : '
+                                        . 'participations, progression, gagnants, trophées, points, '
+                                        . 'notifications et avis. Cette action est définitive.',
+                                        'chassesautresor-com'
+                                    );
+                                    ?>
+                                </p>
+                                <label for="outils-reset-word">
+                                    <?php esc_html_e('Tapez EFFACER pour confirmer.', 'chassesautresor-com'); ?>
+                                </label>
+                                <input id="outils-reset-word" type="text" data-reset-stats-word autocomplete="off">
+                                <button type="button" class="btn-danger" data-reset-stats-confirm disabled>
+                                    <?php esc_html_e('Tout réinitialiser', 'chassesautresor-com'); ?>
+                                </button>
+                                <button type="button" class="bouton-texte" data-reset-stats-cancel>
+                                    <?php esc_html_e('Annuler', 'chassesautresor-com'); ?>
+                                </button>
                             </div>
                         </div>
                     <?php endif; ?>
                     <?php if ($can_seed) : ?>
-                        <div class="dashboard-card" data-stats-fixtures>
+                        <?php
+                        $fixture_present = function_exists('cat_count_statistics_fixtures')
+                            ? cat_count_statistics_fixtures()
+                            : 0;
+                        ?>
+                        <div
+                            class="dashboard-card"
+                            data-stats-fixtures
+                            data-stats-fixtures-count="<?php echo esc_attr((string) $fixture_present); ?>"
+                        >
                             <div class="dashboard-card-header">
                                 <i class="fas fa-users" aria-hidden="true"></i>
                                 <h3><?php esc_html_e('Joueurs de test', 'chassesautresor-com'); ?></h3>
@@ -313,9 +418,6 @@ $show_disabled = $is_admin;
                                     ?>
                                 </p>
                                 <?php
-                                $fixture_present = function_exists('cat_count_statistics_fixtures')
-                                    ? cat_count_statistics_fixtures()
-                                    : 0;
                                 $fixture_minutes = class_exists(
                                     ChassesAuTresor\Core\Admin\StatisticsFixtureLifetime::class
                                 )
@@ -336,8 +438,8 @@ $show_disabled = $is_admin;
                                         echo esc_html(sprintf(
                                             /* translators: %d: fixture players currently stored. */
                                             _n(
-                                                '%d joueur de test est en place. Tu peux le retirer.',
-                                                '%d joueurs de test sont en place. Tu peux les retirer.',
+                                                '%d joueur de test est en place. Vous pouvez le retirer.',
+                                                '%d joueurs de test sont en place. Vous pouvez les retirer.',
                                                 $fixture_present,
                                                 'chassesautresor-com'
                                             ),
@@ -345,7 +447,7 @@ $show_disabled = $is_admin;
                                         ));
                                     } else {
                                         esc_html_e(
-                                            'Aucun joueur de test n’est en place. Tu peux en ajouter.',
+                                            'Aucun joueur de test n’est en place. Vous pouvez en ajouter.',
                                             'chassesautresor-com'
                                         );
                                     }
@@ -396,7 +498,10 @@ $show_disabled = $is_admin;
                                         <?php esc_html_e('Choisir une chasse', 'chassesautresor-com'); ?>
                                     </option>
                                     <?php foreach ($fixture_hunt_ids as $fixture_hunt_id) : ?>
-                                        <option value="<?php echo esc_attr((string) $fixture_hunt_id); ?>">
+                                        <option
+                                            value="<?php echo esc_attr((string) $fixture_hunt_id); ?>"
+                                            <?php selected(count($fixture_hunt_ids) === 1); ?>
+                                        >
                                             <?php echo esc_html(get_the_title($fixture_hunt_id)); ?>
                                         </option>
                                     <?php endforeach; ?>

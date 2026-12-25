@@ -79,8 +79,7 @@ function charger_script_reset_stats_card() {
         wp_localize_script('reset-stats-card', 'resetStatsCard', [
             'ajax_url' => admin_url('admin-ajax.php'),
             'nonce'    => wp_create_nonce('cta_reset_stats'),
-            'confirm'  => __('Confirmez-vous la réinitialisation des statistiques ?', 'chassesautresor-com'),
-            'success'  => __('Statistiques effacées.', 'chassesautresor-com'),
+            'success'  => __('Réinitialisation terminée.', 'chassesautresor-com'),
             'error'    => __('La réinitialisation a échoué.', 'chassesautresor-com'),
             'ajaxError' => __('Impossible de contacter le serveur.', 'chassesautresor-com'),
         ]);
@@ -167,6 +166,7 @@ function charger_script_stats_fixtures_card(): void
             'Retrait automatique dans %1$s, à %2$s.',
             'chassesautresor-com'
         ),
+        'expired' => __('Les joueurs de test ont expiré.', 'chassesautresor-com'),
     ]);
 }
 add_action('wp_enqueue_scripts', 'charger_script_stats_fixtures_card');

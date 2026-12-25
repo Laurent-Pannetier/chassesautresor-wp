@@ -790,7 +790,7 @@ function cta_shell_render_outils_submenu(): void
         echo ' aria-controls="' . esc_attr($listId) . '"';
         echo ' aria-label="' . esc_attr(sprintf(
             /* translators: %s: hunt title. */
-            __('Énigmes de %s', 'chassesautresor-com'),
+            __('Énigmes : %s', 'chassesautresor-com'),
             $huntTitle
         )) . '">';
         echo cta_shell_outils_disclosure_icon(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped

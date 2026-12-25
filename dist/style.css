@@ -15589,19 +15589,24 @@ body.woocommerce h2 {
   width: 100%;
 }
 
-.site-home-composition-table__head {
+.site-home-composition-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 0.75rem;
+}
+
+.site-home-composition-table thead {
   display: none;
 }
 
-.site-home-composition-list {
-  display: grid;
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.site-home-composition-table tbody,
+.site-home-composition-table tr,
+.site-home-composition-table th,
+.site-home-composition-table td {
+  display: block;
 }
 
-.site-home-composition-list li {
+.site-home-composition-table tr {
   display: grid;
   gap: 0.55rem;
   padding: 0.75rem;
@@ -15624,7 +15629,7 @@ body.woocommerce h2 {
   color: var(--shell-muted, inherit);
 }
 
-.site-home-composition-list label {
+.site-home-composition-table label {
   position: relative;
   display: flex;
   align-items: center;
@@ -15635,18 +15640,37 @@ body.woocommerce h2 {
   align-self: flex-start;
 }
 
+.site-home-composition__status,
+.site-home-composition__help {
+  margin: 0;
+}
+
 @media (min-width: 768px) {
   .site-home-composition {
     padding: 1.25rem 1.35rem;
   }
-  .site-home-composition-table__head,
-  .site-home-composition-list li {
-    display: grid;
-    grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr));
-    align-items: center;
-    gap: 0.65rem;
+  .site-home-composition-table {
+    border-spacing: 0;
   }
-  .site-home-composition-table__head {
+  .site-home-composition-table thead {
+    display: table-header-group;
+  }
+  .site-home-composition-table tbody {
+    display: table-row-group;
+  }
+  .site-home-composition-table tr,
+  .site-home-composition-table thead tr {
+    display: table-row;
+    padding: 0;
+    border: 0;
+  }
+  .site-home-composition-table th,
+  .site-home-composition-table td {
+    display: table-cell;
+    padding: 0.65rem 0.75rem;
+    vertical-align: middle;
+  }
+  .site-home-composition-table thead th {
     padding: 0 0.75rem 0.35rem;
     color: var(--shell-muted, inherit);
     font-size: 0.8rem;
@@ -15654,17 +15678,14 @@ body.woocommerce h2 {
     letter-spacing: 0.03em;
     text-transform: uppercase;
   }
-  .site-home-composition-list li {
-    padding: 0.65rem 0.75rem;
-  }
-  .site-home-composition-list label span {
+  .site-home-composition-table label span {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip: rect(0 0 0 0);
   }
-  .site-home-composition-list label {
+  .site-home-composition-table label {
     justify-content: flex-start;
   }
 }
@@ -21864,6 +21885,19 @@ body.app-shell-active.has-hero.page:not(.home) #content.site-content {
 }
 
 .app-outils .outils-page-header .bouton-primaire,
+.app-outils .outils-page-header .bouton-secondaire,
+.app-outils .outils-page-header .bouton-primaire:hover,
+.app-outils .outils-page-header .bouton-primaire:focus,
+.app-outils .outils-page-header .bouton-primaire:focus-visible,
+.app-outils .outils-page-header .bouton-secondaire:hover,
+.app-outils .outils-page-header .bouton-secondaire:focus,
+.app-outils .outils-page-header .bouton-secondaire:focus-visible,
+.app-outils .outils-page-header .bouton-primaire i,
+.app-outils .outils-page-header .bouton-secondaire i {
+  color: #152033;
+}
+
+.app-outils .outils-page-header .bouton-primaire,
 .app-outils .outils-page-header .bouton-secondaire {
   display: inline-flex;
   align-items: center;
@@ -21875,6 +21909,71 @@ body.app-shell-active.has-hero.page:not(.home) #content.site-content {
   font-weight: 700;
   line-height: 1.2;
   text-decoration: none;
+}
+
+html[data-theme=day] .app-outils label {
+  color: var(--shell-text);
+}
+
+html[data-theme=day] .app-outils .site-home-composition__header h2 {
+  color: #8a5a12;
+}
+
+.app-outils .site-home-composition-form .bouton-primaire,
+.app-outils .site-home-composition-form .bouton-primaire:hover,
+.app-outils .site-home-composition-form .bouton-primaire:focus,
+.app-outils .site-home-composition-form .bouton-primaire:focus-visible {
+  border-radius: 999px;
+  background: var(--shell-primary-button-bg);
+  border-color: var(--shell-primary-button-bg);
+  color: #152033;
+}
+
+.app-outils .site-home-composition-form .bouton-primaire:hover,
+.app-outils .site-home-composition-form .bouton-primaire:focus,
+.app-outils .site-home-composition-form .bouton-primaire:focus-visible {
+  background: var(--shell-primary-button-hover);
+  border-color: var(--shell-primary-button-hover);
+}
+
+.app-outils input[type=checkbox],
+.app-outils input[type=radio] {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+@media not all and (min-width: 768px) {
+  .app-outils .site-home-composition-table label,
+  .app-outils .dashboard-card label,
+  .app-outils .carte-orgy label {
+    min-height: 44px;
+  }
+}
+.app-outils .outils-reset-all {
+  margin-top: 1.25rem;
+}
+
+.app-outils .outils-reset-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(12, 16, 22, 0.62);
+}
+
+.app-outils .outils-reset-dialog[hidden] {
+  display: none;
+}
+
+.app-outils .outils-reset-dialog__panel {
+  width: min(32rem, 100%);
+  padding: 1.25rem;
+  border-radius: 0.9rem;
+  background: var(--shell-surface);
+  color: var(--shell-text);
 }
 
 .app-outils .outils-group {

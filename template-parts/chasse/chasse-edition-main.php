@@ -100,8 +100,10 @@ if ($icone_id > 0) {
     $icone_src = wp_get_attachment_image_src($icone_id, 'thumbnail');
     $icone_url = is_array($icone_src) ? (string) $icone_src[0] : '';
 }
-$mise_en_avant = function_exists('cat_hunt_is_featured') && cat_hunt_is_featured((int) $chasse_id);
-$en_tete = function_exists('cat_hunt_is_head') && cat_hunt_is_head((int) $chasse_id);
+$mise_en_avant = function_exists('cat_hunt_is_treated_as_featured')
+    && cat_hunt_is_treated_as_featured((int) $chasse_id);
+$en_tete = $mise_en_avant
+    || (function_exists('cat_hunt_is_head') && cat_hunt_is_head((int) $chasse_id));
 $archivee = function_exists('cat_hunt_is_archived') && cat_hunt_is_archived((int) $chasse_id);
 
 $statut_wp     = get_post_status($chasse_id);

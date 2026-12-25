@@ -679,6 +679,11 @@ msgstr "Definition of the resolution rate"
 msgid "Énigmes"
 msgstr "Riddles"
 
+#: inc/shell-edition.php
+#, php-format
+msgid "Énigmes : %s"
+msgstr "Riddles: %s"
+
 #: single-chasse.php:222
 #: single-chasse.php:279
 #, php-format

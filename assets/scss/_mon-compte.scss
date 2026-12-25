@@ -1720,19 +1720,24 @@ body.woocommerce h2 {
     width: 100%;
 }
 
-.site-home-composition-table__head {
+.site-home-composition-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 0.75rem;
+}
+
+.site-home-composition-table thead {
     display: none;
 }
 
-.site-home-composition-list {
-    display: grid;
-    gap: 0.75rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+.site-home-composition-table tbody,
+.site-home-composition-table tr,
+.site-home-composition-table th,
+.site-home-composition-table td {
+    display: block;
 }
 
-.site-home-composition-list li {
+.site-home-composition-table tr {
     display: grid;
     gap: 0.55rem;
     padding: 0.75rem;
@@ -1755,7 +1760,7 @@ body.woocommerce h2 {
     color: var(--shell-muted, inherit);
 }
 
-.site-home-composition-list label {
+.site-home-composition-table label {
     position: relative;
     display: flex;
     align-items: center;
@@ -1766,20 +1771,43 @@ body.woocommerce h2 {
     align-self: flex-start;
 }
 
+.site-home-composition__status,
+.site-home-composition__help {
+    margin: 0;
+}
+
 @media (--bp-tablet) {
     .site-home-composition {
         padding: 1.25rem 1.35rem;
     }
 
-    .site-home-composition-table__head,
-    .site-home-composition-list li {
-        display: grid;
-        grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr));
-        align-items: center;
-        gap: 0.65rem;
+    .site-home-composition-table {
+        border-spacing: 0;
     }
 
-    .site-home-composition-table__head {
+    .site-home-composition-table thead {
+        display: table-header-group;
+    }
+
+    .site-home-composition-table tbody {
+        display: table-row-group;
+    }
+
+    .site-home-composition-table tr,
+    .site-home-composition-table thead tr {
+        display: table-row;
+        padding: 0;
+        border: 0;
+    }
+
+    .site-home-composition-table th,
+    .site-home-composition-table td {
+        display: table-cell;
+        padding: 0.65rem 0.75rem;
+        vertical-align: middle;
+    }
+
+    .site-home-composition-table thead th {
         padding: 0 0.75rem 0.35rem;
         color: var(--shell-muted, inherit);
         font-size: 0.8rem;
@@ -1788,11 +1816,7 @@ body.woocommerce h2 {
         text-transform: uppercase;
     }
 
-    .site-home-composition-list li {
-        padding: 0.65rem 0.75rem;
-    }
-
-    .site-home-composition-list label span {
+    .site-home-composition-table label span {
         position: absolute;
         width: 1px;
         height: 1px;
@@ -1800,7 +1824,7 @@ body.woocommerce h2 {
         clip: rect(0 0 0 0);
     }
 
-    .site-home-composition-list label {
+    .site-home-composition-table label {
         justify-content: flex-start;
     }
 }
