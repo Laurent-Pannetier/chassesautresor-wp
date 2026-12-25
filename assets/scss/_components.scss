@@ -189,6 +189,15 @@ body.logged-in .ast-header-account-wrap .ast-header-account-type-icon .ahfb-svg-
 
 button,
 .btn-lire-plus,
+.bouton-retour,
+.bouton-cta,
+.bouton-secondaire,
+.bouton-texte {
+  hyphens: manual;
+}
+
+button,
+.btn-lire-plus,
 .bouton-retour {
   background-color: transparent;
   font-family: var(--font-main);

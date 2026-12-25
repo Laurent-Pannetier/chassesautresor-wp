@@ -31,9 +31,10 @@ $reward_short = trim((string) ($args['recompense_detail'] ?? ''));
 $reward_value_raw = $args['recompense_valeur'] ?? '';
 $reward_copy = function_exists('cat_hunt_hero_reward_copy')
     ? cat_hunt_hero_reward_copy($reward_title, $reward_short, $reward_value_raw)
-    : ['lead' => $reward_title, 'detail' => ''];
-$reward_lead = (string) ($reward_copy['lead'] ?? '');
+    : ['name' => $reward_title, 'detail' => $reward_short, 'value' => ''];
+$reward_name = (string) ($reward_copy['name'] ?? '');
 $reward_detail = (string) ($reward_copy['detail'] ?? '');
+$reward_value = (string) ($reward_copy['value'] ?? '');
 ?>
 <section
   class="bandeau-hero bandeau-hero--latest-chasse<?php echo $single_hunt ? ' is-home-hero-visible' : ''; ?>"
@@ -74,28 +75,16 @@ $reward_detail = (string) ($reward_copy['detail'] ?? '');
       <?php if ($description) : ?>
         <p class="hero-description"><?php echo esc_html($description); ?></p>
       <?php endif; ?>
-      <?php if ($reward_lead !== '') : ?>
+      <?php if ($reward_name !== '') : ?>
         <div class="hero-reward">
-          <span class="hero-reward__icon" aria-hidden="true">
-            <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false">
-              <g stroke="#fff1a8" stroke-width="1.4">
-                <circle cx="24" cy="14" r="11" fill="#f0b414"></circle>
-                <circle cx="13" cy="32" r="11" fill="#f7c21c"></circle>
-                <circle cx="35" cy="32" r="11" fill="#ffd22e"></circle>
-              </g>
-              <g fill="none" stroke="#a86f08" stroke-width="1.4">
-                <circle cx="24" cy="14" r="7.4"></circle>
-                <circle cx="13" cy="32" r="7.4"></circle>
-                <circle cx="35" cy="32" r="7.4"></circle>
-              </g>
-            </svg>
-          </span>
-          <div class="hero-reward__text">
-            <p class="hero-reward__lead"><?php echo esc_html($reward_lead); ?></p>
-            <?php if ($reward_detail !== '') : ?>
-              <p class="hero-reward__title"><?php echo esc_html($reward_detail); ?></p>
-            <?php endif; ?>
-          </div>
+          <p class="hero-reward__label"><?php esc_html_e('À gagner', 'chassesautresor-com'); ?></p>
+          <p class="hero-reward__name"><?php echo esc_html($reward_name); ?></p>
+          <?php if ($reward_detail !== '') : ?>
+            <p class="hero-reward__detail"><?php echo esc_html($reward_detail); ?></p>
+          <?php endif; ?>
+          <?php if ($reward_value !== '') : ?>
+            <p class="hero-reward__value"><?php echo esc_html($reward_value); ?></p>
+          <?php endif; ?>
         </div>
       <?php endif; ?>
       <div class="hero-cta">

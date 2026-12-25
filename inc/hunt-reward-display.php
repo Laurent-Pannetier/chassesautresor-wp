@@ -8,23 +8,6 @@
 defined('ABSPATH') || exit;
 
 /**
- * Lowercase the first letter of a reward title.
- */
-function cat_hunt_reward_lower_first(string $title): string
-{
-    $title = trim($title);
-    if ($title === '') {
-        return '';
-    }
-
-    $first = function_exists('mb_substr') ? mb_substr($title, 0, 1) : substr($title, 0, 1);
-    $rest = function_exists('mb_substr') ? mb_substr($title, 1) : substr($title, 1);
-    $lower = function_exists('mb_strtolower') ? mb_strtolower($first) : strtolower($first);
-
-    return $lower . $rest;
-}
-
-/**
  * Format a reward amount with a euro sign, or an empty string.
  *
  * @param mixed $raw
@@ -45,10 +28,10 @@ function cat_hunt_reward_amount_label($raw): string
 }
 
 /**
- * Hero reward lines. The detailed form is used only when title and detail are both filled.
+ * Hero reward lines. An empty title lets the amount take the name line.
  *
  * @param mixed $value
- * @return array{lead:string,detail:string}
+ * @return array{name:string,detail:string,value:string}
  */
 function cat_hunt_hero_reward_copy(string $title, string $detail, $value): array
 {
@@ -56,36 +39,26 @@ function cat_hunt_hero_reward_copy(string $title, string $detail, $value): array
     $detail = trim($detail);
     $amount = cat_hunt_reward_amount_label($value);
 
-    if ($detail !== '' && $title !== '') {
-        $line = $detail;
-        if ($amount !== '') {
-            $line .= ', ' . $amount;
-        }
-
+    if ($title === '' && $amount === '') {
         return [
-            'lead' => sprintf(
-                /* translators: %s: reward title, first letter in lowercase. */
-                __('À gagner : %s', 'chassesautresor-com'),
-                cat_hunt_reward_lower_first($title)
-            ),
-            'detail' => $line,
+            'name' => '',
+            'detail' => '',
+            'value' => '',
         ];
     }
 
-    if ($amount !== '') {
+    if ($title === '') {
         return [
-            'lead' => sprintf(
-                /* translators: %s: prize amount, without the euro sign. */
-                __('À gagner : %s', 'chassesautresor-com'),
-                preg_replace('/\x{00A0}€$/u', '', $amount) ?? $amount
-            ) . "\u{00A0}€",
-            'detail' => $title,
+            'name' => $amount,
+            'detail' => $detail,
+            'value' => '',
         ];
     }
 
     return [
-        'lead' => $title,
-        'detail' => '',
+        'name' => $title,
+        'detail' => $detail,
+        'value' => $amount,
     ];
 }
 
