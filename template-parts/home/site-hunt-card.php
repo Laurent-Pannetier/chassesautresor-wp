@@ -66,6 +66,14 @@ $cardTag = $cardLinked ? 'a' : 'div';
             <?php if ($summary !== '') : ?>
                 <span class="site-home-card__summary"><?php echo esc_html($summary); ?></span>
             <?php endif; ?>
+            <?php
+            $reviewMention = function_exists('cat_hunt_review_card_mention')
+                ? cat_hunt_review_card_mention($huntId)
+                : '';
+            ?>
+            <?php if ($reviewMention !== '') : ?>
+                <span class="site-home-card__reviews"><?php echo esc_html($reviewMention); ?></span>
+            <?php endif; ?>
         </span>
     </<?php echo $cardTag; ?>>
 </li>

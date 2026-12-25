@@ -209,6 +209,28 @@
     });
   });
 
+  document.querySelectorAll('[data-hunt-review-feature]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var body = new FormData();
+      body.append('action', 'cat_hunt_review_feature');
+      body.append('nonce', window.ctaHuntReviews.nonce);
+      body.append('avis_id', button.getAttribute('data-review-id') || '');
+      body.append('accueil', button.getAttribute('data-accueil') || '');
+      fetch(window.ctaHuntReviews.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body })
+        .then(function (response) { return response.json(); })
+        .then(function (payload) {
+          if (payload && payload.success) {
+            window.location.reload();
+            return;
+          }
+          var message = payload && payload.data && payload.data.message
+            ? payload.data.message
+            : 'Ce choix n’a pas pu être enregistré.';
+          window.alert(message);
+        });
+    });
+  });
+
   if (window.ctaHuntReviews && window.ctaHuntReviews.open) {
     openDialog();
   }

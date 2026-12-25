@@ -99,3 +99,51 @@
 .hunt-review-moderation__hint {
   font-weight: 600;
 }
+
+.bandeau-hero .hunt-review-mention {
+  display: inline-block;
+  margin: 0.65rem 0 0;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.site-home-card__reviews {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.home-hunt-reviews {
+  margin: 2rem auto;
+}
+
+.home-hunt-reviews__list {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-hunt-reviews__item {
+  padding: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.8rem;
+}
+
+.home-hunt-reviews__more summary {
+  cursor: pointer;
+}
+
+.home-hunt-reviews__more[open] .home-hunt-reviews__excerpt,
+.home-hunt-reviews__more[open] .home-hunt-reviews__toggle {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .home-hunt-reviews__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

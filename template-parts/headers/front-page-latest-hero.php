@@ -121,6 +121,12 @@ $reward_detail = $reward_has_value ? $reward_title : '';
           <?php endif; ?>
         <?php endif; ?>
       </div>
+      <?php if ($single_hunt && function_exists('cat_hunt_review_mention_html')) : ?>
+        <?php
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        echo cat_hunt_review_mention_html($chasse_id, true);
+        ?>
+      <?php endif; ?>
     </div>
   </div>
 </section>

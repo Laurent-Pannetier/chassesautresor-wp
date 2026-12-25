@@ -17,6 +17,10 @@ $service = cat_hunt_review_service();
 $pending = $repository->listByStatus($huntId, 'en_attente');
 $treated = $repository->treated($huntId);
 $reasons = \ChassesAuTresor\Core\Reviews\HuntReviewReasons::labels();
+$featuredCount = $service->featuredCount($huntId);
+$publishedCount = $service->summary($huntId)['count'];
+$homeMinimum = \ChassesAuTresor\Core\Reviews\HuntReviewService::HOME_MINIMUM;
+$featuredLimit = \ChassesAuTresor\Core\Reviews\HuntReviewService::FEATURED_LIMIT;
 
 $renderAuthor = static function (array $row): string {
     $author = get_userdata((int) ($row['user_id'] ?? 0));
@@ -72,6 +76,30 @@ $renderAuthor = static function (array $row): string {
         </article>
     <?php endforeach; ?>
 
+    <p class="hunt-review-moderation__home-count">
+        <?php
+        echo esc_html(
+            sprintf(
+                /* translators: 1: chosen reviews, 2: maximum reviews on the homepage */
+                __('%1$d avis sur %2$d choisis. Le bloc apparaît à partir de %2$d.', 'chassesautresor-com'),
+                $featuredCount,
+                $featuredLimit
+            )
+        );
+        if ($publishedCount < $homeMinimum) {
+            echo ' ';
+            echo esc_html(
+                sprintf(
+                    /* translators: %d: minimum number of published reviews */
+                    __('et de %d avis publiés', 'chassesautresor-com'),
+                    $homeMinimum
+                )
+            );
+        }
+        ?>
+    </p>
+    <p><?php esc_html_e('Un avis retiré quitte l’accueil aussitôt.', 'chassesautresor-com'); ?></p>
+
     <h3><?php esc_html_e('Avis déjà traités', 'chassesautresor-com'); ?></h3>
     <?php if ($treated === []) : ?>
         <p><?php esc_html_e('Aucun avis traité.', 'chassesautresor-com'); ?></p>
@@ -88,6 +116,18 @@ $renderAuthor = static function (array $row): string {
             </p>
             <p><?php echo esc_html((string) ($row['texte'] ?? '')); ?></p>
             <?php if ((string) ($row['statut'] ?? '') === 'publie') : ?>
+                <?php $onHome = (int) ($row['accueil_ordre'] ?? 0) > 0; ?>
+                <button type="button" class="bouton-texte" data-hunt-review-feature
+                    data-review-id="<?php echo esc_attr((string) (int) $row['id']); ?>"
+                    data-accueil="<?php echo $onHome ? '0' : '1'; ?>">
+                    <?php
+                    echo esc_html(
+                        $onHome
+                            ? __('Retirer de l’accueil', 'chassesautresor-com')
+                            : __('Mettre sur l’accueil', 'chassesautresor-com')
+                    );
+                    ?>
+                </button>
                 <p>
                     <?php
                     esc_html_e(
