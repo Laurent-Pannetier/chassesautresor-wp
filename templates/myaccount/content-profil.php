@@ -1,6 +1,6 @@
 <?php
 /**
- * Account profile: identity, password, addresses and recent orders.
+ * Account profile: photo, pseudo, login and purchases.
  *
  * @package chassesautresor
  */

@@ -536,5 +536,20 @@ function charger_script_avatar_upload() {
             'confirmRemove' => __('Retirer la photo de profil ?', 'chassesautresor-com'),
         ],
     ]);
+
+    $profile_script = get_stylesheet_directory() . '/assets/js/account-profile.js';
+    wp_enqueue_script(
+        'account-profile',
+        get_stylesheet_directory_uri() . '/assets/js/account-profile.js',
+        [],
+        file_exists($profile_script) ? (string) filemtime($profile_script) : null,
+        true
+    );
+    wp_localize_script('account-profile', 'accountProfile', [
+        'ajaxUrl' => admin_url('admin-ajax.php'),
+        'notifyNonce' => wp_create_nonce('cat_registration_notify_toggle'),
+        'saved' => __('Préférence enregistrée.', 'chassesautresor-com'),
+        'error' => __('Impossible d’enregistrer ce choix.', 'chassesautresor-com'),
+    ]);
 }
 add_action('wp_enqueue_scripts', 'charger_script_avatar_upload');

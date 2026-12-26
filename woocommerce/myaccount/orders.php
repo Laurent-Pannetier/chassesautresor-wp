@@ -83,7 +83,13 @@ do_action('woocommerce_before_account_orders', $has_orders);
                                             <?php echo esc_html(wc_format_datetime($order->get_date_created())); ?>
                                         </time>
                                     <?php elseif ('order-status' === $column_id) : ?>
-                                        <?php echo esc_html(wc_get_order_status_name($order->get_status())); ?>
+                                        <?php
+                                        echo esc_html(
+                                            $order->get_status() === 'refunded'
+                                                ? __('Remboursé', 'chassesautresor-com')
+                                                : wc_get_order_status_name($order->get_status())
+                                        );
+                                        ?>
                                     <?php elseif ('order-total' === $column_id) : ?>
                                         <?php echo wp_kses_post($order->get_formatted_order_total()); ?>
                                     <?php elseif ('order-actions' === $column_id) : ?>
@@ -117,7 +123,7 @@ do_action('woocommerce_before_account_orders', $has_orders);
             <?php do_action('woocommerce_after_account_orders', $has_orders); ?>
         <?php else : ?>
             <p class="account-orders__empty">
-                <?php esc_html_e('Aucune commande pour le moment.', 'chassesautresor-com'); ?>
+                <?php esc_html_e('Aucun accès pour le moment.', 'chassesautresor-com'); ?>
             </p>
         <?php endif; ?>
     </section>

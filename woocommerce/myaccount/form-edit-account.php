@@ -1,8 +1,9 @@
 <?php
 /**
- * Account profile: identity, password, addresses and recent orders.
+ * Player profile: photo, pseudo, login, purchases and registration notice.
  *
- * Field names stay compatible with WooCommerce save_account_details.
+ * Each form posts only the fields it shows. Absent identity keys are restored
+ * by AccountDetailsSaveGuard before WooCommerce reads the request.
  *
  * @package chassesautresor
  */
@@ -11,231 +12,299 @@ defined('ABSPATH') || exit;
 
 do_action('woocommerce_before_edit_account_form');
 
-$last_active = function_exists('myaccount_format_last_active')
-    ? myaccount_format_last_active((int) $user->ID)
-    : '';
-
-$password_open = false;
+$user_id = (int) $user->ID;
 $nonce = isset($_POST['save-account-details-nonce'])
     ? sanitize_text_field(wp_unslash($_POST['save-account-details-nonce']))
     : '';
+$posted_block = '';
+$has_save_error = false;
 if ($nonce !== '' && wp_verify_nonce($nonce, 'save_account_details')) {
-    $password_open = (string) wp_unslash($_POST['password_current'] ?? '') !== ''
-        || (string) wp_unslash($_POST['password_1'] ?? '') !== ''
-        || (string) wp_unslash($_POST['password_2'] ?? '') !== '';
+    $posted_block = sanitize_key((string) wp_unslash($_POST['cat_profile_block'] ?? ''));
+    $has_save_error = function_exists('wc_notice_count') && wc_notice_count('error') > 0;
 }
 
+$pseudo_open = $has_save_error && $posted_block === 'pseudo';
+$email_open = $has_save_error && $posted_block === 'email';
+$password_open = $has_save_error && $posted_block === 'password';
+
+$pseudo_value = $pseudo_open
+    ? sanitize_text_field((string) wp_unslash($_POST['account_display_name'] ?? $user->display_name))
+    : (string) $user->display_name;
+$email_value = $email_open
+    ? sanitize_email((string) wp_unslash($_POST['account_email'] ?? $user->user_email))
+    : (string) $user->user_email;
+
+$password_unset = (string) get_user_meta($user_id, 'cat_social_password_unset', true) === '1';
+
 $orders_output = function_exists('afficher_commandes_utilisateur')
-    ? afficher_commandes_utilisateur((int) $user->ID, 3)
+    ? afficher_commandes_utilisateur($user_id, 3)
     : '';
+$orders_count = function_exists('cat_count_acces_utilisateur')
+    ? cat_count_acces_utilisateur($user_id)
+    : 0;
 $orders_url = function_exists('wc_get_account_endpoint_url')
     ? wc_get_account_endpoint_url('orders')
     : home_url('/mon-compte/orders/');
-$custom_avatar = function_exists('get_user_meta')
-    ? (string) get_user_meta((int) $user->ID, 'user_avatar', true)
-    : '';
+
+$custom_avatar = (string) get_user_meta($user_id, 'user_avatar', true);
 $has_custom_avatar = $custom_avatar !== '';
+
+$team_name = '';
+$team_url = home_url('/equipe/');
+if (function_exists('cat_team_service') && function_exists('cat_team_actor')) {
+    $team_view = cat_team_service()->describe(cat_team_actor());
+    $team_name = is_array($team_view['team'] ?? null)
+        ? trim((string) ($team_view['team']['name'] ?? ''))
+        : '';
+}
+$trophy_count = function_exists('cat_user_trophy_count')
+    ? (int) cat_user_trophy_count($user_id)
+    : 0;
+$trophy_url = home_url('/trophees/');
+$member_since = '';
+if (!empty($user->user_registered)) {
+    $member_since = date_i18n('F Y', strtotime((string) $user->user_registered));
+}
+
+$show_notify = function_exists('cat_is_development_mode') && cat_is_development_mode();
+$wants_notice = $show_notify
+    && class_exists(\ChassesAuTresor\Core\Site\RegistrationNotifyService::class)
+    && (new \ChassesAuTresor\Core\Site\RegistrationNotifyService())->userWantsNotice($user_id);
+
+$error_notices = [];
+if ($has_save_error && function_exists('wc_get_notices')) {
+    foreach ((array) wc_get_notices('error') as $notice) {
+        $text = is_array($notice) ? (string) ($notice['notice'] ?? '') : (string) $notice;
+        $text = trim(wp_strip_all_tags($text));
+        if ($text !== '') {
+            $error_notices[] = $text;
+        }
+    }
+}
+
+$logout_url = '';
+if (function_exists('wc_logout_url')) {
+    $logout_url = wc_logout_url();
+} elseif (function_exists('wp_logout_url')) {
+    $logout_url = wp_logout_url(home_url('/'));
+}
 ?>
 
-<div class="account-profile">
-    <p class="account-profile__intro">
-        <?php esc_html_e('Nom, photo, e-mail et mot de passe de votre compte.', 'chassesautresor-com'); ?>
-    </p>
-    <div class="account-profile__grid">
-        <form
-            class="woocommerce-EditAccountForm edit-account account-profile__main"
-            action=""
-            method="post"
-            <?php do_action('woocommerce_edit_account_form_tag'); ?>
-        >
-            <?php do_action('woocommerce_edit_account_form_start'); ?>
-
-            <section class="account-panel" aria-labelledby="account-identity-title">
-                <h2 id="account-identity-title" class="account-panel__title">
-                    <?php esc_html_e('Identité', 'chassesautresor-com'); ?>
-                </h2>
-                <div class="account-avatar">
-                    <div class="profile-avatar-container">
-                        <div class="profile-avatar">
-                            <?php
-                            if (function_exists('get_avatar')) {
-                                echo get_avatar(
-                                    (int) $user->ID,
-                                    96,
-                                    '',
-                                    (string) $user->display_name
-                                ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-                            }
-                            ?>
-                        </div>
-                    </div>
-                    <div class="account-avatar__body">
-                        <p class="account-avatar__title">
-                            <?php esc_html_e('Photo de profil', 'chassesautresor-com'); ?>
-                        </p>
-                        <p id="account-avatar-hint" class="account-field__hint">
-                            <?php esc_html_e(
-                                'JPG, PNG, GIF ou WEBP, 2 Mo maximum. La photo est enregistrée immédiatement.',
-                                'chassesautresor-com'
-                            ); ?>
-                        </p>
-                        <div class="account-avatar__actions">
-                            <button
-                                type="button"
-                                class="account-button account-button--ghost upload-avatar-btn"
-                                id="upload-avatar-trigger"
-                                aria-describedby="account-avatar-hint"
-                            >
-                                <?php esc_html_e('Changer la photo', 'chassesautresor-com'); ?>
-                            </button>
-                            <button
-                                type="button"
-                                class="account-button account-button--ghost account-avatar__remove"
-                                id="remove-avatar"
-                                <?php echo $has_custom_avatar ? '' : 'hidden'; ?>
-                            >
-                                <?php esc_html_e('Retirer', 'chassesautresor-com'); ?>
-                            </button>
-                        </div>
-                        <p class="message-size-file-avatar">
-                            <?php esc_html_e('Taille dépassée : 2 Mo max.', 'chassesautresor-com'); ?>
-                        </p>
-                        <p class="message-format-file-avatar">
-                            <?php esc_html_e(
-                                'Format non autorisé. Formats autorisés : JPG, PNG, GIF, WEBP.',
-                                'chassesautresor-com'
-                            ); ?>
-                        </p>
-                        <p
-                            id="avatar-upload-message"
-                            class="account-avatar__status"
-                            role="status"
-                            aria-live="polite"
-                        ></p>
-                    </div>
-                    <input
-                        type="file"
-                        id="upload-avatar"
-                        class="account-avatar__file"
-                        accept="image/jpeg,image/png,image/gif,image/webp"
-                        tabindex="-1"
-                        aria-hidden="true"
-                    />
-                </div>
-                <div class="account-fields">
-                    <p class="account-field__hint">
-                        <?php esc_html_e(
-                            'Les champs marqués d’une étoile sont obligatoires.',
-                            'chassesautresor-com'
-                        ); ?>
+<div class="account-profile account-profile--player">
+    <section class="account-panel account-player-card" aria-labelledby="account-player-name">
+        <div class="account-avatar">
+            <button
+                type="button"
+                class="account-avatar__button"
+                id="upload-avatar-trigger"
+                aria-label="<?php esc_attr_e('Changer la photo', 'chassesautresor-com'); ?>"
+                aria-describedby="account-avatar-hint"
+            >
+                <span class="profile-avatar">
+                    <?php
+                    if (function_exists('get_avatar')) {
+                        echo get_avatar(
+                            $user_id,
+                            96,
+                            '',
+                            (string) $user->display_name
+                        ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                    }
+                    ?>
+                </span>
+                <span class="account-avatar__camera" aria-hidden="true">
+                    <i class="fa-solid fa-camera"></i>
+                </span>
+            </button>
+            <div class="account-avatar__body">
+                <div
+                    class="account-player-card__identity"
+                    data-profile-view="pseudo"
+                    <?php echo $pseudo_open ? 'hidden' : ''; ?>
+                >
+                    <p id="account-player-name" class="account-player-card__name">
+                        <?php echo esc_html((string) $user->display_name); ?>
                     </p>
-                    <div class="account-fields__pair">
-                        <p class="woocommerce-form-row form-row form-row-first">
-                            <label for="account_first_name">
-                                <?php esc_html_e('Prénom', 'chassesautresor-com'); ?>
-                                <span class="required" aria-hidden="true">*</span>
-                            </label>
-                            <input
-                                type="text"
-                                class="woocommerce-Input woocommerce-Input--text input-text"
-                                name="account_first_name"
-                                id="account_first_name"
-                                autocomplete="given-name"
-                                value="<?php echo esc_attr($user->first_name); ?>"
-                                aria-required="true"
-                                required
-                            />
-                        </p>
-                        <p class="woocommerce-form-row form-row form-row-last">
-                            <label for="account_last_name">
-                                <?php esc_html_e('Nom', 'chassesautresor-com'); ?>
-                                <span class="required" aria-hidden="true">*</span>
-                            </label>
-                            <input
-                                type="text"
-                                class="woocommerce-Input woocommerce-Input--text input-text"
-                                name="account_last_name"
-                                id="account_last_name"
-                                autocomplete="family-name"
-                                value="<?php echo esc_attr($user->last_name); ?>"
-                                aria-required="true"
-                                required
-                            />
-                        </p>
-                    </div>
+                    <button
+                        type="button"
+                        class="account-button account-button--ghost"
+                        data-profile-edit="pseudo"
+                    >
+                        <?php esc_html_e('Modifier', 'chassesautresor-com'); ?>
+                    </button>
+                </div>
+                <form
+                    class="account-inline-form"
+                    method="post"
+                    action=""
+                    data-profile-form="pseudo"
+                    <?php echo $pseudo_open ? '' : 'hidden'; ?>
+                >
                     <p class="woocommerce-form-row form-row form-row-wide">
                         <label for="account_display_name">
-                            <?php esc_html_e('Nom affiché', 'chassesautresor-com'); ?>
-                            <span class="required" aria-hidden="true">*</span>
+                            <?php esc_html_e('Pseudo', 'chassesautresor-com'); ?>
                         </label>
                         <input
                             type="text"
                             class="woocommerce-Input woocommerce-Input--text input-text"
                             name="account_display_name"
                             id="account_display_name"
-                            aria-describedby="account_display_name_description"
-                            value="<?php echo esc_attr($user->display_name); ?>"
-                            aria-required="true"
+                            value="<?php echo esc_attr($pseudo_value); ?>"
+                            autocomplete="nickname"
                             required
                         />
-                        <span id="account_display_name_description" class="account-field__hint">
-                            <?php esc_html_e('Nom visible dans le compte.', 'chassesautresor-com'); ?>
-                        </span>
                     </p>
-                    <p class="woocommerce-form-row form-row form-row-wide">
-                        <label for="account_email">
-                            <?php esc_html_e('E-mail', 'chassesautresor-com'); ?>
-                            <span class="required" aria-hidden="true">*</span>
-                        </label>
-                        <input
-                            type="email"
-                            class="woocommerce-Input woocommerce-Input--email input-text"
-                            name="account_email"
-                            id="account_email"
-                            autocomplete="email"
-                            value="<?php echo esc_attr($user->user_email); ?>"
-                            aria-required="true"
-                            required
-                        />
-                        <?php if ($last_active !== '') : ?>
-                            <span class="account-field__hint">
-                                <?php
-                                printf(
-                                    /* translators: %s: date of the last connection. */
-                                    esc_html__('Dernière connexion le %s', 'chassesautresor-com'),
-                                    esc_html($last_active)
-                                );
-                                ?>
-                            </span>
-                        <?php endif; ?>
-                    </p>
-                    <?php do_action('woocommerce_edit_account_form_fields'); ?>
-                    <?php if (function_exists('cat_is_development_mode') && cat_is_development_mode()) : ?>
-                        <?php
-                        $wantsNotice = class_exists(\ChassesAuTresor\Core\Site\RegistrationNotifyService::class)
-                            && (new \ChassesAuTresor\Core\Site\RegistrationNotifyService())
-                                ->userWantsNotice((int) $user->ID);
-                        ?>
-                        <p class="woocommerce-form-row form-row form-row-wide account-notify">
-                            <label>
-                                <input
-                                    type="checkbox"
-                                    name="cat_notify_registration_open"
-                                    value="1"
-                                    <?php checked($wantsNotice); ?>
-                                >
-                                <?php
-                                esc_html_e(
-                                    'Me prévenir à l’ouverture des inscriptions',
-                                    'chassesautresor-com'
-                                );
-                                ?>
-                            </label>
+                    <?php if ($pseudo_open && $error_notices !== []) : ?>
+                        <p class="account-field__error" role="alert">
+                            <?php echo esc_html(implode(' ', $error_notices)); ?>
                         </p>
                     <?php endif; ?>
+                    <div class="account-panel__actions">
+                        <button
+                            type="button"
+                            class="account-button account-button--ghost"
+                            data-profile-cancel="pseudo"
+                        >
+                            <?php esc_html_e('Annuler', 'chassesautresor-com'); ?>
+                        </button>
+                        <button
+                            type="submit"
+                            class="account-button"
+                            name="save_account_details"
+                            value="<?php esc_attr_e('Enregistrer', 'chassesautresor-com'); ?>"
+                        >
+                            <?php esc_html_e('Enregistrer', 'chassesautresor-com'); ?>
+                        </button>
+                    </div>
+                    <?php wp_nonce_field('save_account_details', 'save-account-details-nonce'); ?>
+                    <input type="hidden" name="action" value="save_account_details" />
+                    <input type="hidden" name="cat_profile_block" value="pseudo" />
+                </form>
+                <p class="account-field__hint">
+                    <?php esc_html_e('Visible par les autres joueurs', 'chassesautresor-com'); ?>
+                </p>
+                <p id="account-avatar-hint" class="screen-reader-text">
+                    <?php esc_html_e(
+                        'JPG, PNG, GIF ou WEBP, 2 Mo maximum. La photo est enregistrée immédiatement.',
+                        'chassesautresor-com'
+                    ); ?>
+                </p>
+                <button
+                    type="button"
+                    class="account-button account-button--ghost account-avatar__remove"
+                    id="remove-avatar"
+                    <?php echo $has_custom_avatar ? '' : 'hidden'; ?>
+                >
+                    <?php esc_html_e('Retirer', 'chassesautresor-com'); ?>
+                </button>
+                <p class="message-size-file-avatar">
+                    <?php esc_html_e('Taille dépassée : 2 Mo max.', 'chassesautresor-com'); ?>
+                </p>
+                <p class="message-format-file-avatar">
+                    <?php esc_html_e(
+                        'Format non autorisé. Formats autorisés : JPG, PNG, GIF, WEBP.',
+                        'chassesautresor-com'
+                    ); ?>
+                </p>
+                <p
+                    id="avatar-upload-message"
+                    class="account-avatar__status"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+            </div>
+            <input
+                type="file"
+                id="upload-avatar"
+                class="account-avatar__file"
+                accept="image/jpeg,image/png,image/gif,image/webp"
+                tabindex="-1"
+                aria-hidden="true"
+            />
+        </div>
+        <p class="account-player-card__meta">
+            <?php if ($team_name !== '') : ?>
+                <a href="<?php echo esc_url($team_url); ?>"><?php echo esc_html($team_name); ?></a>
+            <?php else : ?>
+                <a href="<?php echo esc_url($team_url); ?>">
+                    <?php esc_html_e('Rejoindre une équipe', 'chassesautresor-com'); ?>
+                </a>
+            <?php endif; ?>
+            <span aria-hidden="true">·</span>
+            <a href="<?php echo esc_url($trophy_url); ?>">
+                <?php
+                printf(
+                    /* translators: %d: trophy count. */
+                    esc_html(_n('%d trophée', '%d trophées', $trophy_count, 'chassesautresor-com')),
+                    $trophy_count
+                );
+                ?>
+            </a>
+            <?php if ($member_since !== '') : ?>
+                <span aria-hidden="true">·</span>
+                <span>
+                    <?php
+                    printf(
+                        /* translators: %s: month and year of registration. */
+                        esc_html__('Membre depuis %s', 'chassesautresor-com'),
+                        esc_html($member_since)
+                    );
+                    ?>
+                </span>
+            <?php endif; ?>
+        </p>
+    </section>
+
+    <div class="account-profile__grid">
+        <section class="account-panel account-login-card" aria-labelledby="account-login-title">
+            <h2 id="account-login-title" class="account-panel__title">
+                <?php esc_html_e('Connexion', 'chassesautresor-com'); ?>
+            </h2>
+            <div class="account-login-row" data-profile-view="email" <?php echo $email_open ? 'hidden' : ''; ?>>
+                <div class="account-login-row__text">
+                    <p class="account-login-row__label"><?php esc_html_e('E-mail', 'chassesautresor-com'); ?></p>
+                    <p class="account-login-row__value"><?php echo esc_html((string) $user->user_email); ?></p>
                 </div>
-                <?php do_action('woocommerce_edit_account_form'); ?>
+                <button
+                    type="button"
+                    class="account-button account-button--ghost"
+                    data-profile-edit="email"
+                >
+                    <?php esc_html_e('Modifier', 'chassesautresor-com'); ?>
+                </button>
+            </div>
+            <form
+                class="account-inline-form"
+                method="post"
+                action=""
+                data-profile-form="email"
+                <?php echo $email_open ? '' : 'hidden'; ?>
+            >
+                <p class="woocommerce-form-row form-row form-row-wide">
+                    <label for="account_email"><?php esc_html_e('E-mail', 'chassesautresor-com'); ?></label>
+                    <input
+                        type="email"
+                        class="woocommerce-Input woocommerce-Input--email input-text"
+                        name="account_email"
+                        id="account_email"
+                        autocomplete="email"
+                        value="<?php echo esc_attr($email_value); ?>"
+                        required
+                    />
+                </p>
+                <?php if ($email_open && $error_notices !== []) : ?>
+                    <p class="account-field__error" role="alert">
+                        <?php echo esc_html(implode(' ', $error_notices)); ?>
+                    </p>
+                <?php endif; ?>
                 <div class="account-panel__actions">
+                    <button
+                        type="button"
+                        class="account-button account-button--ghost"
+                        data-profile-cancel="email"
+                    >
+                        <?php esc_html_e('Annuler', 'chassesautresor-com'); ?>
+                    </button>
                     <button
                         type="submit"
                         class="account-button"
@@ -245,22 +314,38 @@ $has_custom_avatar = $custom_avatar !== '';
                         <?php esc_html_e('Enregistrer', 'chassesautresor-com'); ?>
                     </button>
                 </div>
-            </section>
+                <?php wp_nonce_field('save_account_details', 'save-account-details-nonce'); ?>
+                <input type="hidden" name="action" value="save_account_details" />
+                <input type="hidden" name="cat_profile_block" value="email" />
+            </form>
 
-            <details class="account-panel account-panel--disclosure"<?php echo $password_open ? ' open' : ''; ?>>
-                <summary class="account-panel__summary">
-                    <h2 class="account-panel__title">
+            <div
+                class="account-login-row"
+                data-profile-view="password"
+                <?php echo $password_open ? 'hidden' : ''; ?>
+            >
+                <div class="account-login-row__text">
+                    <p class="account-login-row__label">
                         <?php esc_html_e('Mot de passe', 'chassesautresor-com'); ?>
-                    </h2>
-                    <span class="account-panel__chevron" aria-hidden="true"></span>
-                </summary>
-                <div class="account-panel__body">
-                    <p class="account-field__hint">
-                        <?php esc_html_e(
-                            'Laissez les champs vides pour conserver le mot de passe actuel.',
-                            'chassesautresor-com'
-                        ); ?>
                     </p>
+                    <p class="account-login-row__value" aria-hidden="true">••••••••</p>
+                </div>
+                <button
+                    type="button"
+                    class="account-button account-button--ghost"
+                    data-profile-edit="password"
+                >
+                    <?php esc_html_e('Modifier', 'chassesautresor-com'); ?>
+                </button>
+            </div>
+            <form
+                class="account-inline-form"
+                method="post"
+                action=""
+                data-profile-form="password"
+                <?php echo $password_open ? '' : 'hidden'; ?>
+            >
+                <?php if (!$password_unset) : ?>
                     <p class="woocommerce-form-row form-row form-row-wide">
                         <label for="password_current">
                             <?php esc_html_e('Mot de passe actuel', 'chassesautresor-com'); ?>
@@ -273,88 +358,121 @@ $has_custom_avatar = $custom_avatar !== '';
                             autocomplete="current-password"
                         />
                     </p>
-                    <p class="woocommerce-form-row form-row form-row-wide">
-                        <label for="password_1">
-                            <?php esc_html_e('Nouveau mot de passe', 'chassesautresor-com'); ?>
-                        </label>
-                        <input
-                            type="password"
-                            class="woocommerce-Input woocommerce-Input--password input-text"
-                            name="password_1"
-                            id="password_1"
-                            autocomplete="new-password"
-                        />
-                    </p>
-                    <p class="woocommerce-form-row form-row form-row-wide">
-                        <label for="password_2">
-                            <?php esc_html_e('Confirmation', 'chassesautresor-com'); ?>
-                        </label>
-                        <input
-                            type="password"
-                            class="woocommerce-Input woocommerce-Input--password input-text"
-                            name="password_2"
-                            id="password_2"
-                            autocomplete="new-password"
-                        />
-                    </p>
-                    <div class="account-panel__actions">
-                        <button
-                            type="submit"
-                            class="account-button"
-                            name="save_account_details"
-                            value="<?php esc_attr_e('Mettre à jour', 'chassesautresor-com'); ?>"
-                        >
-                            <?php esc_html_e('Mettre à jour', 'chassesautresor-com'); ?>
-                        </button>
-                    </div>
-                </div>
-            </details>
-
-            <?php wp_nonce_field('save_account_details', 'save-account-details-nonce'); ?>
-            <input type="hidden" name="action" value="save_account_details" />
-            <?php do_action('woocommerce_edit_account_form_end'); ?>
-        </form>
-
-        <div class="account-profile__side">
-            <div class="myaccount-addresses">
-                <?php wc_get_template('myaccount/my-address.php'); ?>
-            </div>
-            <section class="account-panel account-orders" aria-labelledby="account-orders-title">
-                <h2 id="account-orders-title" class="account-panel__title">
-                    <?php esc_html_e('Commandes', 'chassesautresor-com'); ?>
-                </h2>
-                <?php if ($orders_output) : ?>
-                    <div class="account-orders__list">
-                        <?php echo $orders_output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                    </div>
-                    <p class="account-orders__more">
-                        <a class="account-button account-button--ghost" href="<?php echo esc_url($orders_url); ?>">
-                            <?php esc_html_e('Voir toutes les commandes', 'chassesautresor-com'); ?>
-                        </a>
-                    </p>
-                <?php else : ?>
-                    <p class="account-orders__empty">
-                        <?php esc_html_e('Aucune commande pour le moment.', 'chassesautresor-com'); ?>
+                <?php endif; ?>
+                <p class="woocommerce-form-row form-row form-row-wide">
+                    <label for="password_1">
+                        <?php esc_html_e('Nouveau mot de passe', 'chassesautresor-com'); ?>
+                    </label>
+                    <input
+                        type="password"
+                        class="woocommerce-Input woocommerce-Input--password input-text"
+                        name="password_1"
+                        id="password_1"
+                        autocomplete="new-password"
+                    />
+                </p>
+                <p class="woocommerce-form-row form-row form-row-wide">
+                    <label for="password_2">
+                        <?php esc_html_e('Confirmation', 'chassesautresor-com'); ?>
+                    </label>
+                    <input
+                        type="password"
+                        class="woocommerce-Input woocommerce-Input--password input-text"
+                        name="password_2"
+                        id="password_2"
+                        autocomplete="new-password"
+                    />
+                </p>
+                <?php if ($password_open && $error_notices !== []) : ?>
+                    <p class="account-field__error" role="alert">
+                        <?php echo esc_html(implode(' ', $error_notices)); ?>
                     </p>
                 <?php endif; ?>
+                <div class="account-panel__actions">
+                    <button
+                        type="button"
+                        class="account-button account-button--ghost"
+                        data-profile-cancel="password"
+                    >
+                        <?php esc_html_e('Annuler', 'chassesautresor-com'); ?>
+                    </button>
+                    <button
+                        type="submit"
+                        class="account-button"
+                        name="save_account_details"
+                        value="<?php esc_attr_e('Enregistrer', 'chassesautresor-com'); ?>"
+                    >
+                        <?php esc_html_e('Enregistrer', 'chassesautresor-com'); ?>
+                    </button>
+                </div>
+                <?php wp_nonce_field('save_account_details', 'save-account-details-nonce'); ?>
+                <input type="hidden" name="action" value="save_account_details" />
+                <input type="hidden" name="cat_profile_block" value="password" />
+            </form>
+
+            <?php if ($logout_url !== '') : ?>
+                <p class="account-profile__logout">
+                    <a class="account-button account-button--ghost" href="<?php echo esc_url($logout_url); ?>">
+                        <?php esc_html_e('Déconnexion', 'chassesautresor-com'); ?>
+                    </a>
+                </p>
+            <?php endif; ?>
+        </section>
+
+        <section class="account-panel account-orders" aria-labelledby="account-orders-title">
+            <h2 id="account-orders-title" class="account-panel__title">
+                <?php esc_html_e('Mes accès', 'chassesautresor-com'); ?>
+            </h2>
+            <?php if ($orders_output !== '') : ?>
+                <div class="account-orders__list">
+                    <?php echo $orders_output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                </div>
+                <?php if ($orders_count > 3) : ?>
+                    <p class="account-orders__more">
+                        <a class="account-button account-button--ghost" href="<?php echo esc_url($orders_url); ?>">
+                            <?php esc_html_e('Voir tous mes accès', 'chassesautresor-com'); ?>
+                        </a>
+                    </p>
+                <?php endif; ?>
+            <?php else : ?>
+                <p class="account-orders__empty">
+                    <?php esc_html_e('Aucun accès pour le moment.', 'chassesautresor-com'); ?>
+                </p>
+            <?php endif; ?>
+        </section>
+
+        <?php if ($show_notify) : ?>
+            <section class="account-panel account-notify-card" aria-labelledby="account-notify-title">
+                <div class="account-notify-card__row">
+                    <div>
+                        <h2 id="account-notify-title" class="account-panel__title">
+                            <?php esc_html_e('Ouverture des inscriptions', 'chassesautresor-com'); ?>
+                        </h2>
+                        <p class="account-field__hint" id="account-notify-hint">
+                            <?php esc_html_e('Recevoir un e-mail le jour J', 'chassesautresor-com'); ?>
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        class="account-switch"
+                        id="account-notify-switch"
+                        role="switch"
+                        aria-checked="<?php echo $wants_notice ? 'true' : 'false'; ?>"
+                        aria-labelledby="account-notify-title"
+                        aria-describedby="account-notify-hint"
+                    >
+                        <span class="account-switch__thumb" aria-hidden="true"></span>
+                    </button>
+                </div>
+                <p
+                    id="account-notify-status"
+                    class="account-avatar__status"
+                    role="status"
+                    aria-live="polite"
+                ></p>
             </section>
-        </div>
+        <?php endif; ?>
     </div>
-    <?php
-    $logout_url = '';
-    if (function_exists('wc_logout_url')) {
-        $logout_url = wc_logout_url();
-    } elseif (function_exists('wp_logout_url')) {
-        $logout_url = wp_logout_url(home_url('/'));
-    }
-    ?>
-    <?php if ($logout_url !== '') : ?>
-        <p class="account-profile__logout">
-            <a class="account-button account-button--ghost" href="<?php echo esc_url($logout_url); ?>">
-                <?php esc_html_e('Déconnexion', 'chassesautresor-com'); ?>
-            </a>
-        </p>
-    <?php endif; ?>
 </div>
 
 <?php do_action('woocommerce_after_edit_account_form'); ?>

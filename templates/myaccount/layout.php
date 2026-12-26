@@ -40,11 +40,12 @@ get_header();
         $is_account_settings = $is_profile_root
             || is_wc_endpoint_url('edit-account')
             || is_wc_endpoint_url('orders')
+            || is_wc_endpoint_url('view-order')
             || is_wc_endpoint_url('edit-address');
         if ($is_profile_root || is_wc_endpoint_url('edit-account') || is_wc_endpoint_url('edit-address')) {
             $page_title = __('Profil', 'chassesautresor-com');
-        } elseif (is_wc_endpoint_url('orders')) {
-            $page_title = __('Commandes', 'chassesautresor-com');
+        } elseif (is_wc_endpoint_url('orders') || is_wc_endpoint_url('view-order')) {
+            $page_title = __('Mes accès', 'chassesautresor-com');
         } elseif (is_wc_endpoint_url('tentatives')) {
             $page_title = __('Tentatives', 'chassesautresor-com');
         }
