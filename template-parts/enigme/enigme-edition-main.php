@@ -1088,7 +1088,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
           ?>
         </div>
         <?php
-        <?php
         $par_page_participants = 25;
         $GLOBALS['enigme_participants_load_failed'] = false;
         $total_listed = $stats_locked ? 0 : enigme_compter_joueurs_liste((int) $enigme_id);
