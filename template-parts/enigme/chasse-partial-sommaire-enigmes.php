@@ -221,6 +221,20 @@ foreach ($lignes as $ligne) {
     }
 }
 
+$roue = ['cells' => [], 'duplicates' => []];
+if (function_exists('cat_summary_wheel') && function_exists('cat_roue_html')) {
+    $roue = cat_summary_wheel(
+        array_keys($posts_par_id),
+        array_column($lignes, 'trouvee', 'id'),
+        (bool) $est_privilegie
+    );
+}
+$cases_par_id = array_column($roue['cells'], null, 'id');
+$avec_roue = $lignes !== [] && $roue['cells'] !== [];
+if ($avec_roue) {
+    cat_roue_enqueue_script();
+}
+
 $peut_ajouter = function_exists('utilisateur_peut_ajouter_enigme')
     && utilisateur_peut_ajouter_enigme($chasse_id, $utilisateur_id);
 $peut_editer_chasse = function_exists('utilisateur_peut_modifier_post')
@@ -250,7 +264,7 @@ if ($peut_editer_chasse && function_exists('cta_shell_edition_url')) {
     $edition_chasse_url = cta_shell_edition_url('chasse', (int) $chasse_id, 'parametres');
 }
 ?>
-<div class="sommaire-bd">
+<div class="sommaire-bd<?php echo $avec_roue ? ' sommaire-bd--roue' : ''; ?>">
     <?php if ($peut_ajouter || $edition_chasse_url !== '') : ?>
         <div class="sommaire-bd__outils">
             <?php if ($peut_ajouter) : ?>
@@ -309,6 +323,10 @@ if ($peut_editer_chasse && function_exists('cta_shell_edition_url')) {
             ?>
         </p>
     <?php else : ?>
+        <?php if ($avec_roue) : ?>
+            <div class="sommaire-bd__plateau">
+            <?php echo cat_roue_html($roue['cells'], array_column($lignes, null, 'id')); ?>
+        <?php endif; ?>
         <ul
             class="sommaire-bd__liste"
             <?php if ($peut_reordonner) : ?>
@@ -343,6 +361,7 @@ if ($peut_editer_chasse && function_exists('cta_shell_edition_url')) {
                     <?php endif; ?>
                     <div class="sommaire-bd__corps">
                         <a class="sommaire-bd__lien" href="<?php echo esc_url($ligne['url']); ?>">
+                            <?php if (!$avec_roue) : ?>
                             <span class="<?php echo esc_attr($classes_vignette); ?>">
                                 <?php if (
                                     $ligne['image_id'] > 0
@@ -362,7 +381,17 @@ if ($peut_editer_chasse && function_exists('cta_shell_edition_url')) {
                                     <span class="sommaire-bd__case" aria-hidden="true"></span>
                                 <?php endif; ?>
                             </span>
+                            <?php endif; ?>
                             <span class="sommaire-bd__titre"><?php echo esc_html($ligne['titre']); ?></span>
+                            <?php
+                            $case = $cases_par_id[$ligne['id']] ?? [];
+                            if ($avec_roue && isset($case['sign'])) {
+                                foreach (array_keys($case['glyphs']) as $place) {
+                                    echo cat_roue_glyph_icon((int) $ligne['id'], $place);
+                                }
+                                echo cat_roue_icon($case['sign']['path'], 'sommaire-bd__signe', $case['sign']['label']);
+                            }
+                            ?>
                             <span class="sommaire-bd__pointilles" aria-hidden="true"></span>
                             <?php if ($reserve_cout) : ?>
                                 <span class="sommaire-bd__cout">
@@ -434,5 +463,35 @@ if ($peut_editer_chasse && function_exists('cta_shell_edition_url')) {
                 </li>
             <?php endforeach; ?>
         </ul>
+        <?php if ($avec_roue) : ?>
+            </div>
+            <?php if ($est_privilegie) : ?>
+                <p class="sommaire-bd__roue-note">
+                    <?php
+                    esc_html_e(
+                        'Vue organisateur : les joueurs ne voient l’objet et les signes qu’après avoir trouvé l’énigme.',
+                        'chassesautresor-com'
+                    );
+                    if ($roue['duplicates'] !== []) {
+                        echo ' ' . esc_html(sprintf(
+                            /* translators: %s: names of the signs used by several enigmas. */
+                            __('Attention, signe donné à plusieurs énigmes : %s.', 'chassesautresor-com'),
+                            implode(', ', $roue['duplicates'])
+                        ));
+                    }
+                    ?>
+                </p>
+            <?php elseif (array_filter(array_column($roue['cells'], 'glyphs')) !== []) : ?>
+                <p class="sommaire-bd__roue-note">
+                    <?php
+                    esc_html_e(
+                        'Chaque énigme trouvée grave deux signes sur la roue. '
+                            . 'Ils ne se lisent pas encore : gardez-les pour plus tard.',
+                        'chassesautresor-com'
+                    );
+                    ?>
+                </p>
+            <?php endif; ?>
+        <?php endif; ?>
     <?php endif; ?>
 </div>
