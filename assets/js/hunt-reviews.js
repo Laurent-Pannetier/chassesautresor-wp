@@ -558,20 +558,28 @@
     }
   }
 
+  function isPinned(node) {
+    if (!node) {
+      return false;
+    }
+    var position = window.getComputedStyle(node).position;
+    return position === 'sticky' || position === 'fixed';
+  }
+
   function stickyOffset() {
-    var offset = 8;
-    var topbar = document.querySelector('.app-topbar');
-    if (topbar) {
-      offset += topbar.getBoundingClientRect().height;
-    }
+    var gap = 8;
+    var chrome = document.querySelector('.edition-panel-chrome');
     var tabs = document.querySelector('.edition-tabs');
-    if (tabs) {
-      var position = window.getComputedStyle(tabs).position;
-      if (position === 'sticky' || position === 'fixed') {
-        offset += tabs.getBoundingClientRect().height;
-      }
+    var pinned = null;
+    if (isPinned(chrome)) {
+      pinned = chrome;
+    } else if (isPinned(tabs)) {
+      pinned = tabs;
     }
-    return offset;
+    if (!pinned) {
+      return gap;
+    }
+    return Math.max(gap, pinned.getBoundingClientRect().bottom + gap);
   }
 
   function focusPublishedTitle() {
@@ -580,11 +588,12 @@
       return;
     }
     title.setAttribute('tabindex', '-1');
+    var offset = stickyOffset();
+    title.style.scrollMarginTop = offset + 'px';
     if (title.focus) {
       title.focus({ preventScroll: true });
     }
     var rect = title.getBoundingClientRect();
-    var offset = stickyOffset();
     var visible = rect.top >= offset && rect.bottom > offset && rect.top < window.innerHeight;
     if (!visible) {
       var top = window.pageYOffset + rect.top - offset;

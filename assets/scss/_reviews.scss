@@ -217,7 +217,13 @@ html[data-theme="day"] .hunt-review-moderation [aria-hidden="true"] {
 }
 
 #hunt-review-treated-title {
-  scroll-margin-top: calc(var(--shell-topbar-height, 3.5rem) + 5rem);
+  scroll-margin-top: 12.5rem;
+}
+
+@media (max-width: 1023px) {
+  #hunt-review-treated-title {
+    scroll-margin-top: calc(var(--shell-topbar-height, 4.25rem) + 3.5rem);
+  }
 }
 
 .hunt-review-moderation .pager button,
