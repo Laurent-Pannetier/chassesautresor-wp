@@ -31,6 +31,7 @@ function enqueue_script_chasse_edit()
     enqueue_core_edit_scripts([
         'edition-animation-options',
         'chasse-edit',
+        'puzzle-reglages',
         'chasse-stats',
         'table-etiquette',
         'tentatives-toggle',

@@ -832,6 +832,11 @@ function cat_render_single_hunt_home_enigmas(): void
         ]
     );
     echo '</div>';
+    get_template_part(
+        'template-parts/chasse/partials/chasse-partial-puzzle-jeu',
+        null,
+        ['chasse_id' => $huntId]
+    );
     if (function_exists('render_chasse_solutions')) {
         render_chasse_solutions($huntId, $userId);
     }

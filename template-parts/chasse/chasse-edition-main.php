@@ -1412,6 +1412,15 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
               </ul>
             </div>
 
+            <!-- SECTION 3 : Puzzle -->
+            <?php
+            get_template_part(
+                'template-parts/chasse/partials/chasse-partial-puzzle',
+                null,
+                ['chasse_id' => $chasse_id, 'peut_editer' => $peut_editer]
+            );
+            ?>
+
           </div>
         </div>
       </div>
