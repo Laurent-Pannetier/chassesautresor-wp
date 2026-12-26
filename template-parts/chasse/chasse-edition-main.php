@@ -1442,7 +1442,7 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
             'inscrits' => 0,
             'actifs' => 0,
             'visites_chasse' => 0,
-            'visites_site' => 0,
+            'visiteurs_chasse' => 0,
         ];
         if ($stats_locked) {
             $par_page_participants = 25;
@@ -1517,9 +1517,25 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                 <?php endforeach; ?>
             </nav>
           </div>
+          <?php
+          $visitor_notes = [
+              'jour' => __('Chaque visiteur est compté une fois.', 'chassesautresor-com'),
+              'semaine' => __(
+                  'Somme des visiteurs de chaque jour : une personne venue trois jours compte trois fois.',
+                  'chassesautresor-com'
+              ),
+              'total' => __(
+                  'Depuis le 26/12/2026. Somme des visiteurs de chaque jour : une personne venue trois jours compte trois fois.',
+                  'chassesautresor-com'
+              ),
+          ];
+          ?>
           <div
             class="dashboard-grid stats-cards"
             id="chasse-stats"
+            data-visitors-day-note="<?= esc_attr($visitor_notes['jour']); ?>"
+            data-visitors-period-note="<?= esc_attr($visitor_notes['semaine']); ?>"
+            data-visitors-total-note="<?= esc_attr($visitor_notes['total']); ?>"
             data-audience-total-note="<?= esc_attr__('Depuis le 26/12/2026. Sans cookie et sans identifier le visiteur.', 'chassesautresor-com'); ?>"
             data-audience-period-note="<?= esc_attr__('Sans cookie et sans identifier le visiteur.', 'chassesautresor-com'); ?>"
           >
@@ -1560,16 +1576,11 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
             ]);
             get_template_part('template-parts/common/stat-card', null, [
                 'icon'  => 'fa-solid fa-globe',
-                'label' => esc_html__('Pages vues du site', 'chassesautresor-com'),
-                'value' => (int) ($stats_summary['visites_site'] ?? 0),
-                'stat'  => 'visites_site',
+                'label' => esc_html__('Visiteurs uniques de la chasse', 'chassesautresor-com'),
+                'value' => (int) ($stats_summary['visiteurs_chasse'] ?? 0),
+                'stat'  => 'visiteurs_chasse',
                 'class' => $card_class,
-                'note'  => $periode === 'total'
-                    ? esc_html__('Depuis le 26/12/2026. Sans cookie et sans identifier le visiteur.', 'chassesautresor-com')
-                    : esc_html__(
-                        'Pages vues du site pendant la période, sans cookie et sans identifier le visiteur.',
-                        'chassesautresor-com'
-                    ),
+                'note'  => esc_html($visitor_notes[$periode] ?? $visitor_notes['semaine']),
             ]);
             ?>
           </div>

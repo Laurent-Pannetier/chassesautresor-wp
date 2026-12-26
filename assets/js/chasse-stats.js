@@ -9,7 +9,7 @@ function initChasseStats() {
     inscrits: container.querySelector('[data-stat="inscrits"]'),
     actifs: container.querySelector('[data-stat="actifs"] .stat-value'),
     visitesChasse: container.querySelector('[data-stat="visites_chasse"] .stat-value'),
-    visitesSite: container.querySelector('[data-stat="visites_site"] .stat-value'),
+    visiteursChasse: container.querySelector('[data-stat="visiteurs_chasse"] .stat-value'),
   };
   const progressionLink = document.getElementById('chasse-stats-progression');
   const allowedPeriods = ['jour', 'semaine', 'mois', 'total'];
@@ -55,17 +55,26 @@ function initChasseStats() {
     if (cards.visitesChasse && typeof stats.visites_chasse !== 'undefined') {
       cards.visitesChasse.textContent = stats.visites_chasse;
     }
-    if (cards.visitesSite && typeof stats.visites_site !== 'undefined') {
-      cards.visitesSite.textContent = stats.visites_site;
+    if (cards.visiteursChasse && typeof stats.visiteurs_chasse !== 'undefined') {
+      cards.visiteursChasse.textContent = stats.visiteurs_chasse;
     }
     const note = periode === 'total'
       ? container.dataset.audienceTotalNote
       : container.dataset.audiencePeriodNote;
     if (note) {
-      container.querySelectorAll('[data-stat="visites_chasse"] .stat-note, [data-stat="visites_site"] .stat-note')
+      container.querySelectorAll('[data-stat="visites_chasse"] .stat-note')
         .forEach((item) => {
           item.textContent = note;
         });
+    }
+    const visitorNotes = {
+      jour: container.dataset.visitorsDayNote,
+      total: container.dataset.visitorsTotalNote,
+    };
+    const visitorNote = visitorNotes[periode] || container.dataset.visitorsPeriodNote;
+    const visitorNoteItem = container.querySelector('[data-stat="visiteurs_chasse"] .stat-note');
+    if (visitorNote && visitorNoteItem) {
+      visitorNoteItem.textContent = visitorNote;
     }
   }
 
