@@ -39,6 +39,8 @@ $donnees = [
     'token' => $puzzle_vue['token'],
     'state' => $puzzle_vue['state'],
     'pieces' => $puzzle_vue['pieces'],
+    'emblem' => $puzzle_vue['emblem'] ?? '',
+    'places' => $puzzle_vue['places'],
     'sources' => array_map(static fn (array $source): array => ['pieces' => $source['pieces']], $sources),
     'text' => [
         'save' => __('Sauvegarder', 'chassesautresor-com'),
@@ -184,7 +186,7 @@ wp_enqueue_script(
                     <?php esc_html_e('Tout retirer', 'chassesautresor-com'); ?>
                 </button>
                 <button type="button" data-puzzle-melanger>
-                    <?php esc_html_e('Remettre au tiroir', 'chassesautresor-com'); ?>
+                    <?php esc_html_e('Tout mélanger', 'chassesautresor-com'); ?>
                 </button>
                 <button type="button" data-puzzle-assembler>
                     <?php esc_html_e('Assembler', 'chassesautresor-com'); ?>
@@ -194,8 +196,10 @@ wp_enqueue_script(
                 </button>
             </div>
             <div class="puzzle__carte" data-puzzle-carte hidden>
-                <?php foreach ($puzzle_vue['pieces'] as $piece) : ?>
-                    <?php $rang = $proprietaires[$piece['id']] ?? 0; ?>
+                <?php $places = $puzzle_vue['places']; ?>
+                <?php asort($places); ?>
+                <?php foreach (array_keys($places) as $piece_id) : ?>
+                    <?php $rang = $proprietaires[$piece_id] ?? 0; ?>
                     <span style="--teinte: <?= esc_attr($teinte($rang)); ?>">
                         <?= esc_html((string) ($rang + 1)); ?>
                     </span>

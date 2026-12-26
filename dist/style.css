@@ -14392,7 +14392,7 @@ html[data-theme=day] .sommaire-bd__glyphe {
 .puzzle__jeu canvas {
   display: block;
   width: 100%;
-  aspect-ratio: 1068/1168;
+  aspect-ratio: 1208/1511;
   touch-action: pan-y;
 }
 .puzzle__jeu button {
