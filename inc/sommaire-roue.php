@@ -231,10 +231,9 @@ function cat_roue_html(array $cells, array $rows): string
             . '<path class="roue__contour" d="' . $outline . '"/></a>';
     }
 
-    if ($solved === 0) {
-        $title = __('À vous', 'chassesautresor-com');
-        $note = __('La roue s’éclaire à chaque énigme trouvée.', 'chassesautresor-com');
-    } else {
+    // Nothing found yet: no hint, players discover how the wheel works.
+    $summary = '';
+    if ($solved > 0) {
         $title = sprintf(
             /* translators: %d: number of solved enigmas. */
             _n('%d trouvée', '%d trouvées', $solved, 'chassesautresor-com'),
@@ -243,6 +242,8 @@ function cat_roue_html(array $cells, array $rows): string
         $note = $solved === $count
             ? __('La roue est complète.', 'chassesautresor-com')
             : '';
+        $summary = '<p class="roue__bilan"><strong>' . esc_html($title) . '</strong>'
+            . ($note !== '' ? '<span>' . esc_html($note) . '</span>' : '') . '</p>';
     }
 
     $image = static function (string $name): string {
@@ -282,8 +283,7 @@ function cat_roue_html(array $cells, array $rows): string
         . '<strong data-roue-titre></strong>'
         . '<span data-roue-etat></span><span class="roue__ouvrir" data-roue-ouvrir hidden>'
         . esc_html__('Ouvrir', 'chassesautresor-com') . '</span></p></div></div>'
-        . '<p class="roue__bilan"><strong>' . esc_html($title) . '</strong>'
-        . ($note !== '' ? '<span>' . esc_html($note) . '</span>' : '') . '</p></div>';
+        . $summary . '</div>';
 }
 
 /**
