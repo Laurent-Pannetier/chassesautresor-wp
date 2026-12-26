@@ -4,9 +4,13 @@
     return;
   }
 
-  const applyView = (card, toggle, status, help, badgeLabel, icon, labelOff, labelOn, view) => {
-    toggle.checked = !!view.checked;
-    toggle.disabled = !!view.disabled;
+  const applyView = (card, button, status, help, badgeLabel, icon, view) => {
+    const active = !!view.checked;
+    button.disabled = !!view.disabled;
+    button.dataset.activate = active ? '0' : '1';
+    button.textContent = active
+      ? (config.reopenLabel || 'Rouvrir pour modifier')
+      : (config.activateLabel || 'Activer la chasse');
     card.setAttribute('data-state', view.state || '');
 
     if (status) {
@@ -31,18 +35,8 @@
       const nextIcon = view.badge_icon || 'fa-pen';
       icon.className = 'fas ' + nextIcon;
     }
-
-    const actionable = !view.disabled;
-    if (labelOff) {
-      labelOff.classList.toggle('is-action', actionable && !!view.checked);
-    }
-    if (labelOn) {
-      labelOn.classList.toggle('is-action', actionable && !view.checked);
-    }
   };
 
-  // Les champs, stats, QR et le menu sont rendus côté serveur selon l'état.
-  // Un rechargement les remet à jour sans laisser l'éditeur à moitié initialisé.
   const refreshHuntEditionScreen = () => {
     if (!document.querySelector('.edition-panel-chasse')) {
       return;
@@ -84,38 +78,29 @@
       }
       card.dataset.lifecycleBound = '1';
 
-      const toggle = card.querySelector('[data-hunt-lifecycle-toggle]');
+      const button = card.querySelector('[data-hunt-lifecycle-action]');
       const status = card.querySelector('[data-hunt-lifecycle-status]');
       const help = card.querySelector('[data-hunt-lifecycle-help]');
       const badgeLabel = card.querySelector('[data-hunt-lifecycle-badge-label]');
       const icon = card.querySelector('[data-hunt-lifecycle-icon]');
-      const labelOff = card.querySelector('[data-hunt-lifecycle-label-off]');
-      const labelOn = card.querySelector('[data-hunt-lifecycle-label-on]');
-      if (!toggle) {
+      if (!button) {
         return;
       }
 
-      toggle.addEventListener('change', () => {
+      button.addEventListener('click', () => {
         const huntId = card.getAttribute('data-hunt-id');
-        const activate = toggle.checked ? '1' : '0';
-        const previous = !toggle.checked;
-        if (
-          !toggle.checked
-          && card.getAttribute('data-state') === 'active'
-          && config.reopenWarning
-          && !window.confirm(config.reopenWarning)
-        ) {
-          toggle.checked = true;
+        const activate = button.dataset.activate === '1' ? '1' : '0';
+        const warning = activate === '1' ? config.activateWarning : config.reopenWarning;
+        if (warning && !window.confirm(warning)) {
           return;
         }
         const nonce = config.nonces && config.nonces[huntId] ? config.nonces[huntId] : '';
         if (!nonce) {
-          toggle.checked = previous;
           window.alert(config.errorMessage);
           return;
         }
 
-        toggle.disabled = true;
+        button.disabled = true;
         const body = new URLSearchParams({
           action: 'cta_toggle_hunt_lifecycle',
           nonce,
@@ -134,14 +119,13 @@
           .then((payload) => {
             const view = payload && payload.data && payload.data.view ? payload.data.view : null;
             if (!payload.success || !view) {
-              toggle.checked = previous;
-              toggle.disabled = false;
+              button.disabled = false;
               window.alert(
                 (payload && payload.data && payload.data.message) || config.errorMessage
               );
               return;
             }
-            applyView(card, toggle, status, help, badgeLabel, icon, labelOff, labelOn, view);
+            applyView(card, button, status, help, badgeLabel, icon, view);
             if (
               Object.prototype.hasOwnProperty.call(view, 'can_add_riddle')
               && typeof window.ctaSyncAddRiddleAvailability === 'function'
@@ -155,8 +139,7 @@
             refreshHuntEditionScreen();
           })
           .catch(() => {
-            toggle.checked = previous;
-            toggle.disabled = false;
+            button.disabled = false;
             window.alert(config.errorMessage);
           });
       });

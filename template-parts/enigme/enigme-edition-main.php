@@ -97,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
           </h1>
         </div>
       </div>
-      <div class="edition-tabs">
+      <div class="edition-tabs" role="tablist" aria-label="<?= esc_attr__('Onglets de l’énigme', 'chassesautresor-com'); ?>">
         <button <?= cta_shell_edition_tab_button_attr('enigme', 'enigme-tab-param'); ?>>
           <?= esc_html__('Paramètres', 'chassesautresor-com'); ?>
         </button>
@@ -122,6 +122,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
         <h2><i class="fa-solid fa-sliders"></i> <?= esc_html__('Paramètres', 'chassesautresor-com'); ?></h2>
       </div>
       <div class="edition-panel-body">
+        <?php if (!$peut_editer && $chasse_id && function_exists('cat_hunt_settings_lock_message')) : ?>
+          <p class="edition-lock-notice"><?= esc_html(cat_hunt_settings_lock_message((int) $chasse_id)); ?></p>
+        <?php endif; ?>
         <div class="edition-panel-section edition-panel-section-ligne">
           <div class="section-content">
             <div class="resume-blocs-grid">
@@ -490,6 +493,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
 
             <?php
             $est_dedale = (string) get_post_meta($enigme_id, 'enigme_livre', true) === 'dedale';
+            if ($peut_editer || $est_dedale) {
             get_template_part(
                 'template-parts/common/edition-row',
                 null,
@@ -516,6 +520,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
                     },
                 ]
             );
+            }
             ?>
 
             <?php
@@ -582,6 +587,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
                                 'template-parts/common/help-icon',
                                 null,
                                 [
+                                    'aria_label' => __('Aide sur la réponse automatique', 'chassesautresor-com'),
                                     'title'   => __('Mode de réponse automatique', 'chassesautresor-com'),
                                     'message' => __('Choisissez le même type de widget que pour les étapes intermédiaires. Le joueur devra résoudre ce défi pour valider l’énigme.', 'chassesautresor-com'),
                                     'variant' => 'info',
@@ -821,7 +827,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
                         <div class="champ-mode-options">
                             <span class="toggle-option"><?= esc_html__('Gratuit', 'chassesautresor-com'); ?></span>
                             <label class="switch-control">
-                                <input type="checkbox" id="enigme-cout-toggle" <?= $is_payant ? 'checked' : ''; ?> <?= $peut_editer ? '' : 'disabled'; ?>>
+                                <input type="checkbox" id="enigme-cout-toggle" aria-label="<?= esc_attr__('Rendre la tentative payante', 'chassesautresor-com'); ?>" <?= $is_payant ? 'checked' : ''; ?> <?= $peut_editer ? '' : 'disabled'; ?>>
                                 <span class="switch-slider"></span>
                             </label>
                             <span class="toggle-option"><?= esc_html__('Points', 'chassesautresor-com'); ?></span>
@@ -898,7 +904,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
                         </div>
 
                         <div id="champ-enigme-date" class="champ-enigme champ-date<?= $condition === 'date_programmee' ? '' : ' cache'; ?><?= $peut_editer ? '' : ' champ-desactive'; ?>" data-champ="enigme_acces_date" data-cpt="enigme" data-post-id="<?= esc_attr($enigme_id); ?>" data-no-edit="1">
-                            <input type="datetime-local" id="enigme-date-deblocage" name="enigme-date-deblocage" value="<?= esc_attr($date_deblocage); ?>" data-previous="<?= esc_attr($date_deblocage); ?>" class="champ-inline-date champ-date-edit" <?= $peut_editer ? '' : 'disabled'; ?> />
+                            <input type="datetime-local" id="enigme-date-deblocage" name="enigme-date-deblocage" aria-label="<?= esc_attr__('Date de déblocage', 'chassesautresor-com'); ?>" value="<?= esc_attr($date_deblocage); ?>" data-previous="<?= esc_attr($date_deblocage); ?>" class="champ-inline-date champ-date-edit" <?= $peut_editer ? '' : 'disabled'; ?> />
                             <span class="champ-status"></span>
                             <div class="champ-feedback champ-date-feedback" style="display:none;"></div>
                         </div>

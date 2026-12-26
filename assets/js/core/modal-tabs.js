@@ -16,8 +16,12 @@
   function activateTab(container, buttons, button, syncUrl) {
     const target = button.dataset.target;
     if (!target || button.style.display === 'none') return;
-    buttons.forEach((item) => item.classList.remove('active'));
-    button.classList.add('active');
+    buttons.forEach((item) => {
+      const selected = item === button;
+      item.classList.toggle('active', selected);
+      item.setAttribute('aria-selected', selected ? 'true' : 'false');
+      item.tabIndex = selected ? 0 : -1;
+    });
     container.querySelectorAll('.edition-tab-content').forEach((content) => {
       const selected = content.id === target;
       content.style.display = selected ? '' : 'none';
@@ -41,6 +45,25 @@
       buttons.forEach((button) => {
         button.addEventListener('click', () => {
           activateTab(container, buttons, button, true);
+        });
+        button.addEventListener('keydown', (event) => {
+          const visible = buttons.filter((item) => item.style.display !== 'none');
+          const index = visible.indexOf(button);
+          if (index < 0) return;
+          let next = -1;
+          if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+            next = (index + 1) % visible.length;
+          } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+            next = (index - 1 + visible.length) % visible.length;
+          } else if (event.key === 'Home') {
+            next = 0;
+          } else if (event.key === 'End') {
+            next = visible.length - 1;
+          }
+          if (next < 0) return;
+          event.preventDefault();
+          visible[next].focus();
+          activateTab(container, buttons, visible[next], true);
         });
       });
 

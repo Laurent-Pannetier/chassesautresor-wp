@@ -25,6 +25,12 @@ $infos_chasse = $args['infos_chasse'] ?? preparer_infos_affichage_chasse($chasse
 
 $enigme_ids = recuperer_ids_enigmes_pour_chasse($chasse_id);
 $nombre_enigmes = count($enigme_ids);
+$nombre_joueurs = 0;
+if (class_exists(\ChassesAuTresor\Core\Progress\HuntEngagementRepository::class)) {
+    global $wpdb;
+    $nombre_joueurs = (new \ChassesAuTresor\Core\Progress\HuntEngagementRepository($wpdb))
+        ->countByHunt((int) $chasse_id);
+}
 
 $image_id   = $infos_chasse['image_id'] ?? null;
 $image_url  = $image_id ? wp_get_attachment_image_src($image_id, 'thumbnail')[0] : null;
@@ -154,7 +160,7 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
             ?>
         </div>
     </div>
-        <div class="edition-tabs">
+        <div class="edition-tabs" role="tablist" aria-label="<?= esc_attr__('Onglets de la chasse', 'chassesautresor-com'); ?>">
           <button <?= cta_shell_edition_tab_button_attr('chasse', 'chasse-tab-param'); ?>>
             <?= esc_html__('Paramètres', 'chassesautresor-com'); ?>
           </button>
@@ -181,6 +187,9 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
         <h2><i class="fa-solid fa-sliders"></i> <?= esc_html__('Paramètres', 'chassesautresor-com'); ?></h2>
       </div>
       <div class="edition-panel-body">
+      <?php if (!$peut_editer && function_exists('cat_hunt_settings_lock_message')) : ?>
+        <p class="edition-lock-notice"><?= esc_html(cat_hunt_settings_lock_message((int) $chasse_id)); ?></p>
+      <?php endif; ?>
 
       <div class="edition-panel-section edition-panel-section-ligne">
         <div class="section-content">
@@ -1186,17 +1195,18 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                         'content'  => function () use ($date_debut_iso, $peut_editer, $debut_differe) {
                             ?>
                             <div class="champ-mode-options">
-                                <span class="toggle-option"><?= esc_html__('Now', 'chassesautresor-com'); ?></span>
+                                <span class="toggle-option"><?= esc_html__('Maintenant', 'chassesautresor-com'); ?></span>
                                 <label class="switch-control">
                                     <input
                                         id="date-debut-differee"
                                         type="checkbox"
+                                        aria-label="<?= esc_attr__('Choisir une autre date de début', 'chassesautresor-com'); ?>"
                                         <?= $debut_differe ? 'checked' : ''; ?>
                                         <?= $peut_editer ? '' : 'disabled'; ?>
                                     >
                                     <span class="switch-slider"></span>
                                 </label>
-                                <span class="toggle-option"><?= esc_html__('Other date', 'chassesautresor-com'); ?></span>
+                                <span class="toggle-option"><?= esc_html__('Autre date', 'chassesautresor-com'); ?></span>
                                 <div class="date-debut-actions" style="<?= $debut_differe ? '' : 'display:none;'; ?>">
                                     <input type="datetime-local"
                                         id="chasse-date-debut"
@@ -1239,6 +1249,7 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                                         id="date-fin-limitee"
                                         name="date-fin-limitee"
                                         data-champ="chasse_infos_duree_illimitee"
+                                        aria-label="<?= esc_attr__('Limiter la date de fin', 'chassesautresor-com'); ?>"
                                         <?= $illimitee ? '' : 'checked'; ?> <?= $peut_editer ? '' : 'disabled'; ?>>
                                     <span class="switch-slider"></span>
                                 </label>
@@ -1300,6 +1311,7 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                                     <input type="checkbox"
                                         id="cout-payant"
                                         name="cout-payant"
+                                        aria-label="<?= esc_attr__('Rendre l’accès payant', 'chassesautresor-com'); ?>"
                                         <?= ((int) $cout > 0) ? 'checked' : ''; ?> <?= $peut_editer_cout ? '' : 'disabled'; ?>>
                                     <span class="switch-slider"></span>
                                 </label>
@@ -1344,7 +1356,7 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                     ],
                     [
                         'field' => 'chasse_archive',
-                        'label' => __('Archive', 'chassesautresor-com'),
+                        'label' => __('Archivée', 'chassesautresor-com'),
                         'hint' => __(
                             'Retirée de l’accueil du site, encore joignable par adresse.',
                             'chassesautresor-com'
@@ -1383,6 +1395,7 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                                 <div class="champ-mode-options">
                                     <label class="switch-control">
                                         <input type="checkbox"
+                                            aria-label="<?= esc_attr($switch['label']); ?>"
                                             <?= $switch['checked'] ? 'checked' : ''; ?>
                                             <?= $switch_disabled ? 'disabled' : ''; ?>>
                                         <span class="switch-slider"></span>
@@ -1504,7 +1517,12 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                 <?php endforeach; ?>
             </nav>
           </div>
-          <div class="dashboard-grid stats-cards" id="chasse-stats">
+          <div
+            class="dashboard-grid stats-cards"
+            id="chasse-stats"
+            data-audience-total-note="<?= esc_attr__('Depuis le 26/12/2026. Sans cookie et sans identifier le visiteur.', 'chassesautresor-com'); ?>"
+            data-audience-period-note="<?= esc_attr__('Sans cookie et sans identifier le visiteur.', 'chassesautresor-com'); ?>"
+          >
             <?php
             $card_class = $stats_locked ? 'disabled' : '';
             get_template_part('template-parts/common/stat-card', null, [
@@ -1529,28 +1547,39 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
             ]);
             get_template_part('template-parts/common/stat-card', null, [
                 'icon'  => 'fa-solid fa-eye',
-                'label' => esc_html__('Visites de la chasse', 'chassesautresor-com'),
+                'label' => esc_html__('Pages vues de la chasse', 'chassesautresor-com'),
                 'value' => (int) ($stats_summary['visites_chasse'] ?? 0),
                 'stat'  => 'visites_chasse',
                 'class' => $card_class,
-                'note'  => esc_html__(
-                    'Pages vues de la chasse et de ses énigmes, sans cookie et sans identifier le visiteur.',
-                    'chassesautresor-com'
-                ),
+                'note'  => $periode === 'total'
+                    ? esc_html__('Depuis le 26/12/2026. Sans cookie et sans identifier le visiteur.', 'chassesautresor-com')
+                    : esc_html__(
+                        'Pages vues de la chasse et de ses énigmes, sans cookie et sans identifier le visiteur.',
+                        'chassesautresor-com'
+                    ),
             ]);
             get_template_part('template-parts/common/stat-card', null, [
                 'icon'  => 'fa-solid fa-globe',
-                'label' => esc_html__('Visites du site', 'chassesautresor-com'),
+                'label' => esc_html__('Pages vues du site', 'chassesautresor-com'),
                 'value' => (int) ($stats_summary['visites_site'] ?? 0),
                 'stat'  => 'visites_site',
                 'class' => $card_class,
-                'note'  => esc_html__(
-                    'Pages vues du site pendant la période, sans cookie et sans identifier le visiteur.',
-                    'chassesautresor-com'
-                ),
+                'note'  => $periode === 'total'
+                    ? esc_html__('Depuis le 26/12/2026. Sans cookie et sans identifier le visiteur.', 'chassesautresor-com')
+                    : esc_html__(
+                        'Pages vues du site pendant la période, sans cookie et sans identifier le visiteur.',
+                        'chassesautresor-com'
+                    ),
             ]);
             ?>
           </div>
+          <?php if (current_user_can('manage_options')) : ?>
+            <p class="audience-reset">
+              <button type="button" class="bouton-secondaire" id="audience-reset">
+                <?php esc_html_e('Remettre les compteurs à zéro', 'chassesautresor-com'); ?>
+              </button>
+            </p>
+          <?php endif; ?>
           <?php if ($stats_locked) : ?>
             <p class="edition-placeholder" style="text-align:center;">
               <?php esc_html_e('Les statistiques seront disponibles une fois la chasse activée.', 'chassesautresor-com'); ?>
@@ -1660,26 +1689,18 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
     ?>
 
       <div class="edition-panel-footer">
-        <?php if ($peut_supprimer_chasse) : ?>
+        <?php if ($peut_supprimer_chasse || current_user_can('administrator')) : ?>
           <button
             type="button"
             id="bouton-supprimer-chasse"
             class="bouton-secondaire"
             data-chasse-id="<?= esc_attr($chasse_id); ?>"
-            data-enigmes-count="<?= esc_attr($nombre_enigmes); ?>"
+            data-chasse-nom="<?= esc_attr(html_entity_decode((string) $titre, ENT_QUOTES, 'UTF-8')); ?>"
+            data-enigmes-count="<?= esc_attr((string) $nombre_enigmes); ?>"
+            data-joueurs-count="<?= esc_attr((string) $nombre_joueurs); ?>"
           >
             <?= esc_html__('Supprimer la chasse', 'chassesautresor-com'); ?>
           </button>
-        <?php endif; ?>
-        <?php if (current_user_can('administrator')) : ?>
-          <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="admin-validation-actions form-traitement-validation-chasse">
-            <?php wp_nonce_field('validation_admin_' . $chasse_id, 'validation_admin_nonce'); ?>
-            <input type="hidden" name="action" value="traiter_validation_chasse">
-            <input type="hidden" name="chasse_id" value="<?php echo esc_attr($chasse_id); ?>">
-            <button type="submit" name="validation_admin_action" value="supprimer" class="bouton-secondaire btn-danger" onclick="return confirm('<?php echo esc_js(__('Supprimer cette chasse&nbsp;?', 'chassesautresor-com')); ?>');">
-              <i class="fa-solid fa-trash"></i> <?php echo esc_html__('Supprimer', 'chassesautresor-com'); ?>
-            </button>
-          </form>
         <?php endif; ?>
       </div>
   </section>

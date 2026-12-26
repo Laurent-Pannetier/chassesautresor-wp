@@ -47,6 +47,9 @@
   padding: var(--space-md);
   border: 1px solid var(--color-editor-border);
   border-radius: 8px;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .riddle-steps-editor__header,
@@ -81,6 +84,9 @@
   border-radius: 6px;
   background: var(--shell-surface-2);
   color: var(--shell-text);
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .riddle-step-card.is-dragging {
@@ -137,7 +143,9 @@
 
 .riddle-step-card__content {
   display: grid;
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .riddle-step-card__actions {
@@ -478,16 +486,32 @@ li.edition-row {
 }
 
 .edition-row-label {
-  min-width: var(--editor-label-width);
+  flex: 0 0 var(--editor-label-width);
+  width: var(--editor-label-width);
+  max-width: var(--editor-label-width);
+  min-width: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-xs);
 }
 
+.edition-row-label label {
+  min-width: 0;
+  white-space: normal;
+}
+
+li.edition-row[data-no-icon="1"] > .edition-row-label {
+  padding-left: calc(var(--editor-icon-width) + var(--space-xs));
+  box-sizing: border-box;
+}
+
 @media not all and (--bp-tablet) {
-  .edition-row-label {
-    min-width: unset;
-    width: var(--editor-label-width);
+  .edition-row-label,
+  li.edition-row[data-no-icon="1"] > .edition-row-label {
+    flex-basis: auto;
+    width: 100%;
+    max-width: 100%;
+    padding-left: 0;
   }
 }
 
@@ -602,20 +626,38 @@ ul.resume-infos > li.edition-optional-fold {
 @media not all and (--bp-mobile) {
   li.edition-row {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
   }
 
   li.edition-row .edition-row-label,
   li.edition-row .edition-row-content {
     width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    padding-left: 0;
+    text-align: left;
   }
+}
+
+body.shell-edition .edition-panel li.champ-chasse.champ-img,
+body.shell-edition .edition-panel li.champ-enigme {
+  width: 100%;
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.edition-panel-header + .edition-panel-body .resume-bloc > h3:first-child {
+  margin-top: var(--space-md);
 }
 
 .resume-blocs-grid > .resume-bloc + .resume-bloc {
   margin-top: var(--space-xl);
 }
 
-.cache {
+.cache,
+.edition-row.cache,
+li.edition-row.cache {
   display: none;
 }
 
@@ -908,6 +950,8 @@ section.enigme-wrapper {
   font-size: 0.78rem;
   font-weight: 400;
   line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .media-modal.wp-core-ui button.media-modal-close:hover {
@@ -1168,7 +1212,7 @@ body .header-img-modifiable .icone-modif {
 body[class*="edition-active"] .champ-modifier:not(.bouton-cta) {
   background: none;
   border: none;
-  color: var(--color-editor-accent);
+  color: var(--shell-accent-ink, var(--color-editor-accent));
   font-size: 0.85rem;
   padding: 0;
   cursor: pointer;
@@ -1433,15 +1477,15 @@ html:not([data-theme="day"]) body.shell-edition .edition-panel .dashboard-card .
 }
 
 body.shell-edition .edition-panel .champ-mode-options.segmented-control {
-  width: max-content;
+  width: 100%;
   max-width: 100%;
   flex-wrap: wrap;
   gap: 0.15rem;
   padding: 0.2rem;
   border: 1px solid var(--shell-border);
-  border-radius: 999px;
+  border-radius: 0.75rem;
   background: var(--shell-bg);
-  overflow: hidden;
+  overflow: visible;
 }
 
 body.shell-edition .edition-panel .champ-mode-options.segmented-control input[type="radio"] {
@@ -1457,15 +1501,16 @@ body.shell-edition .edition-panel .champ-mode-options.segmented-control input[ty
 }
 
 body.shell-edition .edition-panel .champ-mode-options.segmented-control label {
-  flex: 0 0 auto;
+  flex: 1 1 auto;
   border-right: 0;
-  border-radius: 999px;
-  padding: 0.35rem 0.85rem;
+  border-radius: 0.6rem;
+  padding: 0.35rem 0.7rem;
   background: transparent;
-  color: var(--shell-muted);
+  color: var(--shell-text);
   font-size: 0.875rem;
   line-height: 1.2;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
 }
 
 body.shell-edition .edition-panel .champ-mode-options.segmented-control input[type="radio"]:checked + label {
@@ -1474,7 +1519,14 @@ body.shell-edition .edition-panel .champ-mode-options.segmented-control input[ty
 }
 
 body.shell-edition .edition-panel .champ-mode-options.segmented-control input[type="radio"]:disabled + label {
-  opacity: 0.45;
+  opacity: 1;
+  color: var(--shell-muted);
+}
+
+body.shell-edition .edition-panel .champ-mode-options.segmented-control input[type="radio"]:checked:disabled + label {
+  background: var(--shell-accent);
+  color: var(--shell-accent-text);
+  opacity: 1;
 }
 
 body.shell-edition .edition-panel .help-icon--aide,
@@ -1981,6 +2033,15 @@ body.shell-edition #champ-recompense-image-preview[hidden] {
   box-sizing: border-box;
 }
 
+.edition-lock-notice {
+  margin: 0 0 var(--space-md);
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-editor-border);
+  border-radius: 0.5rem;
+  color: var(--color-editor-text, inherit);
+  line-height: 1.45;
+}
+
 .edition-panel-section {
   display: flex;
   flex-direction: column;
@@ -2210,7 +2271,8 @@ li.ligne-logo .champ-modifier {
 .recompense-valeur__label,
 .recompense-valeur__devise {
   font-size: 0.75em;
-  opacity: 0.8;
+  opacity: 1;
+  color: var(--shell-text, var(--color-editor-text));
 }
 
 .recompense-valeur__label {
@@ -3014,8 +3076,15 @@ body.shell-edition .edition-tab.active:focus-visible {
 }
 
 .champ-mode-options.segmented-control input[type="radio"]:disabled + label {
-  opacity: 0.5;
+  opacity: 1;
   cursor: not-allowed;
+  color: var(--color-editor-text);
+}
+
+.champ-mode-options.segmented-control input[type="radio"]:checked:disabled + label {
+  background: var(--color-editor-accent);
+  color: var(--color-editor-background);
+  opacity: 1;
 }
 
 .champ-mode-fin label {
@@ -3660,10 +3729,18 @@ html[data-theme="day"] .edition-animation .stats-table thead th {
 .edition-animation-section__header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.edition-animation .edition-animation-section.progression-table-card,
+.edition-animation .hunt-review-moderation.progression-table-card {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--shell-border);
+  border-radius: 0.75rem;
+  background: var(--shell-surface);
 }
 
 .edition-animation-section__header h3 {

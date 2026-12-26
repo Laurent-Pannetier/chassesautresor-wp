@@ -58,6 +58,15 @@ function initChasseStats() {
     if (cards.visitesSite && typeof stats.visites_site !== 'undefined') {
       cards.visitesSite.textContent = stats.visites_site;
     }
+    const note = periode === 'total'
+      ? container.dataset.audienceTotalNote
+      : container.dataset.audiencePeriodNote;
+    if (note) {
+      container.querySelectorAll('[data-stat="visites_chasse"] .stat-note, [data-stat="visites_site"] .stat-note')
+        .forEach((item) => {
+          item.textContent = note;
+        });
+    }
   }
 
   function periodFromPage() {
@@ -303,6 +312,36 @@ function initChasseStats() {
         }, 250);
       });
     }
+  }
+
+  const resetButton = document.getElementById('audience-reset');
+  if (resetButton && window.ChasseStats && ChasseStats.resetNonce) {
+    resetButton.addEventListener('click', () => {
+      if (!window.confirm(ChasseStats.resetConfirm || '')) {
+        return;
+      }
+      const body = new URLSearchParams({
+        action: 'cat_audience_reset',
+        nonce: ChasseStats.resetNonce,
+      });
+      fetch(ChasseStats.ajaxUrl, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString(),
+      })
+        .then((response) => response.json())
+        .then((payload) => {
+          if (payload && payload.success) {
+            window.location.reload();
+            return;
+          }
+          setStatus('error');
+        })
+        .catch(() => {
+          setStatus('error');
+        });
+    });
   }
 
   if (refreshButton) {

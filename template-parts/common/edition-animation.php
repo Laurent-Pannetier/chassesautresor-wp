@@ -489,7 +489,7 @@ if ($objet_type !== 'organisateur') {
     ?>
 
     <?php if ($objet_type === 'chasse') : ?>
-      <section class="edition-animation-section">
+      <section class="edition-animation-section progression-table-card">
         <div class="champ-chasse champ-liens edition-animation-links"
           data-champ="chasse_principale_liens"
           data-cpt="chasse"
@@ -636,7 +636,7 @@ if ($objet_type !== 'organisateur') {
           && $mode_fin !== 'manuelle'
           && !$gagnant_annonce;
       ?>
-      <section class="edition-animation-section">
+      <section class="edition-animation-section progression-table-card">
         <div class="champ-chasse carte-arret-chasse edition-animation-winner" style="<?= $masquer_carte_gagnant ? 'display:none;' : ''; ?>">
           <h3><?= esc_html__('Gagnant', 'chassesautresor-com'); ?></h3>
           <div class="stat-value fin-chasse-actions">

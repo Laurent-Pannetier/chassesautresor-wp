@@ -93,12 +93,17 @@ function cta_shell_edition_tab_is_active(string $type, string $panelId): bool
  */
 function cta_shell_edition_tab_button_attr(string $type, string $panelId): string
 {
+    $active = cta_shell_edition_tab_is_active($type, $panelId);
     $class = 'edition-tab';
-    if (cta_shell_edition_tab_is_active($type, $panelId)) {
+    if ($active) {
         $class .= ' active';
     }
 
-    return 'class="' . esc_attr($class) . '" data-target="' . esc_attr($panelId) . '"';
+    return 'class="' . esc_attr($class) . '" data-target="' . esc_attr($panelId) . '"'
+        . ' role="tab" id="' . esc_attr($panelId . '-tab') . '"'
+        . ' aria-controls="' . esc_attr($panelId) . '"'
+        . ' aria-selected="' . ($active ? 'true' : 'false') . '"'
+        . ' tabindex="' . ($active ? '0' : '-1') . '"';
 }
 
 /**
@@ -108,7 +113,8 @@ function cta_shell_edition_tab_panel_attr(string $type, string $panelId): string
 {
     $active = cta_shell_edition_tab_is_active($type, $panelId);
     $class = 'edition-tab-content' . ($active ? ' active' : '');
-    $html = 'id="' . esc_attr($panelId) . '" class="' . esc_attr($class) . '"';
+    $html = 'id="' . esc_attr($panelId) . '" class="' . esc_attr($class) . '"'
+        . ' role="tabpanel" aria-labelledby="' . esc_attr($panelId . '-tab') . '"';
     if (!$active) {
         $html .= ' style="display:none;"';
     }

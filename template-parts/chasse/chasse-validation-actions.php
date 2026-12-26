@@ -23,7 +23,11 @@ $titre_bloc = $org_status === 'pending'
       <button type="submit" name="validation_admin_action" value="valider" class="bouton-cta">✅ Valider la chasse</button>
       <button type="submit" name="validation_admin_action" value="correction" class="bouton-tertiaire btn-correction">✍️ Correction</button>
       <button type="submit" name="validation_admin_action" value="bannir" class="btn-danger">❌ Bannir</button>
-      <button type="submit" name="validation_admin_action" value="supprimer" class="btn-danger" onclick="return confirm('Supprimer cette chasse ?');">🗑️ Supprimer</button>
+      <label>
+        <?php esc_html_e('Saisissez le nom de la chasse pour la supprimer', 'chassesautresor-com'); ?>
+        <input type="text" name="chasse_nom" autocomplete="off">
+      </label>
+      <button type="submit" name="validation_admin_action" value="supprimer" class="btn-danger">🗑️ Supprimer</button>
     </div>
   </form>
 </section>

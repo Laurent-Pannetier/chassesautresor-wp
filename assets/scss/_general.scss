@@ -437,8 +437,6 @@ button.participant-hints {
 
 @media not all and (--bp-tablet) {
 
-  .indices-table th:first-child,
-  .indices-table td:first-child,
   .solutions-table th:first-child,
   .solutions-table td:first-child {
     display: none;
@@ -629,7 +627,11 @@ body .w-175 {
     width:175px;
 }
 span.champ-obligatoire {
-    color: var(--color-secondary);
+    color: #8a3b12;
+}
+
+html:not([data-theme="day"]) span.champ-obligatoire {
+    color: #ffd7a1;
 }
 
 .opacity-100 { opacity: 1; }

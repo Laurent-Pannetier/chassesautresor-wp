@@ -572,6 +572,12 @@ function myaccount_enqueue_hunt_lifecycle_switch(): void
                 (string) $hunt_id => wp_create_nonce('cta_toggle_hunt_lifecycle_' . $hunt_id),
             ],
             'errorMessage' => __('Impossible de mettre à jour l’état de la chasse.', 'chassesautresor-com'),
+            'activateLabel' => __('Activer la chasse', 'chassesautresor-com'),
+            'reopenLabel' => __('Rouvrir pour modifier', 'chassesautresor-com'),
+            'activateWarning' => __(
+                'Activer cette chasse la rend visible aux joueurs et verrouille ces réglages. Continuer ?',
+                'chassesautresor-com'
+            ),
             'reopenWarning' => __(
                 'Rouvrir cette chasse la retire de l’accueil public jusqu’à une nouvelle activation. Continuer ?',
                 'chassesautresor-com'

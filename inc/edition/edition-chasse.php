@@ -46,6 +46,11 @@ function enqueue_script_chasse_edit()
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'chasseId' => $chasse_id,
             'nonce' => wp_create_nonce('statistics_management'),
+            'resetNonce' => current_user_can('manage_options') ? wp_create_nonce('cat_audience_reset') : '',
+            'resetConfirm' => __(
+                'Remettre à zéro les pages vues du site, des chasses et les événements ? Cette action est définitive.',
+                'chassesautresor-com'
+            ),
         ]
     );
     wp_localize_script(

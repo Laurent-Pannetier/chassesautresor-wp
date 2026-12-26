@@ -29,7 +29,7 @@ if (empty($solutions)) {
         <tr>
             <th><?= esc_html__('Date', 'chassesautresor-com'); ?></th>
             <th><?= esc_html__('Solution', 'chassesautresor-com'); ?></th>
-            <th><?= esc_html__('Availability', 'chassesautresor-com'); ?></th>
+            <th><?= esc_html__('Disponibilité', 'chassesautresor-com'); ?></th>
             <th><?= esc_html__('Solution pour', 'chassesautresor-com'); ?></th>
             <th class="solution-actions"><?= esc_html__('Action', 'chassesautresor-com'); ?></th>
         </tr>
@@ -77,12 +77,12 @@ if (empty($solutions)) {
             $dt         = $date_raw ? convertir_en_datetime($date_raw) : null;
             $etat_class = 'etiquette-error';
             $state_labels = [
-                SOLUTION_STATE_INVALIDE           => __('Invalid solution', 'chassesautresor-com'),
-                SOLUTION_STATE_FIN_CHASSE         => __('Hunt finished', 'chassesautresor-com'),
-                SOLUTION_STATE_FIN_CHASSE_DIFFERE => __('Hunt end delayed', 'chassesautresor-com'),
-                SOLUTION_STATE_A_VENIR            => __('Coming soon', 'chassesautresor-com'),
-                SOLUTION_STATE_EN_COURS           => __('In progress', 'chassesautresor-com'),
-                SOLUTION_STATE_DESACTIVE          => __('Disabled', 'chassesautresor-com'),
+                SOLUTION_STATE_INVALIDE           => __('Solution invalide', 'chassesautresor-com'),
+                SOLUTION_STATE_FIN_CHASSE         => __('Chasse terminée', 'chassesautresor-com'),
+                SOLUTION_STATE_FIN_CHASSE_DIFFERE => __('Fin de chasse différée', 'chassesautresor-com'),
+                SOLUTION_STATE_A_VENIR            => __('À venir', 'chassesautresor-com'),
+                SOLUTION_STATE_EN_COURS           => __('En cours', 'chassesautresor-com'),
+                SOLUTION_STATE_DESACTIVE          => __('Désactivée', 'chassesautresor-com'),
             ];
             $etat_label = $state_labels[$etat] ?? $etat;
             $date_label = '';

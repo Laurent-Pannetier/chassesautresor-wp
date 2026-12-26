@@ -88,7 +88,7 @@ $publishedPage = cta_hunt_review_published_page_data($huntId, $page);
 <?php endif; ?>
 
 <?php if ($showTreated) : ?>
-<section class="hunt-review-moderation edition-animation-section" aria-labelledby="hunt-review-treated-title"
+<section class="hunt-review-moderation edition-animation-section progression-table-card" aria-labelledby="hunt-review-treated-title"
     data-hunt-id="<?php echo esc_attr((string) $huntId); ?>">
     <h3 id="hunt-review-treated-title" tabindex="-1"><?php esc_html_e('Avis publiés', 'chassesautresor-com'); ?></h3>
     <p class="hunt-review-moderation__home-count">

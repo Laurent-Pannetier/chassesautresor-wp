@@ -180,7 +180,7 @@ if (empty($indices)) {
                 }
             }
             $order_group = ($cible_type === 'enigme' ? 'enigme:' : 'chasse:') . $group_id;
-            if ($previous_group !== $order_group) {
+            if ($objet_type !== 'enigme' && $previous_group !== $order_group) {
                 $group_title = __('Toute la chasse', 'chassesautresor-com');
                 if ($cible_type === 'enigme' && $enigme_id > 0) {
                     $group_title = html_entity_decode((string) get_the_title($enigme_id), ENT_QUOTES, 'UTF-8');

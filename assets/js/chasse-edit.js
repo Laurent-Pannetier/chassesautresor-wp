@@ -203,13 +203,23 @@ window.rafraichirCarteSolutions = rafraichirCarteSolutions;
       }
 
       const enigmesCount = parseInt(boutonSupprimer.dataset.enigmesCount || '0', 10);
-      const hasEnigmes = !Number.isNaN(enigmesCount) && enigmesCount > 0;
-
-      const confirmationMessage = hasEnigmes
-        ? translateChasseEdit('Voulez-vous vraiment supprimer cette chasse et toutes ses énigmes ?')
-        : translateChasseEdit('Voulez-vous vraiment supprimer cette chasse ?');
-
-      if (!window.confirm(confirmationMessage)) {
+      const joueursCount = parseInt(boutonSupprimer.dataset.joueursCount || '0', 10);
+      const chasseNom = boutonSupprimer.dataset.chasseNom || '';
+      const confirmationMessage = translateChasseEdit(
+        'Cette suppression concerne %1$s énigme(s) et %2$s joueur(s). Saisissez le nom de la chasse pour confirmer.'
+      )
+        .replace('%1$s', String(Number.isNaN(enigmesCount) ? 0 : enigmesCount))
+        .replace('%2$s', String(Number.isNaN(joueursCount) ? 0 : joueursCount));
+      const typedName = window.prompt(confirmationMessage, '');
+      if (typedName === null) {
+        return;
+      }
+      if (typedName.trim() !== chasseNom.trim()) {
+        const zoneNom = panelEdition?.querySelector('#erreur-global');
+        if (zoneNom) {
+          zoneNom.textContent = translateChasseEdit('Le nom de la chasse ne correspond pas.');
+          zoneNom.style.display = 'block';
+        }
         return;
       }
 
@@ -227,6 +237,7 @@ window.rafraichirCarteSolutions = rafraichirCarteSolutions;
       const fd = new FormData();
       fd.append('action', 'supprimer_chasse');
       fd.append('chasse_id', chasseId);
+      fd.append('chasse_nom', typedName.trim());
       fd.append('nonce', ChasseIndices.nonce || '');
 
       fetch(ajaxUrl, {

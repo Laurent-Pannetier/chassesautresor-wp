@@ -63,7 +63,7 @@ $is_complete = (
         </h1>
       </div>
     </div>
-      <div class="edition-tabs">
+      <div class="edition-tabs" role="tablist" aria-label="<?= esc_attr__('Onglets de l’organisateur', 'chassesautresor-com'); ?>">
         <button <?= cta_shell_edition_tab_button_attr('organisateur', 'organisateur-tab-param'); ?>>
           <?= esc_html__('Paramètres', 'chassesautresor-com'); ?>
         </button>

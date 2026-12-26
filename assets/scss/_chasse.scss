@@ -282,6 +282,11 @@ a.chasse-badge.chasse-badge--region:focus-visible {
   max-width: 100%;
   margin: 0 auto;
 }
+
+body.shell-edition .edition-panel .champ-chasse.champ-img {
+  width: 100%;
+  margin: 0;
+}
 /* Image container handling full width and limited height */
 .chasse-fiche-container .champ-img .champ-affichage {
   display: flex;
