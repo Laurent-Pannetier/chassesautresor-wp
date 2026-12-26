@@ -165,24 +165,32 @@ function cat_roue_html(array $cells, array $rows): string
             : '';
     }
 
-    $wheel = '/assets/images/roue-vide.webp';
-    $wheelUrl = get_stylesheet_directory_uri() . $wheel . '?v=' . filemtime(get_stylesheet_directory() . $wheel);
+    $image = static function (string $name): string {
+        $file = '/assets/images/' . $name . '.webp';
+
+        return esc_url(
+            get_stylesheet_directory_uri() . $file . '?v=' . filemtime(get_stylesheet_directory() . $file)
+        );
+    };
 
     return '<div class="roue" data-roue>'
         . '<svg viewBox="-500 -500 1000 1000" role="group" aria-label="'
         . esc_attr__('Roue des énigmes', 'chassesautresor-com') . '">'
         . '<defs>' . $defs . '</defs>'
-        . '<image href="' . esc_url($wheelUrl) . '" x="-500" y="-500" width="1000" height="1000"/>'
+        . '<image href="' . $image('roue-vide') . '" x="-500" y="-500" width="1000" height="1000"/>'
+        . '<image href="' . $image('roue-centre') . '" x="-166" y="-166" width="332" height="332"/>'
         . $grounds
         . '<path class="roue__rainure" d="' . $grooves . '"/><path class="roue__filet" d="' . $grooves . '"/>'
         . '<g class="roue__dessins" aria-hidden="true">' . $drawings . '</g>'
         . $links . '</svg>'
-        . '<p class="roue__centre"><strong data-roue-titre>' . esc_html($title) . '</strong>'
-        . '<span data-roue-etat>' . esc_html($note) . '</span></p></div>';
+        . '<p class="roue__centre" data-roue-centre aria-hidden="true"><strong data-roue-titre></strong>'
+        . '<span data-roue-etat></span></p>'
+        . '<p class="roue__bilan"><strong>' . esc_html($title) . '</strong>'
+        . ($note !== '' ? '<span>' . esc_html($note) . '</span>' : '') . '</p></div>';
 }
 
 /**
- * The centre of the wheel follows the cell under the pointer or the focus.
+ * The centre of the wheel names the cell under the pointer or the focus.
  */
 function cat_roue_enqueue_script(): void
 {

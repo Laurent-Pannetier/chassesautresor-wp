@@ -13853,24 +13853,33 @@ html[data-theme=day] .single-hunt-home__treasure-value dd {
     min-width: 1.25rem;
   }
 }
-/* Roue du sommaire : même section, sur fond nuit et or. La liste reste à côté ou dessous. */
+/* Roue du sommaire : posée sur la page, sans panneau, de jour comme de nuit. La liste reste à côté ou dessous. */
 .sommaire-bd--roue {
+  --roue-or: #ffd700;
+  --roue-signe: #fff;
   max-width: 76rem;
   padding: var(--space-md) 1rem var(--space-md);
-  border-color: rgba(255, 215, 0, 0.22);
-  background: #070d1f;
-  color: #f5f5dc;
+  border: 0;
+  background: none;
+  color: var(--shell-text);
+  box-shadow: none;
+}
+
+html[data-theme=day] .sommaire-bd--roue {
+  --roue-or: #735c00;
+  --roue-signe: #5d4a00;
 }
 
 .sommaire-bd--roue .sommaire-bd__kicker {
-  color: #ffd700;
+  color: var(--roue-or);
   font-family: "Cinzel", Palatino, "Palatino Linotype", serif;
   font-size: 1.5rem;
   letter-spacing: 0.04em;
 }
 
 .sommaire-bd--roue .sommaire-bd__kicker::after {
-  background: rgba(255, 215, 0, 0.45);
+  background: var(--roue-or);
+  opacity: 0.45;
 }
 
 .sommaire-bd__plateau {
@@ -13890,7 +13899,7 @@ html[data-theme=day] .single-hunt-home__treasure-value dd {
 }
 
 .sommaire-bd--roue .sommaire-bd__item + .sommaire-bd__item {
-  border-top-color: rgba(255, 215, 0, 0.16);
+  border-top-color: var(--shell-border);
 }
 
 .sommaire-bd--roue .sommaire-bd__lien {
@@ -13902,12 +13911,12 @@ html[data-theme=day] .single-hunt-home__treasure-value dd {
 .sommaire-bd--roue .sommaire-bd__lien:focus-visible,
 .sommaire-bd--roue .sommaire-bd__outil:hover,
 .sommaire-bd--roue .sommaire-bd__outil:focus-visible {
-  background: rgba(255, 215, 0, 0.1);
+  background: var(--shell-accent-soft);
 }
 
 .sommaire-bd--roue .sommaire-bd__titre {
   flex: 1 1 auto;
-  color: #f5f5dc;
+  color: var(--shell-text);
   font-size: 1.05rem;
   white-space: normal;
 }
@@ -13918,12 +13927,12 @@ html[data-theme=day] .single-hunt-home__treasure-value dd {
 
 .sommaire-bd--roue .sommaire-bd__numero {
   flex-basis: 1.75rem;
-  color: #f5f5dc;
+  color: var(--shell-text);
 }
 
 .sommaire-bd--roue .sommaire-bd__outil {
-  border-color: rgba(245, 245, 220, 0.4);
-  color: #f5f5dc;
+  border-color: var(--shell-muted);
+  color: var(--shell-text);
 }
 
 .sommaire-bd--roue .sommaire-bd__outil-note,
@@ -13932,7 +13941,7 @@ html[data-theme=day] .single-hunt-home__treasure-value dd {
 .sommaire-bd--roue .sommaire-bd__precision,
 .sommaire-bd--roue .sommaire-bd__poignee,
 .sommaire-bd--roue .sommaire-bd__reglages {
-  color: #d9cfae;
+  color: var(--shell-muted);
 }
 
 .sommaire-bd--roue .sommaire-bd__precision {
@@ -13940,16 +13949,16 @@ html[data-theme=day] .single-hunt-home__treasure-value dd {
 }
 
 .sommaire-bd--roue .sommaire-bd__trouvee {
-  color: #7fd6a0;
+  color: var(--shell-state-active-text);
 }
 
 .sommaire-bd--roue .sommaire-bd__alerte {
-  color: #ff9d8f;
+  color: var(--shell-danger);
 }
 
 .sommaire-bd--roue .sommaire-bd__item--verrouillee .sommaire-bd__titre,
 .sommaire-bd--roue .sommaire-bd__item--verrouillee .sommaire-bd__numero {
-  color: rgba(245, 245, 220, 0.62);
+  color: var(--shell-muted);
 }
 
 .sommaire-bd__signe,
@@ -13958,14 +13967,10 @@ html[data-theme=day] .single-hunt-home__treasure-value dd {
   width: 1.4rem;
   height: 1.4rem;
   fill: none;
-  stroke: #ffdf6b;
+  stroke: var(--roue-signe);
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.sommaire-bd__signe {
-  stroke: #fff;
 }
 
 .sommaire-bd__glyphe {
@@ -13973,9 +13978,13 @@ html[data-theme=day] .single-hunt-home__treasure-value dd {
   height: 1.75rem;
 }
 
+html[data-theme=day] .sommaire-bd__glyphe {
+  filter: brightness(0.78) contrast(1.15);
+}
+
 .sommaire-bd__roue-note {
   margin: var(--space-md) auto 0;
-  color: #d9cfae;
+  color: var(--shell-muted);
   font-size: 0.95rem;
   text-align: center;
 }
@@ -13987,7 +13996,19 @@ html[data-theme=day] .single-hunt-home__treasure-value dd {
   margin: 0 auto;
 }
 
+.roue::before {
+  position: absolute;
+  top: 1.2%;
+  left: 1.2%;
+  width: 97.6%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+  content: "";
+}
+
 .roue svg {
+  position: relative;
   display: block;
   width: 100%;
   height: auto;
@@ -14090,13 +14111,23 @@ html[data-theme=day] .single-hunt-home__treasure-value dd {
 
 .roue__centre {
   position: absolute;
-  inset: 34%;
+  top: 0;
+  left: 50%;
+  box-sizing: border-box;
+  width: 33.2%;
+  aspect-ratio: 1;
+  margin: 33.4% 0 0;
+  padding: 0 1.5%;
+  border-radius: 50%;
+  background: rgba(7, 13, 31, 0.9);
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity var(--transition-fast);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 0.3rem;
-  margin: 0;
   color: #e3d6ac;
   font-size: clamp(0.8rem, 1.6vw, 1rem);
   line-height: 1.2;
@@ -14104,8 +14135,22 @@ html[data-theme=day] .single-hunt-home__treasure-value dd {
   pointer-events: none;
 }
 
-.roue__centre span:empty {
-  display: none;
+.roue__centre--visible {
+  opacity: 1;
+}
+
+.roue__bilan {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.6rem;
+  margin: 1.1rem 0 0;
+  color: var(--shell-muted);
+  text-align: center;
+}
+
+.roue__bilan strong {
+  color: var(--shell-text);
 }
 
 .roue__centre strong {
