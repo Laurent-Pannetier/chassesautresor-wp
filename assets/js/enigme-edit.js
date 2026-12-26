@@ -6,18 +6,9 @@ let panneauEdition;
 let solutionsWrapper;
 let solutionHeading;
 
-function updateSolutionHeading(type) {
+function updateSolutionHeading() {
   if (!solutionHeading) return;
-  const isEnigme = type === 'enigme';
-  const template = isEnigme
-    ? solutionHeading.dataset.titreEnigme
-    : solutionHeading.dataset.titreChasse;
-  const titre = isEnigme
-    ? solutionHeading.dataset.enigmeTitle
-    : solutionHeading.dataset.chasseTitle;
-  if (template && typeof titre === 'string') {
-    solutionHeading.textContent = template.replace('%s', titre);
-  }
+  solutionHeading.textContent = 'Solutions';
 }
 
 function rafraichirCarteSolutions() {

@@ -33,7 +33,7 @@ if ($objet_type === 'enigme') {
         type="button"
         class="bouton-cta cta-indice-pour"
         aria-expanded="false"
-        aria-haspopup="true"
+        aria-haspopup="menu"
     >
         <?= esc_html__('Ajouter un indice', 'chassesautresor-com'); ?>
     </button>

@@ -6,9 +6,11 @@
       "angle-right",
       "angles-left",
       "angles-right",
+      "arrow-down",
       "arrow-left",
       "arrow-rotate-left",
       "arrow-rotate-right",
+      "arrow-up",
       "arrows-rotate",
       "ban",
       "bullhorn",
@@ -75,8 +77,10 @@
     "angle-right",
     "angles-left",
     "angles-right",
+    "arrow-down",
     "arrow-left",
     "arrow-rotate-right",
+    "arrow-up",
     "arrows-rotate",
     "ban",
     "bullhorn",
@@ -192,7 +196,7 @@
     },
     {
       "file": "wp-content/themes/chassesautresor/template-parts/common/edition-animation.php",
-      "line": 550,
+      "line": 537,
       "icons": [
         "discord",
         "facebook-f",
@@ -204,7 +208,7 @@
     },
     {
       "file": "wp-content/themes/chassesautresor/template-parts/common/edition-animation.php",
-      "line": 621,
+      "line": 608,
       "icons": [
         "discord",
         "facebook-f",

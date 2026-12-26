@@ -154,6 +154,11 @@ html[data-theme="day"] .hunt-review-mention__gauge {
   gap: 0.75rem;
 }
 
+.hunt-review-moderation__actions[hidden],
+.hunt-review-moderation__reason[hidden] {
+  display: none;
+}
+
 .hunt-review-list {
   list-style: none;
   margin: 0;

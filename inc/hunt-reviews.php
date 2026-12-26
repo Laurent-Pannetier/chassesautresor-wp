@@ -150,18 +150,36 @@ add_action('wp_footer', 'cta_hunt_review_render_dialog');
  */
 function cta_hunt_review_readable_date(string $raw): string
 {
-    $timestamp = strtotime($raw);
-    if ($timestamp === false) {
+    $zone = function_exists('wp_timezone') ? wp_timezone() : new DateTimeZone('Europe/Paris');
+    $date = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $raw, $zone);
+    if (!$date instanceof DateTimeImmutable) {
         return $raw;
     }
-    $format = function_exists('get_option')
-        ? trim((string) get_option('date_format') . ' ' . (string) get_option('time_format'))
-        : 'j F Y H:i';
-    if ($format === '') {
-        $format = 'j F Y H:i';
-    }
 
-    return function_exists('wp_date') ? (string) wp_date($format, $timestamp) : date($format, $timestamp);
+    $months = [
+        1 => 'janvier',
+        2 => 'février',
+        3 => 'mars',
+        4 => 'avril',
+        5 => 'mai',
+        6 => 'juin',
+        7 => 'juillet',
+        8 => 'août',
+        9 => 'septembre',
+        10 => 'octobre',
+        11 => 'novembre',
+        12 => 'décembre',
+    ];
+    $month = $months[(int) $date->format('n')] ?? $date->format('m');
+
+    return sprintf(
+        '%d %s %d à %s h %s',
+        (int) $date->format('j'),
+        $month,
+        (int) $date->format('Y'),
+        $date->format('G'),
+        $date->format('i')
+    );
 }
 
 /**

@@ -729,8 +729,14 @@
 .fa-file::before {
   content: "\f15b"; }
 
+.fa-arrow-down::before {
+  content: "\f063"; }
+
 .fa-link::before {
   content: "\f0c1"; }
+
+.fa-arrow-up::before {
+  content: "\f062"; }
 
 .fa-plus::before {
   content: "\2b"; }

@@ -612,6 +612,44 @@ function convertir_en_timestamp(?string $date)
  * @param mixed $date Stored date, DateTime, or ACF array with a date key.
  * @return int|false
  */
+/**
+ * Unix timestamp of a post's local publication clock.
+ *
+ * post_date is stored in the site timezone. strtotime() reads it as UTC,
+ * then wp_date() adds the Paris offset.
+ *
+ * @param object|int|null $post Post object or ID.
+ * @return int|false
+ */
+function cta_post_local_timestamp($post)
+{
+    if (function_exists('get_post_datetime')) {
+        $datetime = get_post_datetime($post);
+        if ($datetime instanceof DateTimeInterface) {
+            return $datetime->getTimestamp();
+        }
+    }
+
+    $raw = '';
+    if (is_object($post) && isset($post->post_date)) {
+        $raw = (string) $post->post_date;
+    } elseif (is_numeric($post) && function_exists('get_post')) {
+        $loaded = get_post((int) $post);
+        $raw = is_object($loaded) ? (string) ($loaded->post_date ?? '') : '';
+    }
+    if ($raw === '') {
+        return false;
+    }
+
+    $zone = function_exists('wp_timezone') ? wp_timezone() : new DateTimeZone('UTC');
+    $parsed = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $raw, $zone);
+    if ($parsed instanceof DateTimeImmutable) {
+        return $parsed->getTimestamp();
+    }
+
+    return false;
+}
+
 function cat_site_wall_clock_timestamp($date)
 {
     if ($date instanceof DateTimeInterface) {

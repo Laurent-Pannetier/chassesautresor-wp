@@ -76,6 +76,7 @@ $renderReasonOptions = static function (array $reasons): void {
                 <?php endif; ?>
             </p>
             <p><?php echo esc_html((string) ($row['texte'] ?? '')); ?></p>
+            <p class="hunt-review-moderation__status" data-hunt-review-status role="status" aria-live="polite"></p>
             <?php if ($service->hintFor((string) ($row['texte'] ?? ''), $huntId)) : ?>
                 <p class="hunt-review-moderation__hint">
                     <?php esc_html_e('Ce texte contient une réponse attendue de la chasse.', 'chassesautresor-com'); ?>
@@ -101,6 +102,9 @@ $renderReasonOptions = static function (array $reasons): void {
                 </button>
                 <button type="submit" class="bouton-texte" name="decision" value="refuse" data-hunt-review-refuse-confirm hidden>
                     <?php esc_html_e('Confirmer le refus', 'chassesautresor-com'); ?>
+                </button>
+                <button type="button" class="bouton-texte" data-hunt-review-refuse-cancel hidden>
+                    <?php esc_html_e('Annuler', 'chassesautresor-com'); ?>
                 </button>
             </form>
         </article>
@@ -134,6 +138,7 @@ $renderReasonOptions = static function (array $reasons): void {
                 <?php endif; ?>
             </summary>
             <p><?php echo esc_html($text); ?></p>
+            <p class="hunt-review-moderation__status" data-hunt-review-status role="status" aria-live="polite"></p>
             <p><?php echo esc_html(cta_hunt_review_status_label('publie')); ?></p>
             <?php if ((int) ($row['test'] ?? 0) === 1) : ?>
                 <p><?php esc_html_e('Avis de test', 'chassesautresor-com'); ?></p>
@@ -164,6 +169,9 @@ $renderReasonOptions = static function (array $reasons): void {
                 <button type="submit" class="bouton-texte">
                     <?php esc_html_e('Retirer l’avis', 'chassesautresor-com'); ?>
                 </button>
+                <button type="button" class="bouton-texte" data-hunt-review-remove-cancel>
+                    <?php esc_html_e('Annuler', 'chassesautresor-com'); ?>
+                </button>
             </form>
         </details>
     <?php endforeach; ?>
@@ -191,6 +199,7 @@ $renderReasonOptions = static function (array $reasons): void {
                         <?php echo esc_html(cta_hunt_review_status_label((string) ($row['statut'] ?? ''))); ?>
                     </p>
                     <p><?php echo esc_html((string) ($row['texte'] ?? '')); ?></p>
+                    <p class="hunt-review-moderation__status" data-hunt-review-status role="status" aria-live="polite"></p>
                     <?php
                     $reason = \ChassesAuTresor\Core\Reviews\HuntReviewReasons::label((string) ($row['motif'] ?? ''));
                     if ($reason !== '') :

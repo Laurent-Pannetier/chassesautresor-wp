@@ -1151,7 +1151,7 @@
   }, true);
 
   function toggleBox(trigger, selector) {
-    const bloc = trigger.closest('.edition-row, .dashboard-card');
+    const bloc = trigger.closest('.edition-row, .dashboard-card, .champ-liens');
     const box = bloc?.querySelector(selector);
     if (!box) return;
     const willOpen = box.hasAttribute('hidden');
@@ -1181,7 +1181,9 @@
     });
   }
 
-  document.addEventListener('click', (event) => {
+  if (document.documentElement.dataset.shellEditionBoxes !== '1') {
+    document.documentElement.dataset.shellEditionBoxes = '1';
+    document.addEventListener('click', (event) => {
     const reward = event.target.closest('.shell-edition .ouvrir-panneau-recompense');
     if (reward?.closest('.edition-row')?.querySelector('.champ-recompense-editeur')) {
       event.preventDefault();
@@ -1196,7 +1198,8 @@
       toggleBox(links, '.champ-liens-editeur');
       return;
     }
-  }, true);
+    }, true);
+  }
 
   function toggleImages(trigger) {
     const row = trigger.closest('.edition-row');

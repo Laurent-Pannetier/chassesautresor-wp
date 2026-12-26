@@ -25,6 +25,8 @@
         wrapper.innerHTML = res.data.html;
         wrapper.dataset.page = String(res.data.page);
         wrapper.dataset.pages = String(res.data.pages);
+        syncMoveButtons(wrapper);
+        restoreMovedFocus(wrapper);
         var counted = wrapper.querySelector('[data-count-total]');
         var heading = document.querySelector('[data-indices-count]');
         if (counted && heading) {
@@ -96,6 +98,46 @@
       });
   }
 
+  function groupRows(row) {
+    return Array.prototype.filter.call(
+      row.parentElement.querySelectorAll('tr[data-indice-id]'),
+      function (item) { return item.dataset.orderGroup === row.dataset.orderGroup; }
+    );
+  }
+
+  function syncMoveButtons(root) {
+    var scope = root || document;
+    Array.prototype.forEach.call(scope.querySelectorAll('tr[data-indice-id]'), function (row) {
+      var rows = groupRows(row);
+      var index = rows.indexOf(row);
+      var up = row.querySelector('.indice-move-up');
+      var down = row.querySelector('.indice-move-down');
+      if (up) up.disabled = index <= 0;
+      if (down) down.disabled = index === rows.length - 1;
+    });
+  }
+
+  function restoreMovedFocus(wrapper) {
+    var id = wrapper.dataset.focusIndice || '';
+    var which = wrapper.dataset.focusMove || '';
+    if (!id) return;
+    var row = wrapper.querySelector('tr[data-indice-id="' + id + '"]');
+    var button = row && row.querySelector(which === 'down' ? '.indice-move-down' : '.indice-move-up');
+    if (button && !button.disabled) {
+      button.focus();
+    } else if (row) {
+      var fallback = row.querySelector('.indice-move-up, .indice-move-down, .badge-action');
+      if (fallback) fallback.focus();
+    }
+    var status = wrapper.querySelector('.indice-order-status');
+    if (status && wrapper.dataset.focusMessage) {
+      status.textContent = wrapper.dataset.focusMessage;
+    }
+    delete wrapper.dataset.focusIndice;
+    delete wrapper.dataset.focusMove;
+    delete wrapper.dataset.focusMessage;
+  }
+
   function moveHint(row, direction) {
     var sibling = direction < 0 ? row.previousElementSibling : row.nextElementSibling;
     while (sibling && !sibling.matches('tr[data-indice-id]')) {
@@ -106,6 +148,12 @@
       row.parentElement.insertBefore(row, sibling);
     } else {
       row.parentElement.insertBefore(sibling, row);
+    }
+    var wrapper = row.closest('.liste-indices');
+    if (wrapper) {
+      wrapper.dataset.focusIndice = row.dataset.indiceId || '';
+      wrapper.dataset.focusMove = direction < 0 ? 'up' : 'down';
+      wrapper.dataset.focusMessage = direction < 0 ? 'Indice monté.' : 'Indice descendu.';
     }
     saveHintOrder(row);
   }
@@ -152,7 +200,7 @@
     var up = event.target.closest('.indice-move-up');
     var down = event.target.closest('.indice-move-down');
     var button = up || down;
-    if (!button) return;
+    if (!button || button.disabled) return;
     var row = hintRow(button);
     if (!row) return;
     event.preventDefault();
@@ -192,7 +240,27 @@
     })
       .then(function (r) { return r.json(); })
       .then(function (res) {
-        if (!res.success) return;
+        if (!res.success) {
+          var code = res && res.data && res.data.message
+            ? res.data.message
+            : (typeof res.data === 'string' ? res.data : '');
+          var refusals = {
+            acces_refuse: 'Vous n’avez pas le droit de supprimer cet indice.',
+            id_invalide: 'Cet indice est introuvable.',
+            non_connecte: 'Vous devez être connecté pour supprimer cet indice.',
+            echec_suppression: 'La suppression de l’indice a échoué.'
+          };
+          var message = refusals[code] || code || 'La suppression de l’indice a été refusée.';
+          var status = wrapper.querySelector('.indice-order-status');
+          if (!status) {
+            status = document.createElement('p');
+            status.className = 'indice-order-status';
+            status.setAttribute('role', 'status');
+            wrapper.appendChild(status);
+          }
+          status.textContent = message;
+          return;
+        }
         reloadTable(wrapper);
         window.dispatchEvent(new Event('indice-created'));
       })
@@ -206,4 +274,5 @@
         wrapper.innerHTML = '<p class="error">' + txt + '</p>';
       });
   });
+  syncMoveButtons(document);
 })();

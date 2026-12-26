@@ -36,7 +36,9 @@ if (empty($solutions)) {
     </thead>
     <tbody>
         <?php foreach ($solutions as $solution) :
-            $timestamp   = strtotime($solution->post_date);
+            $timestamp   = function_exists('cta_post_local_timestamp')
+                ? cta_post_local_timestamp($solution)
+                : strtotime($solution->post_date);
             $date_value  = function_exists('wp_date') ? wp_date('d/m/y', $timestamp) : date('d/m/y', $timestamp);
             $time_value  = function_exists('wp_date') ? wp_date('H:i', $timestamp) : date('H:i', $timestamp);
             $fichier_id     = get_field('solution_fichier', $solution->ID, false);

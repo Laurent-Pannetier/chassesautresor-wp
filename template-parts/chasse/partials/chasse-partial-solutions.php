@@ -37,7 +37,7 @@ if ($objet_type === 'enigme') {
         type="button"
         class="bouton-cta cta-solution-pour"
         aria-expanded="false"
-        aria-haspopup="true"
+        aria-haspopup="menu"
     >
         <?= esc_html__('Ajouter une solution', 'chassesautresor-com'); ?>
     </button>

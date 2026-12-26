@@ -375,9 +375,6 @@ if ($objet_type !== 'organisateur') {
     </h2>
   </div>
   <div class="edition-panel-body edition-animation">
-    <?php if ($peut_relire_avis) : ?>
-      <p class="hunt-review-moderation__status" data-hunt-review-status role="status" aria-live="polite"></p>
-    <?php endif; ?>
     <?php
     if ($peut_relire_avis) {
         get_template_part(
@@ -433,18 +430,8 @@ if ($objet_type !== 'organisateur') {
 
       <section class="edition-animation-section progression-table-card edition-animation-table">
         <div class="edition-animation-section__header">
-        <h3
-          id="<?= esc_attr($objet_type); ?>-section-solutions"
-          data-titre-enigme="<?= esc_attr__('Solutions pour %s', 'chassesautresor-com'); ?>"
-          data-titre-chasse="<?= esc_attr__('Solutions pour toute la chasse %s', 'chassesautresor-com'); ?>"
-          data-enigme-title="<?= esc_attr($enigme_title); ?>"
-          data-chasse-title="<?= esc_attr($chasse_title); ?>"
-        >
-          <?php if ($solutions_objet_type === 'chasse') : ?>
-            <?= esc_html(sprintf(__('Solutions pour toute la chasse %s', 'chassesautresor-com'), $chasse_title)); ?>
-          <?php else : ?>
-            <?= esc_html(sprintf(__('Solutions pour %s', 'chassesautresor-com'), $enigme_title)); ?>
-          <?php endif; ?>
+        <h3 id="<?= esc_attr($objet_type); ?>-section-solutions">
+          <?= esc_html__('Solutions', 'chassesautresor-com'); ?>
         </h3>
           <?php
           get_template_part('template-parts/chasse/partials/chasse-partial-solutions', null, [

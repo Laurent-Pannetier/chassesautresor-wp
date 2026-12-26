@@ -208,8 +208,18 @@
     });
   });
 
-  function reviewStatus(message) {
-    var node = document.querySelector('[data-hunt-review-status]');
+  function reviewStatus(message, source) {
+    var item = source && source.closest
+      ? source.closest('.hunt-review-moderation__item')
+      : null;
+    var node = item ? item.querySelector('[data-hunt-review-status]') : null;
+    if (!node && item) {
+      node = document.createElement('p');
+      node.className = 'hunt-review-moderation__status';
+      node.setAttribute('data-hunt-review-status', '');
+      node.setAttribute('role', 'status');
+      item.appendChild(node);
+    }
     if (node) {
       node.textContent = message;
     }
@@ -235,7 +245,37 @@
       if (confirm) {
         confirm.hidden = false;
       }
+      var cancel = formEl.querySelector('[data-hunt-review-refuse-cancel]');
+      if (cancel) {
+        cancel.hidden = false;
+      }
       button.hidden = true;
+    });
+  });
+
+  document.querySelectorAll('[data-hunt-review-refuse-cancel]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var formEl = button.closest('[data-hunt-review-moderate]');
+      if (!formEl) {
+        return;
+      }
+      var reason = formEl.querySelector('[data-hunt-review-reason]');
+      var confirm = formEl.querySelector('[data-hunt-review-refuse-confirm]');
+      var refuse = formEl.querySelector('[data-hunt-review-refuse]');
+      var motif = formEl.querySelector('[name="motif"]');
+      if (reason) {
+        reason.hidden = true;
+      }
+      if (confirm) {
+        confirm.hidden = true;
+      }
+      button.hidden = true;
+      if (refuse) {
+        refuse.hidden = false;
+      }
+      if (motif) {
+        motif.value = '';
+      }
     });
   });
 
@@ -250,6 +290,24 @@
     });
   });
 
+  document.querySelectorAll('[data-hunt-review-remove-cancel]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var item = button.closest('.hunt-review-moderation__item');
+      var formEl = item && item.querySelector('[data-hunt-review-remove]');
+      var open = item && item.querySelector('[data-hunt-review-remove-open]');
+      var motif = formEl && formEl.querySelector('[name="motif"]');
+      if (formEl) {
+        formEl.hidden = true;
+      }
+      if (open) {
+        open.hidden = false;
+      }
+      if (motif) {
+        motif.value = '';
+      }
+    });
+  });
+
   document.querySelectorAll('[data-hunt-review-moderate]').forEach(function (formEl) {
     formEl.addEventListener('submit', function (event) {
       event.preventDefault();
@@ -258,7 +316,7 @@
       if (decision === 'refuse') {
         var motif = formEl.querySelector('[name="motif"]');
         if (!motif || !motif.value) {
-          reviewStatus('Choisissez un motif de refus.');
+          reviewStatus('Choisissez un motif de refus.', formEl);
           return;
         }
       }
@@ -274,14 +332,14 @@
             var message = payload && payload.data && payload.data.message
               ? payload.data.message
               : 'La décision n’a pas pu être enregistrée.';
-            reviewStatus(message);
+            reviewStatus(message, formEl);
             setBusy(submitter, false);
             return;
           }
           window.location.reload();
         })
         .catch(function () {
-          reviewStatus('La décision n’a pas pu être enregistrée. Vérifiez la connexion.');
+          reviewStatus('La décision n’a pas pu être enregistrée. Vérifiez la connexion.', formEl);
           setBusy(submitter, false);
         });
     });
@@ -293,7 +351,7 @@
       var motif = formEl.querySelector('[name="motif"]');
       var submitter = event.submitter || formEl.querySelector('button[type="submit"]');
       if (!motif || !motif.value) {
-        reviewStatus('Choisissez un motif de retrait.');
+        reviewStatus('Choisissez un motif de retrait.', formEl);
         return;
       }
       if (!window.confirm('Retirer cet avis ? Le joueur sera prévenu et l’avis ne pourra plus être republié.')) {
@@ -310,11 +368,11 @@
             window.location.reload();
             return;
           }
-          reviewStatus('Le retrait n’a pas pu être enregistré.');
+          reviewStatus('Le retrait n’a pas pu être enregistré.', formEl);
           setBusy(submitter, false);
         })
         .catch(function () {
-          reviewStatus('Le retrait n’a pas pu être enregistré. Vérifiez la connexion.');
+          reviewStatus('Le retrait n’a pas pu être enregistré. Vérifiez la connexion.', formEl);
           setBusy(submitter, false);
         });
     });
@@ -338,11 +396,11 @@
           var message = payload && payload.data && payload.data.message
             ? payload.data.message
             : 'Ce choix n’a pas pu être enregistré.';
-          reviewStatus(message);
+          reviewStatus(message, button);
           setBusy(button, false);
         })
         .catch(function () {
-          reviewStatus('Ce choix n’a pas pu être enregistré. Vérifiez la connexion.');
+          reviewStatus('Ce choix n’a pas pu être enregistré. Vérifiez la connexion.', button);
           setBusy(button, false);
         });
     });

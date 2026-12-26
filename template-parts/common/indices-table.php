@@ -57,7 +57,6 @@ if (empty($indices)) {
             <th><?= esc_html__('Date', 'chassesautresor-com'); ?></th>
             <th><?= esc_html__('Indice', 'chassesautresor-com'); ?></th>
             <th class="indice-text"><?= esc_html__('Texte', 'chassesautresor-com'); ?></th>
-            <th><?= esc_html__('Concerne', 'chassesautresor-com'); ?></th>
             <th class="indice-actions"><?= esc_html__('Action', 'chassesautresor-com'); ?></th>
         </tr>
     </thead>
@@ -66,7 +65,9 @@ if (empty($indices)) {
         $previous_group = null;
         foreach ($indices as $indice) :
             $indice_rank = (int) get_post_meta($indice->ID, 'indice_rank', true);
-            $timestamp   = strtotime($indice->post_date);
+            $timestamp   = function_exists('cta_post_local_timestamp')
+                ? cta_post_local_timestamp($indice)
+                : strtotime($indice->post_date);
             $locale      = function_exists('determine_locale')
                 ? determine_locale()
                 : (function_exists('get_locale') ? get_locale() : 'fr_FR');
@@ -184,7 +185,7 @@ if (empty($indices)) {
                 if ($cible_type === 'enigme' && $enigme_id > 0) {
                     $group_title = html_entity_decode((string) get_the_title($enigme_id), ENT_QUOTES, 'UTF-8');
                 }
-                echo '<tr class="indice-group-row"><th colspan="5">' . esc_html($group_title) . '</th></tr>';
+                echo '<tr class="indice-group-row"><th colspan="4">' . esc_html($group_title) . '</th></tr>';
                 $previous_group = $order_group;
             }
             $empty_label = '';
@@ -193,12 +194,9 @@ if (empty($indices)) {
                     ? __('Image seule', 'chassesautresor-com')
                     : __('Sans contenu', 'chassesautresor-com');
             }
-            $concerne = $cible_type === 'enigme' && $enigme_id > 0
-                ? html_entity_decode((string) get_the_title($enigme_id), ENT_QUOTES, 'UTF-8')
-                : __('Toute la chasse', 'chassesautresor-com');
-            if ($step_id > 0) {
-                $concerne .= ' · ' . html_entity_decode((string) get_the_title($step_id), ENT_QUOTES, 'UTF-8');
-            }
+            $step_label = $step_id > 0
+                ? html_entity_decode((string) get_the_title($step_id), ENT_QUOTES, 'UTF-8')
+                : '';
         ?>
         <tr data-indice-id="<?= esc_attr((string) $indice->ID); ?>" data-order-group="<?= esc_attr($order_group); ?>">
             <td>
@@ -207,6 +205,9 @@ if (empty($indices)) {
             </td>
             <td>
                 <div><a href="<?= esc_url(get_permalink($indice)); ?>"><?= esc_html($indice_title); ?></a></div>
+                <?php if ($step_label !== '') : ?>
+                    <div class="indice-step"><?= esc_html($step_label); ?></div>
+                <?php endif; ?>
                 <div><span class="etiquette <?= esc_attr($etat_class); ?>"><?= esc_html($etat_label); ?></span></div>
             </td>
             <?php if ($empty_label !== '') : ?>
@@ -214,9 +215,6 @@ if (empty($indices)) {
             <?php else : ?>
                 <?php echo cta_render_proposition_cell($contenu); ?>
             <?php endif; ?>
-            <td>
-                <div><?= esc_html($concerne); ?></div>
-            </td>
             <td class="indice-actions">
                 <div class="indice-action-buttons">
                     <button
@@ -232,15 +230,17 @@ if (empty($indices)) {
                         type="button"
                         class="indice-move-up"
                         aria-label="<?= esc_attr(sprintf(__('Monter %s', 'chassesautresor-com'), $indice_title)); ?>"
+                        title="<?= esc_attr(sprintf(__('Monter %s', 'chassesautresor-com'), $indice_title)); ?>"
                     >
-                        <?= esc_html__('Monter', 'chassesautresor-com'); ?>
+                        <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
                     </button>
                     <button
                         type="button"
                         class="indice-move-down"
                         aria-label="<?= esc_attr(sprintf(__('Descendre %s', 'chassesautresor-com'), $indice_title)); ?>"
+                        title="<?= esc_attr(sprintf(__('Descendre %s', 'chassesautresor-com'), $indice_title)); ?>"
                     >
-                        <?= esc_html__('Descendre', 'chassesautresor-com'); ?>
+                        <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
                     </button>
                     <button
                         type="button"
@@ -282,4 +282,5 @@ if (empty($indices)) {
         <?php endforeach; ?>
     </tbody>
 </table>
+<p class="indice-order-status" role="status" aria-live="polite"></p>
 <?php echo cta_render_pager($page, $pages, 'indices-pager'); ?>

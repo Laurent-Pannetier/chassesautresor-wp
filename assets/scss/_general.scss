@@ -359,14 +359,10 @@ button.participant-hints {
   width: 30%;
 }
 
-.indices-table th:nth-child(4),
-.indices-table td:nth-child(4) {
-  width: 20%;
-}
-
-.indices-table th:nth-child(5),
-.indices-table td:nth-child(5) {
-  width: 10%;
+.indices-table th.indice-actions,
+.indices-table td.indice-actions {
+  width: 16rem;
+  min-width: 16rem;
 }
 
 .indices-table th.indice-actions,
@@ -440,10 +436,6 @@ button.participant-hints {
 }
 
 @media not all and (--bp-tablet) {
-  .indices-table th.indice-text,
-  .indices-table td.proposition-cell {
-    display: none;
-  }
 
   .indices-table th:first-child,
   .indices-table td:first-child,
@@ -457,14 +449,10 @@ button.participant-hints {
     width: 35%;
   }
 
-  .indices-table th:nth-child(4),
-  .indices-table td:nth-child(4) {
-    width: 30%;
-  }
-
-  .indices-table th:nth-child(5),
-  .indices-table td:nth-child(5) {
-    width: 10%;
+  .indices-table th.indice-actions,
+  .indices-table td.indice-actions {
+    width: auto;
+    min-width: 0;
   }
 
   .solutions-table th:nth-child(2),
