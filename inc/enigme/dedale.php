@@ -49,8 +49,8 @@ function cat_enigme_afficher_dedale(int $enigme_id): void
     }
 
     echo '<link rel="stylesheet" href="' . esc_url($css) . '">';
-    echo '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC'
-        . '&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">';
+    $fonts = get_stylesheet_directory_uri() . '/assets/fonts/fonts.css';
+    echo '<link rel="stylesheet" href="' . esc_url($fonts) . '">';
     echo '<div id="dedale" class="dedale-root" data-era="1860">';
     echo '<header>';
     echo '<h1>' . esc_html__('Le Dédale des Trois Âges', 'chassesautresor-com') . '</h1>';

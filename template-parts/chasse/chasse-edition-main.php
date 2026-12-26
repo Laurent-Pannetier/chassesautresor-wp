@@ -1428,6 +1428,8 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
         $stats_summary = [
             'inscrits' => 0,
             'actifs' => 0,
+            'visites_chasse' => 0,
+            'visites_site' => 0,
         ];
         if ($stats_locked) {
             $par_page_participants = 25;
@@ -1522,6 +1524,28 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                 'class' => $card_class,
                 'note'  => esc_html__(
                     'Inscrit à la chasse, ou réponse prise en compte sur une de ses énigmes, pendant la période. Les validations par simple clic ne comptent pas.',
+                    'chassesautresor-com'
+                ),
+            ]);
+            get_template_part('template-parts/common/stat-card', null, [
+                'icon'  => 'fa-solid fa-eye',
+                'label' => esc_html__('Visites de la chasse', 'chassesautresor-com'),
+                'value' => (int) ($stats_summary['visites_chasse'] ?? 0),
+                'stat'  => 'visites_chasse',
+                'class' => $card_class,
+                'note'  => esc_html__(
+                    'Pages vues de la chasse et de ses énigmes, sans cookie et sans identifier le visiteur.',
+                    'chassesautresor-com'
+                ),
+            ]);
+            get_template_part('template-parts/common/stat-card', null, [
+                'icon'  => 'fa-solid fa-globe',
+                'label' => esc_html__('Visites du site', 'chassesautresor-com'),
+                'value' => (int) ($stats_summary['visites_site'] ?? 0),
+                'stat'  => 'visites_site',
+                'class' => $card_class,
+                'note'  => esc_html__(
+                    'Pages vues du site pendant la période, sans cookie et sans identifier le visiteur.',
                     'chassesautresor-com'
                 ),
             ]);

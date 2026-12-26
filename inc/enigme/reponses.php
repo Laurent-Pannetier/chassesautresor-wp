@@ -212,17 +212,23 @@ function charger_script_etapes_enigme(): void
     }
 
     charger_script_delai_soumission();
+    $leaflet_dir = get_stylesheet_directory() . '/assets/lib/leaflet';
+    $leaflet_uri = get_stylesheet_directory_uri() . '/assets/lib/leaflet';
     wp_enqueue_style(
         'leaflet',
-        'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
+        $leaflet_uri . '/leaflet.css',
         [],
-        '1.9.4'
+        file_exists($leaflet_dir . '/leaflet.css')
+            ? (string) filemtime($leaflet_dir . '/leaflet.css')
+            : '1.9.4'
     );
     wp_enqueue_script(
         'leaflet',
-        'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+        $leaflet_uri . '/leaflet.js',
         [],
-        '1.9.4',
+        file_exists($leaflet_dir . '/leaflet.js')
+            ? (string) filemtime($leaflet_dir . '/leaflet.js')
+            : '1.9.4',
         true
     );
     $path = '/assets/js/riddle-step-player.js';

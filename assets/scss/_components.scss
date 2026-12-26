@@ -1370,9 +1370,10 @@ a[aria-disabled="true"] {
   display: inline-block;
 }
 
-/* 🔗 Boutons de partage AddToAny */
+/* Boutons de partage */
 
-a.addtoany_share {
+a.addtoany_share,
+a.cta-share-button {
 
   display: inline-flex;
   align-items: center;
@@ -1388,7 +1389,10 @@ a.addtoany_share {
 
 a.addtoany_share img,
 a.addtoany_share svg,
-a.addtoany_share span {
+a.addtoany_share span,
+a.cta-share-button img,
+a.cta-share-button svg,
+a.cta-share-button span {
   width: 30px;
   height: 30px;
   border: none;

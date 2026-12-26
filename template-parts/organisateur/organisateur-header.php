@@ -72,22 +72,19 @@ $classes_header .= ' container container--boxed';
         <div class="header-organisateur__title-row">
           <h1 class="header-organisateur__nom"><?= esc_html($titre_organisateur); ?></h1>
           <div class="header-organisateur__actions">
-            <?php if (function_exists('ADDTOANY_SHARE_SAVE_BUTTON')) : ?>
-              <?php
-              $share_url   = get_permalink($organisateur_id);
-              $share_title = $titre_organisateur;
-              $share_href  = 'https://www.addtoany.com/share#url=' . rawurlencode($share_url) . '&title=' . rawurlencode($share_title);
-              ?>
+            <?php
+            $share_url   = get_permalink($organisateur_id);
+            $share_title = $titre_organisateur;
+            ?>
               <a
-                class="a2a_dd a2a_counter organisateur-share-button addtoany_share_save addtoany_share"
-                href="<?= esc_url($share_href); ?>"
-                data-a2a-url="<?= esc_url($share_url); ?>"
-                data-a2a-title="<?= esc_attr($share_title); ?>"
+                class="organisateur-share-button cta-share-button"
+                href="<?= esc_url($share_url); ?>"
+                data-share-url="<?= esc_url($share_url); ?>"
+                data-share-title="<?= esc_attr($share_title); ?>"
                 aria-label="<?= esc_attr__('Partager', 'chassesautresor-com'); ?>"
               >
                 <?= get_svg_icon('share-icon'); ?>
               </a>
-            <?php endif; ?>
           </div>
         </div>
         <p class="header-organisateur__description">

@@ -38,21 +38,5 @@ if ( ! defined( 'ABSPATH' ) ) {
 	astra_body_bottom();
 	wp_footer();
 ?>
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const bouton = document.querySelector('#creer-profil-btn');
-    if (bouton) {
-      bouton.addEventListener('click', function () {
-        if (typeof gtag === 'function') {
-          gtag('event', 'clic_creer_profil', {
-            event_category: 'engagement',
-            event_label: 'Page devenir organisateur',
-            value: 1
-          });
-        }
-      });
-    }
-  });
-</script>
 	</body>
 </html>

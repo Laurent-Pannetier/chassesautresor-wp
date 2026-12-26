@@ -453,9 +453,6 @@ function cta_screen_shows_theme_share_button(array $context): bool
  */
 function cta_screen_needs_addtoany_script(array $context): bool
 {
-    if (cta_screen_shows_theme_share_button($context)) {
-        return true;
-    }
     if (!empty($context['widget_active'])) {
         return true;
     }

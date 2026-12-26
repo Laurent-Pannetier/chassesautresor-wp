@@ -292,39 +292,17 @@ add_action(
  */
 function cta_enqueue_barlow(): void
 {
+    $theme_uri  = get_stylesheet_directory_uri();
+    $theme_path = get_stylesheet_directory();
+    $css_rel    = '/assets/fonts/fonts.css';
+
     wp_enqueue_style(
         'chassesautresor-barlow',
-        'https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700'
-            . '&family=Saira+Semi+Condensed:wght@600;700&display=swap',
+        $theme_uri . $css_rel,
         [],
-        null
+        file_exists($theme_path . $css_rel) ? (string) filemtime($theme_path . $css_rel) : null
     );
 }
-
-/**
- * Preconnects the Google Fonts hosts used by the theme.
- *
- * @param array<int, string|array<string, string>> $urls          Resource hint URLs.
- * @param string                                    $relation_type Hint relation.
- * @return array<int, string|array<string, string>>
- */
-function cta_font_resource_hints(array $urls, string $relation_type): array
-{
-    if ('preconnect' !== $relation_type) {
-        return $urls;
-    }
-
-    $urls[] = [
-        'href' => 'https://fonts.googleapis.com',
-    ];
-    $urls[] = [
-        'href'        => 'https://fonts.gstatic.com',
-        'crossorigin' => 'anonymous',
-    ];
-
-    return $urls;
-}
-add_filter('wp_resource_hints', 'cta_font_resource_hints', 10, 2);
 
 /**
  * Chargement des styles du thème parent et enfant avec prise en charge d'Astra.
@@ -345,6 +323,32 @@ add_action('wp_enqueue_scripts', function () {
 
     cta_enqueue_barlow();
 
+    $audience_path = $theme_path . '/assets/js/audience-events.js';
+    wp_enqueue_script(
+        'cat-audience-events',
+        $theme_uri . '/assets/js/audience-events.js',
+        [],
+        file_exists($audience_path) ? (string) filemtime($audience_path) : null,
+        true
+    );
+    wp_localize_script(
+        'cat-audience-events',
+        'catAudience',
+        [
+            'ajaxUrl' => admin_url('admin-ajax.php'),
+            'nonce' => wp_create_nonce('cat_audience'),
+        ]
+    );
+
+    $share_path = $theme_path . '/assets/js/share-page.js';
+    wp_enqueue_script(
+        'cat-share-page',
+        $theme_uri . '/assets/js/share-page.js',
+        [],
+        file_exists($share_path) ? (string) filemtime($share_path) : null,
+        true
+    );
+
     if (function_exists('cat_is_showcase_visitor') && cat_is_showcase_visitor()) {
         $countdown_path = $theme_path . '/assets/js/showcase-countdown.js';
         wp_enqueue_script(
@@ -355,20 +359,6 @@ add_action('wp_enqueue_scripts', function () {
             true
         );
     }
-
-    wp_enqueue_style(
-        'chassesautresor-cinzel',
-        'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap',
-        [],
-        null
-    );
-
-    wp_enqueue_style(
-        'chassesautresor-skranji',
-        'https://fonts.googleapis.com/css2?family=Skranji:wght@700&display=swap',
-        [],
-        null
-    );
 
     $script_dir = $theme_uri . '/assets/js/';
 
@@ -417,7 +407,7 @@ add_action('wp_enqueue_scripts', function () {
         wp_enqueue_script(
             'single-hunt-analytics',
             $script_dir . 'single-hunt-analytics.js',
-            [],
+            ['cat-audience-events'],
             filemtime($theme_path . '/assets/js/single-hunt-analytics.js'),
             true
         );
@@ -500,7 +490,7 @@ add_action('wp_enqueue_scripts', function () {
         wp_enqueue_script(
             'single-hunt-analytics',
             $script_dir . 'single-hunt-analytics.js',
-            [],
+            ['cat-audience-events'],
             filemtime($theme_path . '/assets/js/single-hunt-analytics.js'),
             true
         );

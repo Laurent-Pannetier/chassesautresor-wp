@@ -8,6 +8,8 @@ function initChasseStats() {
   const cards = {
     inscrits: container.querySelector('[data-stat="inscrits"]'),
     actifs: container.querySelector('[data-stat="actifs"] .stat-value'),
+    visitesChasse: container.querySelector('[data-stat="visites_chasse"] .stat-value'),
+    visitesSite: container.querySelector('[data-stat="visites_site"] .stat-value'),
   };
   const progressionLink = document.getElementById('chasse-stats-progression');
   const allowedPeriods = ['jour', 'semaine', 'mois', 'total'];
@@ -49,6 +51,12 @@ function initChasseStats() {
     }
     if (cards.actifs && typeof stats.actifs !== 'undefined') {
       cards.actifs.textContent = stats.actifs;
+    }
+    if (cards.visitesChasse && typeof stats.visites_chasse !== 'undefined') {
+      cards.visitesChasse.textContent = stats.visites_chasse;
+    }
+    if (cards.visitesSite && typeof stats.visites_site !== 'undefined') {
+      cards.visitesSite.textContent = stats.visites_site;
     }
   }
 

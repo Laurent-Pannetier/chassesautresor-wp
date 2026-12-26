@@ -1,12 +1,10 @@
 (function () {
     'use strict';
 
-    function sendEvent(name, parameters) {
-        if (typeof window.gtag !== 'function') {
-            return;
+    function sendEvent(name) {
+        if (typeof window.catSendAudienceEvent === 'function') {
+            window.catSendAudienceEvent(name);
         }
-
-        window.gtag('event', name, parameters || {});
     }
 
     document.addEventListener('click', function (event) {
@@ -23,10 +21,7 @@
             return;
         }
 
-        sendEvent(action.dataset.singleHuntEvent || 'single_hunt_cta', {
-            action_label: action.textContent.trim(),
-            destination: action.getAttribute('href') || '',
-        });
+        sendEvent(action.dataset.singleHuntEvent || 'single_hunt_cta');
     });
 
     document.addEventListener('submit', function (event) {

@@ -276,22 +276,19 @@ if ($edition_active && !$est_complet) {
             </div>
           </div>
         <?php endif; ?>
-        <?php if (function_exists('ADDTOANY_SHARE_SAVE_BUTTON')) : ?>
-          <?php
-          $share_url   = get_permalink($chasse_id);
-          $share_title = $titre;
-          $share_href  = 'https://www.addtoany.com/share#url=' . rawurlencode($share_url) . '&title=' . rawurlencode($share_title);
-          ?>
+        <?php
+        $share_url   = get_permalink($chasse_id);
+        $share_title = $titre;
+        ?>
           <a
-            class="a2a_dd a2a_counter chasse-share-button addtoany_share_save addtoany_share"
-            href="<?= esc_url($share_href); ?>"
-            data-a2a-url="<?= esc_url($share_url); ?>"
-            data-a2a-title="<?= esc_attr($share_title); ?>"
+            class="chasse-share-button cta-share-button"
+            href="<?= esc_url($share_url); ?>"
+            data-share-url="<?= esc_url($share_url); ?>"
+            data-share-title="<?= esc_attr($share_title); ?>"
             aria-label="<?= esc_attr__('Partager', 'chassesautresor-com'); ?>"
           >
             <?= get_svg_icon('share-icon'); ?>
           </a>
-        <?php endif; ?>
         <?php if ($edition_active) : ?>
           <?php
             $chasse_edition_url = function_exists('cta_shell_edition_url')
