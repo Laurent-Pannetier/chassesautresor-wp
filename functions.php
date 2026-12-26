@@ -337,7 +337,7 @@ add_action('wp_enqueue_scripts', function () {
         [
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('cat_audience'),
-        ]
+        ] + (function_exists('cat_audience_page_signal') ? cat_audience_page_signal() : [])
     );
 
     $share_path = $theme_path . '/assets/js/share-page.js';

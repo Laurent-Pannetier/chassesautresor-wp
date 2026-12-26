@@ -1443,6 +1443,7 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
             'actifs' => 0,
             'visites_chasse' => 0,
             'visiteurs_chasse' => 0,
+            'visiteurs_accueil' => 0,
         ];
         if ($stats_locked) {
             $par_page_participants = 25;
@@ -1529,6 +1530,10 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                   'chassesautresor-com'
               ),
           ];
+          $home_notes = array_map(
+              static fn (string $note): string => __('Page d’accueil publique du site.', 'chassesautresor-com') . ' ' . $note,
+              $visitor_notes
+          );
           ?>
           <div
             class="dashboard-grid stats-cards"
@@ -1536,6 +1541,9 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
             data-visitors-day-note="<?= esc_attr($visitor_notes['jour']); ?>"
             data-visitors-period-note="<?= esc_attr($visitor_notes['semaine']); ?>"
             data-visitors-total-note="<?= esc_attr($visitor_notes['total']); ?>"
+            data-home-day-note="<?= esc_attr($home_notes['jour']); ?>"
+            data-home-period-note="<?= esc_attr($home_notes['semaine']); ?>"
+            data-home-total-note="<?= esc_attr($home_notes['total']); ?>"
             data-audience-total-note="<?= esc_attr__('Depuis le 26/12/2026. Sans cookie et sans identifier le visiteur.', 'chassesautresor-com'); ?>"
             data-audience-period-note="<?= esc_attr__('Sans cookie et sans identifier le visiteur.', 'chassesautresor-com'); ?>"
           >
@@ -1581,6 +1589,14 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                 'stat'  => 'visiteurs_chasse',
                 'class' => $card_class,
                 'note'  => esc_html($visitor_notes[$periode] ?? $visitor_notes['semaine']),
+            ]);
+            get_template_part('template-parts/common/stat-card', null, [
+                'icon'  => 'fa-solid fa-bullhorn',
+                'label' => esc_html__('Visiteurs de l’accueil', 'chassesautresor-com'),
+                'value' => (int) ($stats_summary['visiteurs_accueil'] ?? 0),
+                'stat'  => 'visiteurs_accueil',
+                'class' => $card_class,
+                'note'  => esc_html($home_notes[$periode] ?? $home_notes['semaine']),
             ]);
             ?>
           </div>

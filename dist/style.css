@@ -7967,6 +7967,11 @@ button.stats-reset {
   line-height: 1.2;
 }
 
+@media (max-width: 1023px) {
+  #chasse-tab-stats .stats-cards > .dashboard-card:nth-child(5):last-child, #chasse-tab-stats .stats-cards > .carte-orgy:nth-child(5):last-child {
+    grid-column: 1/-1;
+  }
+}
 @media (min-width: 1024px) {
   #chasse-tab-stats .stats-cards,
   #chasse-tab-stats .dashboard-grid {
@@ -7976,9 +7981,17 @@ button.stats-reset {
   #chasse-tab-stats .dashboard-grid:has(> .dashboard-card:nth-child(4), > .carte-orgy:nth-child(4)) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+  #chasse-tab-stats .stats-cards:has(> .dashboard-card:nth-child(5), > .carte-orgy:nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   #enigme-tab-stats .stats-cards,
   #enigme-tab-stats .dashboard-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  #chasse-tab-stats .stats-cards:has(> .dashboard-card:nth-child(5), > .carte-orgy:nth-child(5)) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 #enigme-tab-stats,
