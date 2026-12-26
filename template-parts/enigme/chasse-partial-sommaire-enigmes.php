@@ -204,6 +204,10 @@ foreach ($ids_enigmes as $enigme_id) {
         'url' => $url,
         'image_id' => $image_id,
         'trouvee' => in_array($statut_utilisateur, ['resolue', 'terminee'], true),
+        // Same source as the progression page: opening the enigma is what starts it.
+        'commencee' => !in_array($statut_utilisateur, ['', 'non_commencee'], true)
+            || (function_exists('utilisateur_est_engage_dans_enigme')
+                && utilisateur_est_engage_dans_enigme($utilisateur_id, $enigme_id)),
         'attente' => $etat === 'accessible' && $statut_utilisateur === 'non_commencee',
         'verrouillee' => $verrouillee,
         'precision' => $precision,
@@ -308,7 +312,7 @@ if ($peut_editer_chasse && function_exists('cta_shell_edition_url')) {
             <?php endif; ?>
         </div>
     <?php endif; ?>
-    <h3 class="sommaire-bd__kicker"><?php esc_html_e('Sommaire', 'chassesautresor-com'); ?></h3>
+    <h3 class="screen-reader-text"><?php esc_html_e('Sommaire', 'chassesautresor-com'); ?></h3>
     <?php if ($lignes === []) : ?>
         <p class="sommaire-bd__vide">
             <?php

@@ -15,27 +15,6 @@
     0 16px 36px rgba(0, 0, 0, 0.28);
 }
 
-.sommaire-bd .sommaire-bd__kicker {
-  margin: 0 0 var(--space-md);
-  color: #5c4632;
-  font-family: "Skranji", Palatino, "Palatino Linotype", serif;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  line-height: 1.2;
-  text-align: center;
-  text-transform: uppercase;
-}
-
-.sommaire-bd__kicker::after {
-  content: "";
-  display: block;
-  width: 3.5rem;
-  height: 1px;
-  margin: 0.65rem auto 0;
-  background: rgba(92, 70, 50, 0.45);
-}
-
 .sommaire-bd__outils {
   display: flex;
   flex-wrap: wrap;

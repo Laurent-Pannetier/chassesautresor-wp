@@ -17,18 +17,6 @@ html[data-theme="day"] .sommaire-bd--roue {
   --roue-signe: #5d4a00;
 }
 
-.sommaire-bd--roue .sommaire-bd__kicker {
-  color: var(--roue-or);
-  font-family: "Cinzel", Palatino, "Palatino Linotype", serif;
-  font-size: 1.5rem;
-  letter-spacing: 0.04em;
-}
-
-.sommaire-bd--roue .sommaire-bd__kicker::after {
-  background: var(--roue-or);
-  opacity: 0.45;
-}
-
 .sommaire-bd__plateau {
   display: flex;
   flex-wrap: wrap;
@@ -199,6 +187,12 @@ html[data-theme="day"] .sommaire-bd__glyphe {
   fill-opacity: 0.12;
 }
 
+/* Pas encore ouverte : volet de fer riveté. La couleur vient en l'ouvrant. */
+.roue__email.roue__case--neuve {
+  fill: #17191d;
+  fill-opacity: 1;
+}
+
 .roue__rainure {
   fill: none;
   stroke: #120a04;
@@ -224,6 +218,23 @@ html[data-theme="day"] .sommaire-bd__glyphe {
   font-family: "Cinzel", Palatino, "Palatino Linotype", serif;
   font-size: 68px;
   font-weight: 700;
+}
+
+.roue__case--neuve .roue__numero {
+  font-size: 76px;
+}
+
+.roue__numero--creux {
+  fill: #0b0d10;
+  filter: blur(1.2px);
+}
+
+.roue__numero--arete {
+  fill: #eef1f4;
+}
+
+.roue__numero--fer {
+  fill: url("#roue-fer");
 }
 
 .roue__signe {
