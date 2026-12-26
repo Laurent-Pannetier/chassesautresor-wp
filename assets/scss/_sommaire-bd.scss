@@ -24,8 +24,13 @@
   margin: 0 0 var(--space-md);
 }
 
+.sommaire-bd__test {
+  margin: 0;
+}
+
 .sommaire-bd__outil {
   display: inline-flex;
+  box-sizing: border-box;
   align-items: center;
   gap: 0.4rem;
   min-height: 2.25rem;

@@ -1,5 +1,5 @@
 /**
- * Summary wheel: the name of the cell under the pointer or the focus covers the medallion.
+ * Summary wheel: the central coin turns over to name the cell under the pointer or the focus.
  * There is no hover on a touch screen: a first tap names the cell, a second one opens it.
  */
 (function () {
@@ -15,7 +15,9 @@
 
     let touch = false;
     let named = null;
+    let closing = 0;
     const show = (cell) => {
+      window.clearTimeout(closing);
       title.textContent = cell.dataset.titre;
       status.textContent = cell.dataset.etat;
       path.textContent = cell.dataset.voie || '';
@@ -24,8 +26,12 @@
     };
     const hide = () => {
       named = null;
-      open.hidden = true;
-      centre.classList.remove('roue__centre--visible', 'roue__centre--tactile');
+      window.clearTimeout(closing);
+      // Short wait: crossing the centre from one cell to another does not turn the coin twice.
+      closing = window.setTimeout(() => {
+        open.hidden = true;
+        centre.classList.remove('roue__centre--visible', 'roue__centre--tactile');
+      }, 120);
     };
 
     wheel.querySelectorAll('.roue__case').forEach((cell) => {

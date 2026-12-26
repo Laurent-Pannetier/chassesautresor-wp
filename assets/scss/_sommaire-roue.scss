@@ -303,12 +303,47 @@ html[data-theme="day"] .sommaire-bd__glyphe {
   width: 33.2%;
   aspect-ratio: 1;
   margin: 33.4% 0 0;
-  padding: 0 1.5%;
-  border-radius: 50%;
-  background: rgba(7, 13, 31, 0.9);
-  opacity: 0;
   transform: translateX(-50%);
-  transition: opacity var(--transition-fast);
+  perspective: 900px;
+  pointer-events: none;
+}
+
+/* La pièce se retourne : seule la rotation est animée, par la carte graphique. */
+.roue__piece {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.35, 0.1, 0.25, 1);
+}
+
+.roue__centre--visible .roue__piece {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roue__piece {
+    transition: none;
+  }
+}
+
+.roue__pile,
+.roue__face {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 50%;
+  backface-visibility: hidden;
+}
+
+.roue__face {
+  padding: 0 5%;
+  background:
+    linear-gradient(rgba(7, 13, 31, 0.9), rgba(7, 13, 31, 0.9)),
+    var(--piece) center / 100% 100%;
+  transform: rotateY(180deg);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -318,11 +353,6 @@ html[data-theme="day"] .sommaire-bd__glyphe {
   font-size: clamp(0.8rem, 1.6vw, 1rem);
   line-height: 1.2;
   text-align: center;
-  pointer-events: none;
-}
-
-.roue__centre--visible {
-  opacity: 1;
 }
 
 /* Au doigt : un premier appui nomme la case, le second (ou le centre) l'ouvre. */

@@ -270,9 +270,15 @@ $edition_chasse_url = '';
 if ($peut_editer_chasse && function_exists('cta_shell_edition_url')) {
     $edition_chasse_url = cta_shell_edition_url('chasse', (int) $chasse_id, 'parametres');
 }
+
+$joueurs_test = $est_privilegie
+    && function_exists('cat_user_can_use_test_players')
+    && cat_user_can_use_test_players()
+    ? cat_get_test_players()
+    : [];
 ?>
 <div class="sommaire-bd<?php echo $avec_roue ? ' sommaire-bd--roue' : ''; ?>">
-    <?php if ($peut_ajouter || $edition_chasse_url !== '') : ?>
+    <?php if ($peut_ajouter || $edition_chasse_url !== '' || $joueurs_test !== []) : ?>
         <div class="sommaire-bd__outils">
             <?php if ($peut_ajouter) : ?>
                 <?php if ($has_incomplete) : ?>
@@ -313,6 +319,25 @@ if ($peut_editer_chasse && function_exists('cta_shell_edition_url')) {
                     <span><?php esc_html_e('Éditer la chasse', 'chassesautresor-com'); ?></span>
                 </a>
             <?php endif; ?>
+            <?php foreach ($joueurs_test as $joueur_test) : ?>
+                <form class="sommaire-bd__test" method="post" action="<?php echo esc_url(home_url('/')); ?>">
+                    <?php
+                    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                    echo cat_test_player_form_fields('play', $joueur_test['id'], (int) $chasse_id);
+                    ?>
+                    <button type="submit" class="sommaire-bd__outil">
+                        <i class="fa-solid fa-user-check" aria-hidden="true"></i>
+                        <span>
+                            <?php
+                            echo esc_html(count($joueurs_test) === 1
+                                ? __('Tester comme un joueur', 'chassesautresor-com')
+                                /* translators: %s: test player name. */
+                                : sprintf(__('Tester en tant que %s', 'chassesautresor-com'), $joueur_test['name']));
+                            ?>
+                        </span>
+                    </button>
+                </form>
+            <?php endforeach; ?>
         </div>
     <?php endif; ?>
     <h3 class="screen-reader-text"><?php esc_html_e('Sommaire', 'chassesautresor-com'); ?></h3>

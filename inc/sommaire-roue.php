@@ -56,11 +56,16 @@ function cat_roue_glyph_icon(int $riddleId, int $place): string
  */
 function cat_roue_object(array $object, float $angle): string
 {
-    $turn = $object['outward'] ? ' rotate(' . round($angle - 180, 1) . ')' : '';
+    $class = 'roue__objet' . ($object['ready'] ? '' : ' roue__objet--reserve');
+    $letter = '';
+    if (($object['letter'] ?? '') !== '') {
+        $letter = '<g transform="translate(' . cat_roue_point(434, $angle) . ')" class="' . $class . '">'
+            . '<image href="' . esc_attr($object['letter']) . '" x="-38" y="-38" width="76" height="76"/></g>';
+    }
 
-    return '<g transform="translate(' . cat_roue_point(325, $angle) . ')' . $turn . ' translate('
+    return $letter . '<g transform="translate(' . cat_roue_point(325, $angle) . ') translate('
         . (float) $object['dx'] . ' ' . (float) $object['dy'] . ')"'
-        . ' class="roue__objet' . ($object['ready'] ? '' : ' roue__objet--reserve') . '">'
+        . ' class="' . $class . '">'
         . '<image href="' . esc_attr($object['src']) . '" x="' . (-$object['width'] / 2) . '" y="'
         . (-$object['height'] / 2) . '" width="' . (float) $object['width'] . '" height="'
         . (float) $object['height'] . '"/></g>';
@@ -215,7 +220,7 @@ function cat_roue_html(array $cells, array $rows): string
             // Both halves read from left to right.
             $shift = ($place === 0) === $below ? 5.6 : -5.6;
             $drawings .= '<use class="roue__glyphe" href="#' . $id . '" transform="translate('
-                . cat_roue_point(439, $angle + $shift) . ') scale(.7) translate(-50 -50)"/>';
+                . cat_roue_point(434, $angle + $shift) . ') scale(.67) translate(-50 -50)"/>';
         }
         $drawings .= '</g>';
 
@@ -254,6 +259,7 @@ function cat_roue_html(array $cells, array $rows): string
         . '<image id="roue-baton" href="' . $image('roue-baton-fer') . '" x="-48" y="-48" width="96" height="96"/>'
         . '<image id="roue-capucine" href="' . $image('roue-capucine-fer') . '" x="-36" y="-36" width="72" height="72"/>'
         . '<image id="roue-arbre" href="' . $image('roue-arbre-fer') . '" x="-45" y="-45" width="90" height="90"/>'
+        . '<image id="roue-pelle" href="' . $image('roue-pelle-fer') . '" x="-54" y="-54" width="108" height="108"/>'
         . '<image id="roue-eventail" href="' . $image('roue-eventail-fer') . '" x="-50" y="-50" width="100" height="100"/>'
         . '<g id="roue-roue">' . cat_roue_wheel_mark() . '</g>'
         . '<linearGradient id="roue-fer" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#c6ccd3"/>'
@@ -264,15 +270,18 @@ function cat_roue_html(array $cells, array $rows): string
         . esc_attr__('Roue des énigmes', 'chassesautresor-com') . '">'
         . '<defs>' . $defs . '</defs>'
         . '<image href="' . $image('roue-vide') . '" x="-500" y="-500" width="1000" height="1000"/>'
-        . '<image href="' . $image('roue-centre') . '" x="-166" y="-166" width="332" height="332"/>'
         . $grounds
         . '<path class="roue__rainure" d="' . $grooves . '"/><path class="roue__filet" d="' . $grooves . '"/>'
         . '<g class="roue__dessins" aria-hidden="true">' . $drawings . '</g>'
         . $links . '</svg>'
-        . '<p class="roue__centre" data-roue-centre aria-hidden="true"><span class="roue__voie" data-roue-voie></span>'
+        // A coin: the medallion on one side, the name of the cell on the other.
+        . '<div class="roue__centre" data-roue-centre aria-hidden="true"><div class="roue__piece">'
+        . '<img class="roue__pile" src="' . $image('roue-centre') . '" alt="" width="560" height="560">'
+        . '<p class="roue__face" style="--piece: url(\'' . $image('roue-centre') . '\')">'
+        . '<span class="roue__voie" data-roue-voie></span>'
         . '<strong data-roue-titre></strong>'
         . '<span data-roue-etat></span><span class="roue__ouvrir" data-roue-ouvrir hidden>'
-        . esc_html__('Ouvrir', 'chassesautresor-com') . '</span></p>'
+        . esc_html__('Ouvrir', 'chassesautresor-com') . '</span></p></div></div>'
         . '<p class="roue__bilan"><strong>' . esc_html($title) . '</strong>'
         . ($note !== '' ? '<span>' . esc_html($note) . '</span>' : '') . '</p></div>';
 }
