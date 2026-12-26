@@ -1252,7 +1252,8 @@ html[data-theme="day"] .home-enigmas-preserve {
 
 .progression-hunts__link[aria-current="page"],
 .progression-period a[aria-current="page"],
-.progression-period button[aria-current="page"] {
+.progression-period button[aria-current="page"],
+.progression-period button[aria-pressed="true"] {
   border-color: transparent;
   background: var(--shell-accent);
   color: var(--shell-accent-text);
@@ -4655,19 +4656,6 @@ body.shell-edition .edition-animation-table .badge-action.delete:focus-visible {
 body.shell-edition .edition-animation-table .pager {
   margin: 0;
   padding: 0.65rem 0.85rem 0.85rem;
-  color: var(--shell-text);
-}
-
-body.shell-edition .edition-animation-table .pager button,
-body.shell-edition .edition-animation-table .pager button:hover,
-body.shell-edition .edition-animation-table .pager button:focus-visible {
-  background: var(--shell-surface-2);
-  color: var(--shell-text);
-  opacity: 1;
-}
-
-body.shell-edition .edition-animation-table .pager-info {
-  color: var(--shell-muted);
 }
 
 /* Generic pages keep the fallback banner. In the shell it stays in the
@@ -5043,4 +5031,29 @@ body:not(.shell-edition):not(.page-template-templates-page-devenir-organisateur-
   background: var(--shell-primary-button-hover);
   border-color: var(--shell-primary-button-hover);
   color: var(--shell-primary-button-text);
+}
+
+/* One palette for every pager built by cta_render_pager, day and night. */
+.pager button,
+.pager button:hover,
+.pager button:focus-visible,
+.pager button:disabled,
+.pager .pager-select,
+.pager .pager-select:hover,
+.pager .pager-select:focus-visible,
+.pager .pager-select:disabled {
+  border-color: var(--shell-border);
+  background: var(--shell-surface-2);
+  color: var(--shell-text);
+  opacity: 1;
+}
+
+.pager button:focus-visible,
+.pager .pager-select:focus-visible {
+  outline: 2px solid var(--shell-accent-ink);
+  outline-offset: 2px;
+}
+
+.pager .pager-info {
+  color: var(--shell-text);
 }

@@ -27,40 +27,15 @@ if ($showPending && $partie === 'relire' && $pending === []) {
     return;
 }
 
-$published = [];
 $closed = [];
 foreach ($treated as $row) {
-    if ((string) ($row['statut'] ?? '') === 'publie') {
-        $published[] = $row;
-    } else {
+    if ((string) ($row['statut'] ?? '') !== 'publie') {
         $closed[] = $row;
     }
 }
 
-$perPage = 10;
 $page = isset($_GET['avis_page']) ? max(1, (int) $_GET['avis_page']) : 1;
-$pages = max(1, (int) ceil(count($published) / $perPage));
-if ($page > $pages) {
-    $page = $pages;
-}
-$pagePublished = array_slice($published, ($page - 1) * $perPage, $perPage);
-
-$renderAuthor = static function (array $row): string {
-    $author = get_userdata((int) ($row['user_id'] ?? 0));
-    if (!$author) {
-        return '';
-    }
-    $name = trim((string) $author->display_name);
-
-    return $name !== '' ? $name : (string) $author->user_login;
-};
-
-$renderReasonOptions = static function (array $reasons): void {
-    echo '<option value="">' . esc_html__('Choisir un motif', 'chassesautresor-com') . '</option>';
-    foreach ($reasons as $key => $label) {
-        echo '<option value="' . esc_attr($key) . '">' . esc_html($label) . '</option>';
-    }
-};
+$publishedPage = cta_hunt_review_published_page_data($huntId, $page);
 ?>
 <?php if ($showPending) : ?>
 <section class="hunt-review-moderation edition-animation-section" aria-labelledby="hunt-review-moderation-title">
@@ -68,7 +43,7 @@ $renderReasonOptions = static function (array $reasons): void {
     <?php foreach ($pending as $row) : ?>
         <article class="hunt-review-moderation__item">
             <p>
-                <strong><?php echo esc_html($renderAuthor($row)); ?></strong>
+                <strong><?php echo esc_html(cta_hunt_review_author_name($row)); ?></strong>
                 <?php echo esc_html(cta_hunt_review_readable_date((string) ($row['updated_at'] ?? ''))); ?>
                 <?php echo cat_hunt_review_stars_html((int) ($row['note'] ?? 0)); // phpcs:ignore ?>
                 <?php if ((int) ($row['test'] ?? 0) === 1) : ?>
@@ -90,7 +65,7 @@ $renderReasonOptions = static function (array $reasons): void {
                     <label>
                         <?php esc_html_e('Motif de refus', 'chassesautresor-com'); ?>
                         <select name="motif">
-                            <?php $renderReasonOptions($reasons); ?>
+                            <?php echo cta_hunt_review_reason_options_html($reasons); // phpcs:ignore ?>
                         </select>
                     </label>
                 </div>
@@ -113,102 +88,27 @@ $renderReasonOptions = static function (array $reasons): void {
 <?php endif; ?>
 
 <?php if ($showTreated) : ?>
-<section class="hunt-review-moderation edition-animation-section" aria-labelledby="hunt-review-treated-title">
-    <h3 id="hunt-review-treated-title"><?php esc_html_e('Avis publiés', 'chassesautresor-com'); ?></h3>
+<section class="hunt-review-moderation edition-animation-section" aria-labelledby="hunt-review-treated-title"
+    data-hunt-id="<?php echo esc_attr((string) $huntId); ?>">
+    <h3 id="hunt-review-treated-title" tabindex="-1"><?php esc_html_e('Avis publiés', 'chassesautresor-com'); ?></h3>
     <p class="hunt-review-moderation__home-count">
         <?php echo esc_html(cta_hunt_review_home_status_text($featuredCount, $publishedCount)); ?>
     </p>
-    <?php if ($published === []) : ?>
-        <p><?php esc_html_e('Aucun avis publié.', 'chassesautresor-com'); ?></p>
-    <?php endif; ?>
-    <?php foreach ($pagePublished as $row) : ?>
+    <div data-hunt-review-published-list
+        data-hunt-id="<?php echo esc_attr((string) $huntId); ?>"
+        data-page="<?php echo esc_attr((string) $publishedPage['page']); ?>"
+        data-pages="<?php echo esc_attr((string) $publishedPage['pages']); ?>">
         <?php
-        $text = (string) ($row['texte'] ?? '');
-        $excerpt = function_exists('mb_substr') ? mb_substr($text, 0, 90) : substr($text, 0, 90);
-        $onHome = (int) ($row['accueil_ordre'] ?? 0) > 0;
+        get_template_part(
+            'template-parts/chasse/chasse-avis-publies-liste',
+            null,
+            $publishedPage
+        );
         ?>
-        <details class="hunt-review-moderation__item hunt-review-moderation__published">
-            <summary>
-                <strong><?php echo esc_html($renderAuthor($row)); ?></strong>
-                <?php echo esc_html(cta_hunt_review_readable_date((string) ($row['updated_at'] ?? ''))); ?>
-                <?php echo cat_hunt_review_stars_html((int) ($row['note'] ?? 0)); // phpcs:ignore ?>
-                <span><?php echo esc_html($excerpt); ?><?php echo strlen($text) > 90 ? '…' : ''; ?></span>
-                <?php if ($onHome) : ?>
-                    <span class="hunt-review-moderation__home-tag"><?php esc_html_e('Sur l’accueil', 'chassesautresor-com'); ?></span>
-                <?php endif; ?>
-            </summary>
-            <p><?php echo esc_html($text); ?></p>
-            <p class="hunt-review-moderation__status" data-hunt-review-status role="status" aria-live="polite"></p>
-            <p><?php echo esc_html(cta_hunt_review_status_label('publie')); ?></p>
-            <?php if ((int) ($row['test'] ?? 0) === 1) : ?>
-                <p><?php esc_html_e('Avis de test', 'chassesautresor-com'); ?></p>
-            <?php endif; ?>
-            <button type="button" class="bouton-texte" data-hunt-review-feature
-                data-review-id="<?php echo esc_attr((string) (int) $row['id']); ?>"
-                data-accueil="<?php echo $onHome ? '0' : '1'; ?>">
-                <?php
-                echo esc_html(
-                    $onHome
-                        ? __('Retirer de l’accueil', 'chassesautresor-com')
-                        : __('Mettre sur l’accueil', 'chassesautresor-com')
-                );
-                ?>
-            </button>
-            <button type="button" class="bouton-texte" data-hunt-review-remove-open>
-                <?php esc_html_e('Retirer l’avis…', 'chassesautresor-com'); ?>
-            </button>
-            <form class="hunt-review-moderation__actions" data-hunt-review-remove hidden>
-                <input type="hidden" name="avis_id" value="<?php echo esc_attr((string) (int) $row['id']); ?>">
-                <p><?php esc_html_e('Une mauvaise note ou une critique n’est pas un motif de retrait.', 'chassesautresor-com'); ?></p>
-                <label>
-                    <?php esc_html_e('Motif de retrait', 'chassesautresor-com'); ?>
-                    <select name="motif" required>
-                        <?php $renderReasonOptions($reasons); ?>
-                    </select>
-                </label>
-                <button type="submit" class="bouton-texte">
-                    <?php esc_html_e('Retirer l’avis', 'chassesautresor-com'); ?>
-                </button>
-                <button type="button" class="bouton-texte" data-hunt-review-remove-cancel>
-                    <?php esc_html_e('Annuler', 'chassesautresor-com'); ?>
-                </button>
-            </form>
-        </details>
-    <?php endforeach; ?>
-    <?php if ($pages > 1) : ?>
-        <nav class="hunt-review-moderation__pager" aria-label="<?php esc_attr_e('Pages des avis publiés', 'chassesautresor-com'); ?>">
-            <?php for ($i = 1; $i <= $pages; $i++) : ?>
-                <?php
-                $url = add_query_arg('avis_page', (string) $i);
-                ?>
-                <a href="<?php echo esc_url($url); ?>"<?php echo $i === $page ? ' aria-current="page"' : ''; ?>>
-                    <?php echo esc_html((string) $i); ?>
-                </a>
-            <?php endfor; ?>
-        </nav>
-    <?php endif; ?>
+    </div>
 
-    <?php if ($closed !== []) : ?>
-        <details class="hunt-review-moderation__closed">
-            <summary><?php esc_html_e('Avis refusés et retirés', 'chassesautresor-com'); ?></summary>
-            <?php foreach ($closed as $row) : ?>
-                <article class="hunt-review-moderation__item">
-                    <p>
-                        <strong><?php echo esc_html($renderAuthor($row)); ?></strong>
-                        <?php echo esc_html(cta_hunt_review_readable_date((string) ($row['updated_at'] ?? ''))); ?>
-                        <?php echo esc_html(cta_hunt_review_status_label((string) ($row['statut'] ?? ''))); ?>
-                    </p>
-                    <p><?php echo esc_html((string) ($row['texte'] ?? '')); ?></p>
-                    <p class="hunt-review-moderation__status" data-hunt-review-status role="status" aria-live="polite"></p>
-                    <?php
-                    $reason = \ChassesAuTresor\Core\Reviews\HuntReviewReasons::label((string) ($row['motif'] ?? ''));
-                    if ($reason !== '') :
-                        ?>
-                        <p><?php echo esc_html($reason); ?></p>
-                    <?php endif; ?>
-                </article>
-            <?php endforeach; ?>
-        </details>
-    <?php endif; ?>
+    <div data-hunt-review-closed>
+        <?php get_template_part('template-parts/chasse/chasse-avis-fermes', null, ['closed' => $closed]); ?>
+    </div>
 </section>
 <?php endif; ?>

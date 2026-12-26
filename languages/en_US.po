@@ -1181,24 +1181,24 @@ msgid "ID %d"
 msgstr "ID %d"
 
 #: inc/pager.php:29
-msgid "First page"
-msgstr "Première page"
+msgid "Première page"
+msgstr "First page"
 
 #: inc/pager.php:30
-msgid "Previous page"
-msgstr "Page précédente"
+msgid "Page précédente"
+msgstr "Previous page"
 
 #: inc/pager.php:32
-msgid "Go to page"
-msgstr "Aller à la page"
+msgid "Aller à la page"
+msgstr "Go to page"
 
 #: inc/pager.php:39
-msgid "Next page"
-msgstr "Page suivante"
+msgid "Page suivante"
+msgstr "Next page"
 
 #: inc/pager.php:40
-msgid "Last page"
-msgstr "Dernière page"
+msgid "Dernière page"
+msgstr "Last page"
 
 #: inc/table.php:32
 #, fuzzy

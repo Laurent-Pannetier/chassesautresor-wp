@@ -377,11 +377,14 @@ if ($objet_type !== 'organisateur') {
   <div class="edition-panel-body edition-animation">
     <?php
     if ($peut_relire_avis) {
+        echo '<div data-hunt-review-pending-slot data-hunt-id="' . esc_attr((string) (int) $objet_id) . '">';
+        echo '<p class="hunt-review-moderation__notice" data-hunt-review-notice role="status"></p>';
         get_template_part(
             'template-parts/chasse/chasse-avis-relecture',
             null,
             ['chasse_id' => (int) $objet_id, 'partie' => 'relire']
         );
+        echo '</div>';
     }
     ?>
 
@@ -474,11 +477,14 @@ if ($objet_type !== 'organisateur') {
 
     <?php
     if ($peut_relire_avis) {
+        echo '<div data-hunt-review-treated-slot data-hunt-id="' . esc_attr((string) (int) $objet_id) . '">';
+        echo '<p class="hunt-review-moderation__notice" data-hunt-review-notice role="status"></p>';
         get_template_part(
             'template-parts/chasse/chasse-avis-relecture',
             null,
             ['chasse_id' => (int) $objet_id, 'partie' => 'traites']
         );
+        echo '</div>';
     }
     ?>
 

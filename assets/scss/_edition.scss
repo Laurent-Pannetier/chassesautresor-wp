@@ -3172,7 +3172,7 @@ body.shell-edition .edition-tab.active:focus-visible {
 
 .pager-info {
   margin: 0 8px;
-  color: var(--color-editor-text);
+  color: var(--shell-text, var(--color-editor-text));
   font-size: 0.875rem;
   display: inline-flex;
   align-items: center;

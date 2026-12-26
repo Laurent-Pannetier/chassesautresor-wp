@@ -230,6 +230,163 @@ function cta_hunt_review_home_status_text(int $featuredCount, int $publishedCoun
 }
 
 /**
+ * Display name of the player who wrote a review.
+ *
+ * @param array<string, mixed> $row Review row.
+ */
+function cta_hunt_review_author_name(array $row): string
+{
+    $author = function_exists('get_userdata') ? get_userdata((int) ($row['user_id'] ?? 0)) : false;
+    if (!$author) {
+        return '';
+    }
+    $name = trim((string) $author->display_name);
+
+    return $name !== '' ? $name : (string) $author->user_login;
+}
+
+/**
+ * Refusal or withdrawal reason options.
+ *
+ * @param array<string, string> $reasons Reason key to label.
+ */
+function cta_hunt_review_reason_options_html(array $reasons): string
+{
+    $html = '<option value="">' . esc_html__('Choisir un motif', 'chassesautresor-com') . '</option>';
+    foreach ($reasons as $key => $label) {
+        $html .= '<option value="' . esc_attr((string) $key) . '">' . esc_html((string) $label) . '</option>';
+    }
+
+    return $html;
+}
+
+/**
+ * Published reviews for one moderation page, clamped to the last page.
+ *
+ * @return array{
+ *   hunt_id:int,
+ *   published:array<int, array<string, mixed>>,
+ *   page:int,
+ *   pages:int,
+ *   reasons:array<string, string>,
+ *   empty:bool
+ * }
+ */
+function cta_hunt_review_published_page_data(int $huntId, int $page): array
+{
+    $published = [];
+    if ($huntId > 0 && function_exists('cat_hunt_review_repository')) {
+        foreach (cat_hunt_review_repository()->treated($huntId) as $row) {
+            if ((string) ($row['statut'] ?? '') === 'publie') {
+                $published[] = $row;
+            }
+        }
+    }
+    $perPage = 10;
+    $pages = max(1, (int) ceil(count($published) / $perPage));
+    $page = max(1, $page);
+    if ($page > $pages) {
+        $page = $pages;
+    }
+
+    return [
+        'hunt_id' => $huntId,
+        'published' => array_slice($published, ($page - 1) * $perPage, $perPage),
+        'page' => $page,
+        'pages' => $pages,
+        'reasons' => \ChassesAuTresor\Core\Reviews\HuntReviewReasons::labels(),
+        'empty' => $published === [],
+    ];
+}
+
+/**
+ * Inner HTML of the published-review list and its pager.
+ *
+ * @return array{html:string,page:int,pages:int}
+ */
+function cta_hunt_review_published_list_html(int $huntId, int $page): array
+{
+    $data = cta_hunt_review_published_page_data($huntId, $page);
+    ob_start();
+    get_template_part('template-parts/chasse/chasse-avis-publies-liste', null, $data);
+
+    return [
+        'html' => (string) ob_get_clean(),
+        'page' => (int) $data['page'],
+        'pages' => (int) $data['pages'],
+    ];
+}
+
+/**
+ * Pending-review section HTML, or an empty string when nothing is waiting.
+ */
+function cta_hunt_review_pending_html(int $huntId): string
+{
+    ob_start();
+    get_template_part(
+        'template-parts/chasse/chasse-avis-relecture',
+        null,
+        ['chasse_id' => $huntId, 'partie' => 'relire']
+    );
+
+    return (string) ob_get_clean();
+}
+
+/**
+ * Refused and withdrawn reviews HTML.
+ */
+function cta_hunt_review_closed_html(int $huntId): string
+{
+    $closed = [];
+    if ($huntId > 0 && function_exists('cat_hunt_review_repository')) {
+        foreach (cat_hunt_review_repository()->treated($huntId) as $row) {
+            if ((string) ($row['statut'] ?? '') !== 'publie') {
+                $closed[] = $row;
+            }
+        }
+    }
+    ob_start();
+    get_template_part('template-parts/chasse/chasse-avis-fermes', null, ['closed' => $closed]);
+
+    return (string) ob_get_clean();
+}
+
+/**
+ * Moderation lists after a review action, staying on the requested page when it still exists.
+ *
+ * @return array{
+ *   pendingHtml:string,
+ *   publishedHtml:string,
+ *   closedHtml:string,
+ *   homeStatus:string,
+ *   pendingCount:int,
+ *   page:int,
+ *   pages:int
+ * }
+ */
+function cta_hunt_review_moderation_state(int $huntId, int $page): array
+{
+    $published = cta_hunt_review_published_list_html($huntId, $page);
+    $service = function_exists('cat_hunt_review_service') ? cat_hunt_review_service() : null;
+    $featured = $service ? $service->featuredCount($huntId) : 0;
+    $publishedCount = $service ? (int) ($service->summary($huntId)['count'] ?? 0) : 0;
+    $pendingCount = 0;
+    if ($huntId > 0 && function_exists('cat_hunt_review_repository')) {
+        $pendingCount = cat_hunt_review_repository()->pendingCount($huntId);
+    }
+
+    return [
+        'pendingHtml' => cta_hunt_review_pending_html($huntId),
+        'publishedHtml' => $published['html'],
+        'closedHtml' => cta_hunt_review_closed_html($huntId),
+        'homeStatus' => cta_hunt_review_home_status_text($featured, $publishedCount),
+        'pendingCount' => $pendingCount,
+        'page' => $published['page'],
+        'pages' => $published['pages'],
+    ];
+}
+
+/**
  * Load the review script where a player can open the dialog or withdraw a review.
  */
 function cta_hunt_review_enqueue(): void
