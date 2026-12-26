@@ -293,7 +293,7 @@
     },
     {
       "file": "wp-content/plugins/chassesautresor-core/src/Progress/HuntStatisticsParticipantRenderer.php",
-      "line": 153,
+      "line": 168,
       "icons": [
         "sort",
         "sort-down",
@@ -302,7 +302,7 @@
     },
     {
       "file": "wp-content/plugins/chassesautresor-core/src/Progress/HuntStatisticsParticipantRenderer.php",
-      "line": 159,
+      "line": 174,
       "icons": [
         "sort",
         "sort-down",

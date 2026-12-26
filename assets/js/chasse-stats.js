@@ -20,6 +20,9 @@ function initChasseStats() {
   const status = document.getElementById('chasse-stats-status');
   const refreshButton = document.getElementById('chasse-stats-refresh');
   let currentPeriod = 'total';
+  let statsRequest = 0;
+  let statsController = null;
+  let lastUpdatedAt = '';
 
   function setStatus(kind, time) {
     if (!status) {
@@ -53,11 +56,15 @@ function initChasseStats() {
     if (cards.resolues && typeof stats.resolues !== 'undefined') {
       cards.resolues.textContent = stats.resolues;
     }
-    setStatus('updated', stats.updated_at || '');
   }
 
-  function loadStats(periode, fresh) {
+  function loadStats(periode, fresh, announce) {
     currentPeriod = periode || 'total';
+    const requestId = ++statsRequest;
+    if (statsController) {
+      statsController.abort();
+    }
+    statsController = typeof AbortController === 'function' ? new AbortController() : null;
     setStatus('loading');
     if (refreshButton) {
       refreshButton.disabled = true;
@@ -72,25 +79,42 @@ function initChasseStats() {
       params.set('fresh', '1');
     }
 
-    return fetch(ChasseStats.ajaxUrl, {
+    const options = {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       credentials: 'same-origin',
       body: params,
-    })
+    };
+    if (statsController) {
+      options.signal = statsController.signal;
+    }
+
+    return fetch(ChasseStats.ajaxUrl, options)
       .then((response) => response.json())
       .then((res) => {
+        if (requestId !== statsRequest) {
+          return false;
+        }
         if (!res.success) {
           setStatus('error');
-          return;
+          return false;
         }
         applyStats(currentPeriod, res.data || {});
+        lastUpdatedAt = (res.data && res.data.updated_at) || '';
+        if (announce) {
+          setStatus('updated', lastUpdatedAt);
+        }
+        return true;
       })
-      .catch(() => {
+      .catch((error) => {
+        if (requestId !== statsRequest || (error && error.name === 'AbortError')) {
+          return false;
+        }
         setStatus('error');
+        return false;
       })
       .finally(() => {
-        if (refreshButton) {
+        if (requestId === statsRequest && refreshButton) {
           refreshButton.disabled = false;
         }
       });
@@ -103,37 +127,49 @@ function initChasseStats() {
     }
     const periode = button.dataset.period || 'total';
     periodNav.querySelectorAll('button[data-period]').forEach((item) => {
-      if (item === button) {
-        item.setAttribute('aria-current', 'page');
-      } else {
-        item.removeAttribute('aria-current');
-      }
+      item.setAttribute('aria-pressed', item === button ? 'true' : 'false');
     });
-    loadStats(periode, false);
+    loadStats(periode, false, true);
   });
 
-  if (refreshButton) {
-    refreshButton.addEventListener('click', () => {
-      loadStats(currentPeriod, true);
-      const participants = document.querySelector('#chasse-tab-stats .liste-participants');
-      if (participants) {
-        participants.dispatchEvent(new CustomEvent('stats:refresh'));
-      }
-    });
-  }
-
   const participantsWrapper = document.querySelector('#chasse-tab-stats .liste-participants');
+  let charger = null;
   if (participantsWrapper) {
     const searchInput = document.getElementById('chasse-player-search');
+    const listStatus = document.getElementById('chasse-players-status');
     let searchTimer = 0;
+    let listRequest = 0;
+    let listController = null;
 
-    function charger(
+    function setListStatus(kind) {
+      if (!listStatus) {
+        return;
+      }
+      if (kind === 'loading') {
+        listStatus.textContent = listStatus.dataset.loading || '';
+        return;
+      }
+      if (kind === 'error') {
+        listStatus.textContent = listStatus.dataset.error || '';
+        return;
+      }
+      listStatus.textContent = '';
+    }
+
+    charger = function charger(
       page = 1,
       orderby = participantsWrapper.dataset.orderby || 'activite',
-      order = participantsWrapper.dataset.order || 'desc'
+      order = participantsWrapper.dataset.order || 'desc',
+      focusOrderby = ''
     ) {
       const search = participantsWrapper.dataset.search || '';
-      fetch(ChasseStats.ajaxUrl, {
+      const requestId = ++listRequest;
+      if (listController) {
+        listController.abort();
+      }
+      listController = typeof AbortController === 'function' ? new AbortController() : null;
+      setListStatus('loading');
+      const options = {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
@@ -145,17 +181,45 @@ function initChasseStats() {
           search,
           nonce: ChasseStats.nonce,
         }),
-      })
-        .then((r) => r.json())
+      };
+      if (listController) {
+        options.signal = listController.signal;
+      }
+
+      return fetch(ChasseStats.ajaxUrl, options)
+        .then((response) => response.json())
         .then((res) => {
-          if (!res.success) return;
+          if (requestId !== listRequest) {
+            return false;
+          }
+          if (!res.success) {
+            setListStatus('error');
+            return false;
+          }
           participantsWrapper.innerHTML = res.data.html;
           participantsWrapper.dataset.page = res.data.page;
           participantsWrapper.dataset.pages = res.data.pages;
           participantsWrapper.dataset.order = order;
           participantsWrapper.dataset.orderby = orderby;
+          setListStatus('ready');
+          if (focusOrderby) {
+            const header = participantsWrapper.querySelector(
+              'button.sort[data-orderby="' + focusOrderby + '"]'
+            );
+            if (header) {
+              header.focus();
+            }
+          }
+          return true;
+        })
+        .catch((error) => {
+          if (requestId !== listRequest || (error && error.name === 'AbortError')) {
+            return false;
+          }
+          setListStatus('error');
+          return false;
         });
-    }
+    };
 
     participantsWrapper.addEventListener('stats:refresh', () => {
       charger(
@@ -194,7 +258,7 @@ function initChasseStats() {
       } else {
         order = order === 'asc' ? 'desc' : 'asc';
       }
-      charger(1, orderby, order);
+      charger(1, orderby, order, orderby);
     });
 
     if (searchInput) {
@@ -210,6 +274,27 @@ function initChasseStats() {
         }, 250);
       });
     }
+  }
+
+  if (refreshButton) {
+    refreshButton.addEventListener('click', () => {
+      const figures = loadStats(currentPeriod, true, false);
+      let list = Promise.resolve(true);
+      if (charger && participantsWrapper) {
+        list = charger(
+          Number(participantsWrapper.dataset.page || 1),
+          participantsWrapper.dataset.orderby || 'activite',
+          participantsWrapper.dataset.order || 'desc'
+        );
+      }
+      Promise.all([figures, list]).then((results) => {
+        if (results[0] && results[1]) {
+          setStatus('updated', lastUpdatedAt);
+        } else if (!results[0]) {
+          setStatus('error');
+        }
+      });
+    });
   }
 }
 

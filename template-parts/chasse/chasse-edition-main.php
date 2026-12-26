@@ -1445,6 +1445,7 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
             );
             $pages_participants = (int) ceil($total_participants / $par_page_participants);
             $total_enigmes = count(recuperer_ids_enigmes_pour_chasse($chasse_id));
+            $GLOBALS['chasse_participants_load_failed'] = false;
             $participants = chasse_lister_participants(
                 $chasse_id,
                 $par_page_participants,
@@ -1491,7 +1492,7 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                 <button
                   type="button"
                   data-period="<?= esc_attr($period_key); ?>"
-                  <?= $period_key === 'total' ? ' aria-current="page"' : ''; ?>
+                  aria-pressed="<?= $period_key === 'total' ? 'true' : 'false'; ?>"
                 >
                   <?= esc_html($period_label); ?>
                 </button>
@@ -1564,6 +1565,13 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                 autocomplete="off"
               >
             </p>
+            <p
+              class="stats-players-status"
+              id="chasse-players-status"
+              role="status"
+              data-loading="<?php esc_attr_e('Chargement de la liste des joueurs…', 'chassesautresor-com'); ?>"
+              data-error="<?php esc_attr_e('La liste des joueurs n’a pas pu être chargée.', 'chassesautresor-com'); ?>"
+            ></p>
           <div
             class="liste-participants"
             data-page="1"

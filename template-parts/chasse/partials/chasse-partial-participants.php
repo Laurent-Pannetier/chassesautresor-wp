@@ -35,5 +35,7 @@ echo (new ChassesAuTresor\Core\Progress\HuntStatisticsParticipantRenderer())->re
     ],
     (int) $total,
     (int) $pages,
-    (string) $orderby
+    (string) $orderby,
+    (string) ($args['search'] ?? ''),
+    !empty($args['failed']) || !empty($GLOBALS['chasse_participants_load_failed'])
 );

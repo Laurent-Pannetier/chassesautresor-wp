@@ -152,16 +152,23 @@ function chasse_lister_participants(
     $enigme_ids = recuperer_ids_enigmes_pour_chasse($chasse_id);
     $excluded_user_ids = chasse_stats_excluded_user_ids($chasse_id);
     $service = cat_get_hunt_statistics_service();
-    $rows = $service->listParticipants(
-        $chasse_id,
-        $enigme_ids,
-        $excluded_user_ids,
-        $limit,
-        $offset,
-        $orderby,
-        $order,
-        $search
-    );
+    try {
+        $rows = $service->listParticipants(
+            $chasse_id,
+            $enigme_ids,
+            $excluded_user_ids,
+            $limit,
+            $offset,
+            $orderby,
+            $order,
+            $search
+        );
+    } catch (\Throwable $exception) {
+        error_log('Hunt participant list failed: ' . $exception->getMessage());
+        $GLOBALS['chasse_participants_load_failed'] = true;
+
+        return [];
+    }
     if (!$rows) {
         return [];
     }
@@ -191,7 +198,7 @@ function chasse_lister_participants(
                 continue;
             }
             $status = $progress[$eid];
-            $solved = in_array($status, ['resolue', 'terminee', 'terminée'], true);
+            $solved = \ChassesAuTresor\Core\Progress\HuntSolvedStatus::isSolved((string) $status);
             $enigmes[] = [
                 'id'    => $eid,
                 'title' => get_the_title($eid),
