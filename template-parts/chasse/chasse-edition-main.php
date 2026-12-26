@@ -1421,11 +1421,13 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
         $validation = get_field('chasse_cache_statut_validation', $chasse_id);
         $stats_locked = in_array($validation, ['creation', 'en_attente', 'correction'], true);
         $periode = 'total';
+        if (isset($_GET['periode'])) {
+            $requested_period = sanitize_key(wp_unslash((string) $_GET['periode']));
+            $periode = (new ChassesAuTresor\Core\Progress\StatisticsPeriodService())->normalize($requested_period);
+        }
         $stats_summary = [
             'inscrits' => 0,
             'actifs' => 0,
-            'tentatives' => 0,
-            'resolues' => 0,
         ];
         if ($stats_locked) {
             $par_page_participants = 25;
@@ -1437,7 +1439,7 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
             $stats_summary = (new ChassesAuTresor\Core\Progress\HuntStatisticsApplicationService(
                 cat_get_hunt_statistics_service(),
                 ChassesAuTresor\Core\Support\CoreServiceFactory::huntEngagement($GLOBALS['wpdb'])
-            ))->summary((int) $chasse_id, $periode);
+            ))->summary((int) $chasse_id, $periode, false);
             $par_page_participants = 25;
             $total_participants = cat_get_hunt_statistics_service()->countListedParticipants(
                 (int) $chasse_id,
@@ -1477,6 +1479,7 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
             <nav
               class="progression-period"
               id="chasse-periode"
+              data-inscrits-label="<?= esc_attr__('Inscrits', 'chassesautresor-com'); ?>"
               data-nouveaux-label="<?= esc_attr__('Nouveaux inscrits', 'chassesautresor-com'); ?>"
               aria-label="<?= esc_attr__('Période', 'chassesautresor-com'); ?>"
             >
@@ -1492,7 +1495,7 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                 <button
                   type="button"
                   data-period="<?= esc_attr($period_key); ?>"
-                  aria-pressed="<?= $period_key === 'total' ? 'true' : 'false'; ?>"
+                  aria-pressed="<?= $period_key === $periode ? 'true' : 'false'; ?>"
                 >
                   <?= esc_html($period_label); ?>
                 </button>
@@ -1504,7 +1507,9 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
             $card_class = $stats_locked ? 'disabled' : '';
             get_template_part('template-parts/common/stat-card', null, [
                 'icon'  => 'fa-solid fa-users',
-                'label' => esc_html__('Inscrits', 'chassesautresor-com'),
+                'label' => $periode === 'total'
+                    ? esc_html__('Inscrits', 'chassesautresor-com')
+                    : esc_html__('Nouveaux inscrits', 'chassesautresor-com'),
                 'value' => (int) ($stats_summary['inscrits'] ?? 0),
                 'stat'  => 'inscrits',
                 'class' => $card_class,
@@ -1515,20 +1520,10 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                 'value' => (int) ($stats_summary['actifs'] ?? 0),
                 'stat'  => 'actifs',
                 'class' => $card_class,
-            ]);
-            get_template_part('template-parts/common/stat-card', null, [
-                'icon'  => 'fa-solid fa-arrow-rotate-right',
-                'label' => esc_html__('Tentatives', 'chassesautresor-com'),
-                'value' => (int) ($stats_summary['tentatives'] ?? 0),
-                'stat'  => 'tentatives',
-                'class' => $card_class,
-            ]);
-            get_template_part('template-parts/common/stat-card', null, [
-                'icon'  => 'fa-solid fa-check',
-                'label' => esc_html__('Énigmes résolues', 'chassesautresor-com'),
-                'value' => (int) ($stats_summary['resolues'] ?? 0),
-                'stat'  => 'resolues',
-                'class' => $card_class,
+                'note'  => esc_html__(
+                    'Inscrit à la chasse, ou réponse prise en compte sur une de ses énigmes, pendant la période. Les validations par simple clic ne comptent pas.',
+                    'chassesautresor-com'
+                ),
             ]);
             ?>
           </div>
@@ -1541,12 +1536,18 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                   ? cta_shell_location_url('progression')
                   : home_url('/progression/');
               if (function_exists('add_query_arg')) {
-                  $progression_url = (string) add_query_arg('chasse', (int) $chasse_id, $progression_url);
+                  $progression_url = (string) add_query_arg(
+                      [
+                          'chasse' => (int) $chasse_id,
+                          'periode' => $periode,
+                      ],
+                      $progression_url
+                  );
               }
               ?>
             <p class="stats-progression-link">
-              <a href="<?= esc_url($progression_url); ?>">
-                <?= esc_html__('Voir le détail par énigme et par étape', 'chassesautresor-com'); ?>
+              <a id="chasse-stats-progression" href="<?= esc_url($progression_url); ?>">
+                <?= esc_html__('Voir où en sont les joueurs', 'chassesautresor-com'); ?>
               </a>
             </p>
           <?php endif; ?>

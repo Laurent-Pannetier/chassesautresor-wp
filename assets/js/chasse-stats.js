@@ -8,13 +8,13 @@ function initChasseStats() {
   const cards = {
     inscrits: container.querySelector('[data-stat="inscrits"]'),
     actifs: container.querySelector('[data-stat="actifs"] .stat-value'),
-    tentatives: container.querySelector('[data-stat="tentatives"] .stat-value'),
-    resolues: container.querySelector('[data-stat="resolues"] .stat-value'),
   };
+  const progressionLink = document.getElementById('chasse-stats-progression');
+  const allowedPeriods = ['jour', 'semaine', 'mois', 'total'];
   const inscritsLabel = cards.inscrits ? cards.inscrits.querySelector('h3') : null;
   const inscritsValue = cards.inscrits ? cards.inscrits.querySelector('.stat-value') : null;
   const labels = {
-    inscrits: inscritsLabel ? inscritsLabel.textContent.trim() : 'Inscrits',
+    inscrits: periodNav.dataset.inscritsLabel || 'Inscrits',
     nouveaux: periodNav.dataset.nouveauxLabel || 'Nouveaux inscrits',
   };
   const status = document.getElementById('chasse-stats-status');
@@ -50,11 +50,29 @@ function initChasseStats() {
     if (cards.actifs && typeof stats.actifs !== 'undefined') {
       cards.actifs.textContent = stats.actifs;
     }
-    if (cards.tentatives && typeof stats.tentatives !== 'undefined') {
-      cards.tentatives.textContent = stats.tentatives;
+  }
+
+  function periodFromPage() {
+    const pressed = periodNav.querySelector('button[aria-pressed="true"]');
+    const fromButton = pressed && pressed.dataset.period ? pressed.dataset.period : '';
+    if (allowedPeriods.indexOf(fromButton) !== -1) {
+      return fromButton;
     }
-    if (cards.resolues && typeof stats.resolues !== 'undefined') {
-      cards.resolues.textContent = stats.resolues;
+    const fromUrl = new URLSearchParams(window.location.search).get('periode') || 'total';
+    return allowedPeriods.indexOf(fromUrl) !== -1 ? fromUrl : 'total';
+  }
+
+  function rememberPeriod(periode) {
+    if (!window.history || typeof window.history.replaceState !== 'function') {
+      return;
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.set('periode', periode);
+    window.history.replaceState({}, '', url);
+    if (progressionLink) {
+      const next = new URL(progressionLink.href, window.location.origin);
+      next.searchParams.set('periode', periode);
+      progressionLink.href = next.pathname + next.search + next.hash;
     }
   }
 
@@ -129,8 +147,11 @@ function initChasseStats() {
     periodNav.querySelectorAll('button[data-period]').forEach((item) => {
       item.setAttribute('aria-pressed', item === button ? 'true' : 'false');
     });
+    rememberPeriod(periode);
     loadStats(periode, false, true);
   });
+
+  currentPeriod = periodFromPage();
 
   const participantsWrapper = document.querySelector('#chasse-tab-stats .liste-participants');
   let charger = null;
