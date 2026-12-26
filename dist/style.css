@@ -13850,7 +13850,7 @@ html[data-theme=day] .single-hunt-home__treasure-value dd {
     min-width: 1.25rem;
   }
 }
-/* Roue du sommaire : posée sur la page, sans panneau, de jour comme de nuit. La liste reste à côté ou dessous. */
+/* Roue du sommaire : posée sur la page, sans panneau, de jour comme de nuit. La liste ne sert qu'à changer l'ordre. */
 .sommaire-bd--roue {
   --roue-or: #ffd700;
   --roue-signe: #fff;

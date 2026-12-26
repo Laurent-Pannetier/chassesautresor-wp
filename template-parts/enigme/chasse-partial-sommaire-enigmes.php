@@ -241,6 +241,8 @@ $avec_roue = $lignes !== [] && $roue['cells'] !== [];
 if ($avec_roue) {
     cat_roue_enqueue_script();
 }
+// Next to the wheel, the list would repeat the side menu: it only stays where the order can be changed.
+$avec_liste = !$avec_roue || $peut_reordonner;
 
 $peut_ajouter = function_exists('utilisateur_peut_ajouter_enigme')
     && utilisateur_peut_ajouter_enigme($chasse_id, $utilisateur_id);
@@ -359,7 +361,7 @@ $joueurs_test = $est_privilegie
             <div class="sommaire-bd__plateau">
             <?php echo cat_roue_html($roue['cells'], array_column($lignes, null, 'id')); ?>
         <?php endif; ?>
-        <?php if (!$avec_roue || $est_privilegie) : ?>
+        <?php if ($avec_liste) : ?>
         <ul
             class="sommaire-bd__liste"
             <?php if ($peut_reordonner) : ?>
