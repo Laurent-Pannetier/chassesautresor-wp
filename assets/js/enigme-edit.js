@@ -977,7 +977,6 @@ function mettreAJourCartesStats() {
   const cout = coutInput ? parseInt(coutInput.value || '0', 10) : 0;
   const cardTentatives = document.querySelector('#enigme-stats [data-stat="tentatives"]');
   const cardPoints = document.querySelector('#enigme-stats [data-stat="points"]');
-  const cardSolutions = document.querySelector('#enigme-stats [data-stat="solutions"]');
   const resolveursSection = document.getElementById('enigme-resolveurs');
 
   const keepStepAttempts = keepsStepAttempts();
@@ -986,9 +985,6 @@ function mettreAJourCartesStats() {
   }
   if (cardPoints) {
     cardPoints.style.display = (mode === 'aucune' || cout <= 0) ? 'none' : '';
-  }
-  if (cardSolutions) {
-    cardSolutions.style.display = mode === 'aucune' && !keepStepAttempts ? 'none' : '';
   }
   if (resolveursSection) {
     resolveursSection.style.display = mode === 'aucune' && !keepStepAttempts ? 'none' : '';

@@ -2,10 +2,6 @@
   "version": "6.4.2",
   "styles": {
     "solid": [
-      "angle-left",
-      "angle-right",
-      "angles-left",
-      "angles-right",
       "arrow-down",
       "arrow-left",
       "arrow-rotate-left",
@@ -73,10 +69,6 @@
     ]
   },
   "classes": [
-    "angle-left",
-    "angle-right",
-    "angles-left",
-    "angles-right",
     "arrow-down",
     "arrow-left",
     "arrow-rotate-right",
@@ -235,24 +227,6 @@
       ]
     },
     {
-      "file": "wp-content/themes/chassesautresor/template-parts/enigme/partials/enigme-partial-participants.php",
-      "line": 32,
-      "icons": [
-        "sort",
-        "sort-down",
-        "sort-up"
-      ]
-    },
-    {
-      "file": "wp-content/themes/chassesautresor/template-parts/enigme/partials/enigme-partial-participants.php",
-      "line": 36,
-      "icons": [
-        "sort",
-        "sort-down",
-        "sort-up"
-      ]
-    },
-    {
       "file": "wp-content/themes/chassesautresor/template-parts/organisateur/organisateur-header.php",
       "line": 110,
       "icons": [
@@ -330,14 +304,7 @@
     },
     {
       "file": "wp-content/plugins/chassesautresor-core/src/Progress/RiddleStatisticsParticipantRenderer.php",
-      "line": 55,
-      "icons": [
-        "check"
-      ]
-    },
-    {
-      "file": "wp-content/plugins/chassesautresor-core/src/Progress/RiddleStatisticsParticipantRenderer.php",
-      "line": 136,
+      "line": 228,
       "icons": [
         "sort",
         "sort-down",
@@ -346,7 +313,7 @@
     },
     {
       "file": "wp-content/plugins/chassesautresor-core/src/Progress/RiddleStatisticsParticipantRenderer.php",
-      "line": 144,
+      "line": 234,
       "icons": [
         "sort",
         "sort-down",
@@ -355,7 +322,7 @@
     },
     {
       "file": "wp-content/plugins/chassesautresor-core/src/Support/table-functions.php",
-      "line": 142,
+      "line": 144,
       "icons": [
         "ellipsis",
         "minus"
@@ -363,7 +330,7 @@
     },
     {
       "file": "wp-content/plugins/chassesautresor-core/src/Support/table-functions.php",
-      "line": 147,
+      "line": 149,
       "icons": [
         "ellipsis",
         "minus"

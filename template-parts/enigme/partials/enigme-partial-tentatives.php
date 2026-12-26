@@ -33,8 +33,15 @@ $focus_uid = isset($args['focus_uid']) ? (string) $args['focus_uid'] : '';
   <tbody>
   <?php foreach ($tentatives as $tent) :
     $user       = get_userdata($tent->user_id);
-    $login      = ($user && isset($user->user_login)) ? $user->user_login : esc_html__('Inconnu', 'chassesautresor-com');
-    $date       = mysql2date('d/m/y H:i', $tent->date_tentative);
+    $display    = ($user && isset($user->display_name)) ? trim((string) $user->display_name) : '';
+    $loginName  = ($user && isset($user->user_login)) ? (string) $user->user_login : '';
+    $login      = $display !== ''
+        ? $display
+        : ($loginName !== '' ? $loginName : esc_html__('Inconnu', 'chassesautresor-com'));
+    $date       = \ChassesAuTresor\Core\Progress\SiteLocalClock::formatUtcMysql(
+        (string) $tent->date_tentative,
+        'd/m/y H:i'
+    );
     $uid        = isset($tent->tentative_uid) ? (string) $tent->tentative_uid : '';
     $step_id = (int) ($tent->etape_id ?? 0);
     $is_pending = ($tent->resultat === 'attente' && (int) $tent->traitee === 0 && $step_id <= 0);
@@ -50,13 +57,18 @@ $focus_uid = isset($args['focus_uid']) ? (string) $args['focus_uid'] : '';
     }
   ?>
     <tr class="<?= esc_attr(implode(' ', $row_classes)); ?>">
-      <td><?= esc_html($date); ?></td>
-      <td><?= esc_html($login); ?></td>
-      <td><?= esc_html($origin); ?></td>
+      <td data-label="<?= esc_attr__('Date', 'chassesautresor-com'); ?>"><?= esc_html($date); ?></td>
+      <td data-label="<?= esc_attr__('Utilisateur', 'chassesautresor-com'); ?>"><?= esc_html($login); ?></td>
+      <td data-label="<?= esc_attr__('Origine', 'chassesautresor-com'); ?>"><?= esc_html($origin); ?></td>
       <?php
-      echo cta_render_proposition_cell((string) ($tent->reponse_saisie ?? ''));
+      echo cta_render_proposition_cell(
+          (string) ($tent->reponse_saisie ?? ''),
+          false,
+          39,
+          ['label' => __('Proposition', 'chassesautresor-com')]
+      );
       ?>
-      <td>
+      <td data-label="<?= esc_attr__('Résultat', 'chassesautresor-com'); ?>">
         <?php
         $result = $tent->resultat;
         $class  = 'etiquette-error';

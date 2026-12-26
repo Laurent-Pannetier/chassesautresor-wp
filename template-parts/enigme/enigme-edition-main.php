@@ -962,48 +962,102 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
         $points_ui_enabled = !function_exists('cat_is_points_ui_enabled') || cat_is_points_ui_enabled();
         $periode = 'total';
         if ($stats_locked) {
-            $nb_participants = $nb_tentatives = $nb_points = $nb_solutions = 0;
+            $nb_participants = $nb_tentatives = $nb_points = $nb_resolveurs = $nb_pending = 0;
+            $solved_rate = 0.0;
         } else {
             $nb_participants = enigme_compter_joueurs_engages($enigme_id, $periode);
             $nb_tentatives   = enigme_compter_tentatives($enigme_id, $mode_validation, $periode);
             $nb_points       = $points_ui_enabled
                 ? enigme_compter_points_depenses($enigme_id, $mode_validation, $periode)
                 : 0;
-            $nb_solutions    = enigme_compter_bonnes_solutions($enigme_id, $mode_validation, $periode);
+            $excluded_stats = enigme_stats_excluded_user_ids((int) $enigme_id);
+            $nb_resolveurs = cat_get_riddle_statistics_service()->countSolvedPlayers(
+                (int) $enigme_id,
+                $excluded_stats
+            );
+            $solved_rate = cat_get_riddle_statistics_service()->calculateResolutionRate(
+                (int) $enigme_id,
+                $excluded_stats
+            );
+            $nb_pending = cat_get_riddle_statistics_service()->countPendingReviews(
+                (int) $enigme_id,
+                $excluded_stats
+            );
         }
       ?>
       <div class="edition-panel-body">
-        <div class="stats-header" style="display:flex;align-items:center;justify-content:flex-end;gap:1rem;">
-            <?php
-            $statsRefresh = function_exists('cta_shell_edition_url')
-                ? cta_shell_edition_url('enigme', (int) $enigme_id, 'stats')
-                : home_url('/outils/?enigme=' . (int) $enigme_id . '&section=stats');
-            ?>
-            <a href="<?= esc_url($statsRefresh); ?>" class="stats-reset"><i class="fa-solid fa-rotate-right"></i> <?= esc_html__('Actualiser', 'chassesautresor-com'); ?></a>
-          <div class="stats-filtres">
-            <label for="enigme-periode"><?= esc_html__('Période :', 'chassesautresor-com'); ?></label>
-            <select id="enigme-periode">
-              <option value="total"><?= esc_html__('Total', 'chassesautresor-com'); ?></option>
-              <option value="jour"><?= esc_html__('Aujourd’hui', 'chassesautresor-com'); ?></option>
-              <option value="semaine"><?= esc_html__('Semaine', 'chassesautresor-com'); ?></option>
-              <option value="mois"><?= esc_html__('Mois', 'chassesautresor-com'); ?></option>
-            </select>
-          </div>
+        <div class="stats-header">
+            <p
+              class="stats-updated"
+              id="enigme-stats-status"
+              role="status"
+              data-loading="<?= esc_attr__('Chargement des statistiques…', 'chassesautresor-com'); ?>"
+              data-error="<?= esc_attr__('Les statistiques n’ont pas pu être actualisées.', 'chassesautresor-com'); ?>"
+              data-updated="<?= esc_attr__('Mis à jour à %s', 'chassesautresor-com'); ?>"
+            >
+              <?php
+                $statsUpdatedAt = function_exists('wp_date') ? (string) wp_date('H:i') : '';
+                echo esc_html(sprintf(__('Mis à jour à %s', 'chassesautresor-com'), $statsUpdatedAt));
+              ?>
+            </p>
+            <button type="button" class="stats-reset" id="enigme-stats-refresh">
+              <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+              <?= esc_html__('Actualiser', 'chassesautresor-com'); ?>
+            </button>
+            <nav
+              class="progression-period"
+              id="enigme-periode"
+              aria-label="<?= esc_attr__('Période', 'chassesautresor-com'); ?>"
+            >
+              <?php
+                $period_labels = [
+                    'jour' => __('Aujourd’hui', 'chassesautresor-com'),
+                    'semaine' => __('Cette semaine', 'chassesautresor-com'),
+                    'mois' => __('Ce mois', 'chassesautresor-com'),
+                    'total' => __('Total', 'chassesautresor-com'),
+                ];
+                foreach ($period_labels as $period_key => $period_label) :
+                    ?>
+                <button
+                  type="button"
+                  data-period="<?= esc_attr($period_key); ?>"
+                  aria-pressed="<?= $period_key === 'total' ? 'true' : 'false'; ?>"
+                >
+                  <?= esc_html($period_label); ?>
+                </button>
+                <?php endforeach; ?>
+            </nav>
         </div>
         <div class="dashboard-grid stats-cards" id="enigme-stats">
           <?php
           $card_class = $stats_locked ? 'disabled' : '';
           get_template_part('template-parts/common/stat-card', null, [
               'icon'  => 'fa-solid fa-users',
-                'label' => esc_html__('Participants', 'chassesautresor-com'),
+              'label' => esc_html__('Joueurs', 'chassesautresor-com'),
               'value' => $nb_participants,
               'stat'  => 'participants',
               'class' => $card_class,
           ]);
           get_template_part('template-parts/common/stat-card', null, [
+              'icon'  => 'fa-solid fa-user-check',
+              'label' => esc_html__('Résolue par', 'chassesautresor-com'),
+              'value' => $nb_resolveurs,
+              'detail' => sprintf(
+                  /* translators: %s: percentage of players who started the riddle */
+                  __('%s %% de ceux qui l’ont commencée', 'chassesautresor-com'),
+                  number_format_i18n($solved_rate, 0)
+              ),
+              'note' => __('État actuel, indépendant de la période.', 'chassesautresor-com'),
+              'stat'  => 'solved',
+              'class' => $card_class,
+          ]);
+          get_template_part('template-parts/common/stat-card', null, [
               'icon'  => 'fa-solid fa-arrow-rotate-right',
-                'label' => esc_html__('Tentatives', 'chassesautresor-com'),
+              'label' => esc_html__('Tentatives', 'chassesautresor-com'),
               'value' => $nb_tentatives,
+              'detail' => $has_answer_steps
+                  ? __('étapes et réponse finale', 'chassesautresor-com')
+                  : '',
               'stat'  => 'tentatives',
               'style' => $show_attempt_tools ? '' : 'display:none;',
               'class' => $card_class,
@@ -1011,99 +1065,85 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
           if ($points_ui_enabled) {
               get_template_part('template-parts/common/stat-card', null, [
                   'icon'  => 'fa-solid fa-coins',
-                    'label' => esc_html__('Points collectés', 'chassesautresor-com'),
+                  'label' => esc_html__('Points collectés', 'chassesautresor-com'),
                   'value' => $nb_points,
                   'stat'  => 'points',
                   'style' => ($mode_validation === 'aucune' || (int) $cout <= 0) ? 'display:none;' : '',
                   'class' => $card_class,
               ]);
           }
+          $pending_url = function_exists('cta_shell_edition_url')
+              ? cta_shell_edition_url('enigme', (int) $enigme_id, 'tentatives')
+              : home_url('/outils/?enigme=' . (int) $enigme_id . '&section=tentatives');
           get_template_part('template-parts/common/stat-card', null, [
-              'icon'  => 'fa-solid fa-check',
-                'label' => esc_html__('Bonnes réponses', 'chassesautresor-com'),
-              'value' => $nb_solutions,
-              'stat'  => 'solutions',
-              'style' => $show_attempt_tools ? '' : 'display:none;',
+              'icon'  => 'fa-solid fa-hourglass-half',
+              'label' => esc_html__('À valider', 'chassesautresor-com'),
+              'value' => $nb_pending,
+              'stat'  => 'pending',
+              'style' => $nb_pending > 0 ? '' : 'display:none;',
+              'url' => $pending_url,
+              'url_label' => __('Voir les tentatives', 'chassesautresor-com'),
               'class' => $card_class,
           ]);
           ?>
         </div>
         <?php
-        $resolveurs    = ($stats_locked || !$show_attempt_tools) ? [] : enigme_lister_resolveurs($enigme_id);
-        $nb_resolveurs = ($stats_locked || !$show_attempt_tools)
-            ? 0
-            : cat_get_riddle_statistics_service()->countSolvedPlayers(
-                (int) $enigme_id,
-                enigme_stats_excluded_user_ids((int) $enigme_id)
-            );
-        $solver_dates_are_utc = !(
-            function_exists('cat_riddle_closes_on_step_path')
-            && cat_riddle_closes_on_step_path((int) $enigme_id)
-        );
-        if ($nb_resolveurs > 0) :
-        ?>
-        <div id="enigme-resolveurs">
-            <h3><?= sprintf(esc_html__('Résolue par (%s) joueurs', 'chassesautresor-com'), esc_html($nb_resolveurs)); ?></h3>
-          <div class="stats-table-wrapper">
-            <table class="stats-table" id="enigme-resolveurs-table">
-              <thead>
-                  <tr>
-                    <th scope="col" data-format="etiquette"><?= esc_html__('Rang', 'chassesautresor-com'); ?></th>
-                    <th scope="col"><?= esc_html__('Joueur', 'chassesautresor-com'); ?></th>
-                    <th scope="col"><?= esc_html__('Date', 'chassesautresor-com'); ?></th>
-                    <th scope="col" data-format="etiquette"><?= esc_html__('Tentatives', 'chassesautresor-com'); ?></th>
-                  </tr>
-              </thead>
-              <tbody>
-                <?php $rang = 1; foreach ($resolveurs as $res) : ?>
-                <tr>
-                  <td><?= esc_html($rang++); ?></td>
-                  <td><?= esc_html($res['username']); ?></td>
-                  <td><?php
-                    $solver_date = (string) $res['date'];
-                    if ($solver_dates_are_utc) {
-                        $solver_date = \ChassesAuTresor\Core\Progress\SiteLocalClock::formatUtcMysql(
-                            $solver_date,
-                            'd/m/Y H:i'
-                        );
-                    } else {
-                        $solver_date = mysql2date('d/m/Y H:i', $solver_date);
-                    }
-                    echo esc_html($solver_date);
-                  ?></td>
-                  <td><?= esc_html($res['tentatives']); ?></td>
-                </tr>
-                <?php endforeach; ?>
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <?php endif; ?>
-
         <?php
         $par_page_participants = 25;
-        $pages_participants    = $stats_locked ? 0 : (int) ceil($nb_participants / $par_page_participants);
-        $participants         = $stats_locked ? [] : enigme_lister_participants(
+        $GLOBALS['enigme_participants_load_failed'] = false;
+        $total_listed = $stats_locked ? 0 : enigme_compter_joueurs_liste((int) $enigme_id);
+        $pages_participants = $stats_locked ? 0 : (int) ceil($total_listed / $par_page_participants);
+        $participants = $stats_locked ? [] : enigme_lister_participants(
             $enigme_id,
             $mode_validation,
             $par_page_participants,
             0,
-            'date',
-            'ASC'
+            'activite',
+            'DESC'
         );
         ?>
-        <div class="liste-participants" data-page="1" data-pages="<?= esc_attr($pages_participants); ?>" data-order="asc" data-orderby="date">
+        <?php if (!$stats_locked) : ?>
+          <p class="stats-players-scope">
+            <?php esc_html_e('Liste des joueurs depuis le début.', 'chassesautresor-com'); ?>
+          </p>
+          <p class="stats-player-search">
+            <label for="enigme-player-search">
+              <?php esc_html_e('Rechercher un joueur', 'chassesautresor-com'); ?>
+            </label>
+            <input
+              type="search"
+              id="enigme-player-search"
+              name="enigme-player-search"
+              autocomplete="off"
+            >
+          </p>
+          <p
+            class="stats-players-status"
+            id="enigme-players-status"
+            role="status"
+            data-loading="<?php esc_attr_e('Chargement de la liste des joueurs…', 'chassesautresor-com'); ?>"
+            data-error="<?php esc_attr_e('La liste des joueurs n’a pas pu être chargée.', 'chassesautresor-com'); ?>"
+          ></p>
+        <?php endif; ?>
+        <div
+          class="liste-participants"
+          data-page="1"
+          data-pages="<?= esc_attr($pages_participants); ?>"
+          data-order="desc"
+          data-orderby="activite"
+          data-search=""
+        >
           <?php get_template_part('template-parts/enigme/partials/enigme-partial-participants', null, [
               'participants'  => $participants,
               'page'          => 1,
               'par_page'      => $par_page_participants,
-              'total'         => $nb_participants,
+              'total'         => $total_listed,
               'pages'         => $pages_participants,
-              'mode_validation' => $mode_validation,
-              'show_attempts' => $show_attempt_tools,
-              'orderby'       => 'date',
-              'order'         => 'ASC',
+              'orderby'       => 'activite',
+              'order'         => 'DESC',
               'stats_locked'  => $stats_locked,
+              'enigme_id'     => (int) $enigme_id,
+              'failed'        => !empty($GLOBALS['enigme_participants_load_failed']),
           ]); ?>
         </div>
       </div>

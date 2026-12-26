@@ -84,17 +84,40 @@ function enigme_lister_participants(
     string $mode = 'automatique',
     int $limit = 25,
     int $offset = 0,
-    string $orderby = 'date',
-    string $order = 'ASC'
+    string $orderby = 'activite',
+    string $order = 'DESC',
+    string $search = ''
 ): array {
-    return cat_get_riddle_statistics_service()->listParticipants(
-        $enigme_id,
-        enigme_stats_excluded_user_ids($enigme_id),
-        $limit,
-        $offset,
-        $orderby,
-        $order
-    );
+    try {
+        return cat_get_riddle_statistics_service()->listParticipants(
+            $enigme_id,
+            enigme_stats_excluded_user_ids($enigme_id),
+            $limit,
+            $offset,
+            $orderby,
+            $order,
+            $search
+        );
+    } catch (\Throwable $exception) {
+        $GLOBALS['enigme_participants_load_failed'] = true;
+
+        return [];
+    }
+}
+
+function enigme_compter_joueurs_liste(int $enigme_id, string $search = ''): int
+{
+    try {
+        return cat_get_riddle_statistics_service()->countListedParticipants(
+            $enigme_id,
+            enigme_stats_excluded_user_ids($enigme_id),
+            $search
+        );
+    } catch (\Throwable $exception) {
+        $GLOBALS['enigme_participants_load_failed'] = true;
+
+        return 0;
+    }
 }
 
 /**
