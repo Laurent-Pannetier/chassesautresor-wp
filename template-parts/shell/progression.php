@@ -29,6 +29,25 @@ if ($is_player) {
 $hunt_id = function_exists('cat_get_managed_hunt_id_for_user')
     ? (int) cat_get_managed_hunt_id_for_user()
     : 0;
+$requested_hunt = 0;
+if (isset($_GET['chasse'])) {
+    $requested_hunt = (int) wp_unslash($_GET['chasse']);
+}
+if ($requested_hunt > 0) {
+    $viewer_id = function_exists('get_current_user_id') ? (int) get_current_user_id() : 0;
+    $can_manage = isset($GLOBALS['wpdb'])
+        && (new \ChassesAuTresor\Core\Progress\HuntStatisticsApplicationService(
+            \ChassesAuTresor\Core\Support\CoreServiceFactory::huntStatistics($GLOBALS['wpdb']),
+            \ChassesAuTresor\Core\Support\CoreServiceFactory::huntEngagement($GLOBALS['wpdb'])
+        ))->canManage($viewer_id, $requested_hunt);
+    if (!$can_manage) {
+        echo '<p class="app-placeholder__note">';
+        esc_html_e('Accès refusé.', 'chassesautresor-com');
+        echo '</p>';
+        return;
+    }
+    $hunt_id = $requested_hunt;
+}
 $is_admin = function_exists('cta_shell_user_is_administrator') && cta_shell_user_is_administrator();
 $intro = $is_admin
     ? __('Indicateurs par énigme pour suivre la participation.', 'chassesautresor-com')
@@ -47,6 +66,9 @@ if (isset($_GET['periode'])) {
     }
 }
 $page_url = function_exists('cta_shell_location_url') ? cta_shell_location_url('progression') : '';
+if ($hunt_id > 0 && function_exists('add_query_arg')) {
+    $page_url = (string) add_query_arg('chasse', $hunt_id, $page_url);
+}
 ?>
 <p class="progression-intro"><?php echo esc_html($intro); ?></p>
 <?php

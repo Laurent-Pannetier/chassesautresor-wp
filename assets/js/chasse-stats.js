@@ -1,37 +1,78 @@
 function initChasseStats() {
   const container = document.getElementById('chasse-stats');
-  const select = document.getElementById('chasse-periode');
-  if (!container || !select) {
+  const periodNav = document.getElementById('chasse-periode');
+  if (!container || !periodNav) {
     return;
   }
 
   const cards = {
-    participants: container.querySelector('[data-stat="participants"] .stat-value'),
+    inscrits: container.querySelector('[data-stat="inscrits"]'),
+    actifs: container.querySelector('[data-stat="actifs"] .stat-value'),
     tentatives: container.querySelector('[data-stat="tentatives"] .stat-value'),
-    points: container.querySelector('[data-stat="points"] .stat-value'),
-    engagementRate: container.querySelector('[data-stat="engagement-rate"] .stat-value'),
+    resolues: container.querySelector('[data-stat="resolues"] .stat-value'),
   };
+  const inscritsLabel = cards.inscrits ? cards.inscrits.querySelector('h3') : null;
+  const inscritsValue = cards.inscrits ? cards.inscrits.querySelector('.stat-value') : null;
+  const labels = {
+    inscrits: inscritsLabel ? inscritsLabel.textContent.trim() : 'Inscrits',
+    nouveaux: periodNav.dataset.nouveauxLabel || 'Nouveaux inscrits',
+  };
+  const status = document.getElementById('chasse-stats-status');
+  const refreshButton = document.getElementById('chasse-stats-refresh');
+  let currentPeriod = 'total';
 
-  container.querySelectorAll('.stat-help').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const message = btn.dataset.message;
-      if (message) {
-        alert(message);
-      }
-    });
-  });
+  function setStatus(kind, time) {
+    if (!status) {
+      return;
+    }
+    if (kind === 'loading') {
+      status.textContent = status.dataset.loading || '';
+      return;
+    }
+    if (kind === 'error') {
+      status.textContent = status.dataset.error || '';
+      return;
+    }
+    const template = status.dataset.updated || '%s';
+    status.textContent = template.replace('%s', time || '');
+  }
 
-  select.addEventListener('change', () => {
-    const periode = select.value;
+  function applyStats(periode, stats) {
+    if (inscritsLabel) {
+      inscritsLabel.textContent = periode === 'total' ? labels.inscrits : labels.nouveaux;
+    }
+    if (inscritsValue && typeof stats.inscrits !== 'undefined') {
+      inscritsValue.textContent = stats.inscrits;
+    }
+    if (cards.actifs && typeof stats.actifs !== 'undefined') {
+      cards.actifs.textContent = stats.actifs;
+    }
+    if (cards.tentatives && typeof stats.tentatives !== 'undefined') {
+      cards.tentatives.textContent = stats.tentatives;
+    }
+    if (cards.resolues && typeof stats.resolues !== 'undefined') {
+      cards.resolues.textContent = stats.resolues;
+    }
+    setStatus('updated', stats.updated_at || '');
+  }
 
+  function loadStats(periode, fresh) {
+    currentPeriod = periode || 'total';
+    setStatus('loading');
+    if (refreshButton) {
+      refreshButton.disabled = true;
+    }
     const params = new URLSearchParams({
       action: 'chasse_recuperer_stats',
       chasse_id: ChasseStats.chasseId,
-      periode,
+      periode: currentPeriod,
       nonce: ChasseStats.nonce,
     });
+    if (fresh) {
+      params.set('fresh', '1');
+    }
 
-    fetch(ChasseStats.ajaxUrl, {
+    return fetch(ChasseStats.ajaxUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       credentials: 'same-origin',
@@ -40,28 +81,58 @@ function initChasseStats() {
       .then((response) => response.json())
       .then((res) => {
         if (!res.success) {
+          setStatus('error');
           return;
         }
-        const stats = res.data;
-        if (cards.participants && typeof stats.participants !== 'undefined') {
-          cards.participants.textContent = stats.participants;
-        }
-        if (cards.tentatives && typeof stats.tentatives !== 'undefined') {
-          cards.tentatives.textContent = stats.tentatives;
-        }
-        if (cards.points && typeof stats.points !== 'undefined') {
-          cards.points.textContent = stats.points;
-        }
-        if (cards.engagementRate && typeof stats.engagement_rate !== 'undefined') {
-          cards.engagementRate.textContent = `${stats.engagement_rate}%`;
-        }
+        applyStats(currentPeriod, res.data || {});
       })
-      .catch(() => {});
+      .catch(() => {
+        setStatus('error');
+      })
+      .finally(() => {
+        if (refreshButton) {
+          refreshButton.disabled = false;
+        }
+      });
+  }
+
+  periodNav.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-period]');
+    if (!button) {
+      return;
+    }
+    const periode = button.dataset.period || 'total';
+    periodNav.querySelectorAll('button[data-period]').forEach((item) => {
+      if (item === button) {
+        item.setAttribute('aria-current', 'page');
+      } else {
+        item.removeAttribute('aria-current');
+      }
+    });
+    loadStats(periode, false);
   });
+
+  if (refreshButton) {
+    refreshButton.addEventListener('click', () => {
+      loadStats(currentPeriod, true);
+      const participants = document.querySelector('#chasse-tab-stats .liste-participants');
+      if (participants) {
+        participants.dispatchEvent(new CustomEvent('stats:refresh'));
+      }
+    });
+  }
 
   const participantsWrapper = document.querySelector('#chasse-tab-stats .liste-participants');
   if (participantsWrapper) {
-    function charger(page = 1, orderby = participantsWrapper.dataset.orderby || 'inscription', order = participantsWrapper.dataset.order || 'asc') {
+    const searchInput = document.getElementById('chasse-player-search');
+    let searchTimer = 0;
+
+    function charger(
+      page = 1,
+      orderby = participantsWrapper.dataset.orderby || 'activite',
+      order = participantsWrapper.dataset.order || 'desc'
+    ) {
+      const search = participantsWrapper.dataset.search || '';
       fetch(ChasseStats.ajaxUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -71,6 +142,7 @@ function initChasseStats() {
           page,
           orderby,
           order,
+          search,
           nonce: ChasseStats.nonce,
         }),
       })
@@ -85,27 +157,59 @@ function initChasseStats() {
         });
     }
 
+    participantsWrapper.addEventListener('stats:refresh', () => {
+      charger(
+        Number(participantsWrapper.dataset.page || 1),
+        participantsWrapper.dataset.orderby || 'activite',
+        participantsWrapper.dataset.order || 'desc'
+      );
+    });
+
     participantsWrapper.addEventListener('pager:change', (e) => {
-      const orderby = participantsWrapper.dataset.orderby || 'inscription';
-      const order = participantsWrapper.dataset.order || 'asc';
+      const orderby = participantsWrapper.dataset.orderby || 'activite';
+      const order = participantsWrapper.dataset.order || 'desc';
       charger(e.detail.page, orderby, order);
     });
 
     participantsWrapper.addEventListener('click', (e) => {
+      const toggle = e.target.closest('button.stats-player-toggle');
+      if (toggle) {
+        const detail = document.getElementById(toggle.getAttribute('aria-controls') || '');
+        const expanded = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+        if (detail) {
+          detail.hidden = expanded;
+        }
+        return;
+      }
       const btn = e.target.closest('button.sort');
       if (!btn) {
         return;
       }
       e.preventDefault();
-      const orderby = btn.dataset.orderby || 'inscription';
-      let order = participantsWrapper.dataset.order || 'asc';
+      const orderby = btn.dataset.orderby || 'activite';
+      let order = participantsWrapper.dataset.order || 'desc';
       if (participantsWrapper.dataset.orderby !== orderby) {
-        order = 'asc';
+        order = orderby === 'activite' ? 'desc' : 'asc';
       } else {
         order = order === 'asc' ? 'desc' : 'asc';
       }
       charger(1, orderby, order);
     });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        window.clearTimeout(searchTimer);
+        searchTimer = window.setTimeout(() => {
+          participantsWrapper.dataset.search = searchInput.value.trim();
+          charger(
+            1,
+            participantsWrapper.dataset.orderby || 'activite',
+            participantsWrapper.dataset.order || 'desc'
+          );
+        }, 250);
+      });
+    }
   }
 }
 

@@ -603,6 +603,9 @@
 .fa-clipboard-list::before {
   content: "\f46d"; }
 
+.fa-user-check::before {
+  content: "\f4fc"; }
+
 .fa-lightbulb::before {
   content: "\f0eb"; }
 
@@ -737,9 +740,6 @@
 
 .fa-map::before {
   content: "\f279"; }
-
-.fa-percent::before {
-  content: "\25"; }
 
 .fa-trophy::before {
   content: "\f091"; }

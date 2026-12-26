@@ -50,7 +50,12 @@ function chasse_compter_tentatives(int $chasse_id, string $periode = 'total'): i
     $enigme_ids = recuperer_ids_enigmes_pour_chasse($chasse_id);
     [$debut, $fin] = $periode === 'total' ? [null, null] : enigme_stats_date_range($periode);
 
-    return cat_get_hunt_statistics_service()->countAttempts($enigme_ids, $debut, $fin);
+    return cat_get_hunt_statistics_service()->countAttempts(
+        $enigme_ids,
+        $debut,
+        $fin,
+        chasse_stats_excluded_user_ids($chasse_id)
+    );
 }
 
 /**
@@ -61,7 +66,12 @@ function chasse_compter_points_collectes(int $chasse_id, string $periode = 'tota
     $enigme_ids = recuperer_ids_enigmes_pour_chasse($chasse_id);
     [$debut, $fin] = $periode === 'total' ? [null, null] : enigme_stats_date_range($periode);
 
-    return cat_get_hunt_statistics_service()->sumCollectedPoints($enigme_ids, $debut, $fin);
+    return cat_get_hunt_statistics_service()->sumCollectedPoints(
+        $enigme_ids,
+        $debut,
+        $fin,
+        chasse_stats_excluded_user_ids($chasse_id)
+    );
 }
 
 /**
@@ -130,7 +140,14 @@ function chasse_calculer_taux_progression(int $chasse_id, string $periode = 'tot
  *     nb_resolues:int,
  * }>
  */
-function chasse_lister_participants(int $chasse_id, int $limit, int $offset, string $orderby, string $order): array
+function chasse_lister_participants(
+    int $chasse_id,
+    int $limit,
+    int $offset,
+    string $orderby,
+    string $order,
+    string $search = ''
+): array
 {
     $enigme_ids = recuperer_ids_enigmes_pour_chasse($chasse_id);
     $excluded_user_ids = chasse_stats_excluded_user_ids($chasse_id);
@@ -142,7 +159,8 @@ function chasse_lister_participants(int $chasse_id, int $limit, int $offset, str
         $limit,
         $offset,
         $orderby,
-        $order
+        $order,
+        $search
     );
     if (!$rows) {
         return [];
@@ -156,18 +174,35 @@ function chasse_lister_participants(int $chasse_id, int $limit, int $offset, str
         } else {
             $ids = [];
         }
-        $engaged_ids = array_map('intval', $ids);
-        $enigmes = array_map(
-            static fn($eid) => [
+        $progress = [];
+        if ($enigme_ids && method_exists($service, 'listParticipantProgress')) {
+            foreach ($service->listParticipantProgress($user_id, $enigme_ids) as $item) {
+                $progress[(int) ($item['enigme_id'] ?? 0)] = (string) ($item['statut'] ?? '');
+            }
+        } else {
+            foreach (array_map('intval', $ids) as $engagedId) {
+                $progress[$engagedId] = '';
+            }
+        }
+        $enigmes = [];
+        foreach ($enigme_ids as $eid) {
+            $eid = (int) $eid;
+            if (!array_key_exists($eid, $progress)) {
+                continue;
+            }
+            $status = $progress[$eid];
+            $solved = in_array($status, ['resolue', 'terminee', 'terminée'], true);
+            $enigmes[] = [
                 'id'    => $eid,
                 'title' => get_the_title($eid),
                 'url'   => get_permalink($eid),
-            ],
-            $engaged_ids
-        );
+                'state' => $solved ? 'resolue' : 'commencee',
+            ];
+        }
         $participants[] = [
             'username'      => $row['username'],
             'date_inscription' => $row['date_inscription'],
+            'derniere_activite' => isset($row['derniere_activite']) ? (string) $row['derniere_activite'] : '',
             'enigmes'       => $enigmes,
             'nb_engagees'   => isset($row['nb_engagees']) ? (int) $row['nb_engagees'] : 0,
             'nb_resolues'   => isset($row['nb_resolues']) ? (int) $row['nb_resolues'] : 0,

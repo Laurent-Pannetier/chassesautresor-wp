@@ -32,17 +32,32 @@ function enigme_compter_joueurs_engages(int $enigme_id, string $periode = 'total
 
 function enigme_compter_tentatives(int $enigme_id, string $mode = 'automatique', string $periode = 'total'): int {
     [$debut, $fin] = $periode === 'total' ? [null, null] : enigme_stats_date_range($periode);
-    return cat_get_riddle_statistics_service()->countAttempts($enigme_id, $debut, $fin);
+    return cat_get_riddle_statistics_service()->countAttempts(
+        $enigme_id,
+        $debut,
+        $fin,
+        enigme_stats_excluded_user_ids($enigme_id)
+    );
 }
 
 function enigme_compter_points_depenses(int $enigme_id, string $mode = 'automatique', string $periode = 'total'): int {
     [$debut, $fin] = $periode === 'total' ? [null, null] : enigme_stats_date_range($periode);
-    return cat_get_riddle_statistics_service()->sumSpentPoints($enigme_id, $debut, $fin);
+    return cat_get_riddle_statistics_service()->sumSpentPoints(
+        $enigme_id,
+        $debut,
+        $fin,
+        enigme_stats_excluded_user_ids($enigme_id)
+    );
 }
 
 function enigme_compter_bonnes_solutions(int $enigme_id, string $mode = 'automatique', string $periode = 'total'): int {
     [$debut, $fin] = $periode === 'total' ? [null, null] : enigme_stats_date_range($periode);
-    return cat_get_riddle_statistics_service()->countCorrectSolutions($enigme_id, $debut, $fin);
+    return cat_get_riddle_statistics_service()->countCorrectSolutions(
+        $enigme_id,
+        $debut,
+        $fin,
+        enigme_stats_excluded_user_ids($enigme_id)
+    );
 }
 
 function enigme_lister_resolveurs(int $enigme_id): array

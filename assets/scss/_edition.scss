@@ -3539,6 +3539,17 @@ body.shell-edition .edition-tab.active:focus-visible {
     max-width: 100%;
     overflow-x: hidden;
   }
+
+  #chasse-tab-stats .stats-cards,
+  #chasse-tab-stats .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #chasse-tab-stats .stats-header,
+  #chasse-tab-stats .liste-participants,
+  #chasse-tab-stats .stats-players {
+    max-width: 100%;
+  }
 }
 
 .edition-animation-section {
@@ -3635,6 +3646,170 @@ body.shell-edition .edition-tab.active:focus-visible {
 .indices-table .indice-reorder-handle {
   min-width: 2.75rem;
   min-height: 2.75rem;
+}
+
+.stats-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.stats-updated {
+  margin: 0 auto 0 0;
+  color: var(--shell-text);
+}
+
+#chasse-periode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+#chasse-periode button {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+
+.stats-progression-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--shell-accent-strong);
+  font-weight: 700;
+}
+
+.stats-progression-link a:hover,
+.stats-progression-link a:focus-visible {
+  color: var(--shell-accent-ink);
+}
+
+.stats-players .stats-table th button.sort,
+.stats-player-toggle,
+.liste-participants .pager a,
+.liste-participants .pager button {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+
+.liste-participants,
+.stats-players,
+.stats-player-row,
+.stats-player-toggle {
+  max-width: 100%;
+}
+
+.stats-player-toggle {
+  overflow-wrap: anywhere;
+}
+
+button.stats-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--shell-border);
+  background: var(--shell-surface);
+  color: var(--shell-text);
+  cursor: pointer;
+}
+
+.stats-player-search {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0 0 0.75rem;
+}
+
+.stats-player-search input {
+  width: 100%;
+  max-width: 22rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.7rem;
+}
+
+.stats-players {
+  overflow-x: auto;
+}
+
+.stats-player-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stats-player-detail td {
+  padding-top: 0.2rem;
+}
+
+.stats-player-riddles {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.stats-player-state {
+  margin-left: 0.4rem;
+  color: var(--shell-muted);
+}
+
+@media not all and (--bp-tablet) {
+  .stats-players .stats-table,
+  .stats-players .stats-table thead,
+  .stats-players .stats-table tbody,
+  .stats-players .stats-table tr,
+  .stats-players .stats-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .stats-players .stats-table thead,
+  .stats-players .stats-table thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .stats-players .stats-table thead th {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .stats-players .stats-table tr[hidden] {
+    display: none;
+  }
+
+  .stats-players .stats-player-row {
+    margin: 0 0 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--shell-border);
+    border-radius: 0.6rem;
+  }
+
+  .stats-players .stats-player-row td {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.35rem 0;
+    border: 0;
+  }
+
+  .stats-players .stats-player-row td::before {
+    content: attr(data-label);
+    color: var(--shell-muted);
+    font-weight: 700;
+  }
+
+  .stats-players .stats-player-detail {
+    margin: -0.5rem 0 0.75rem;
+    padding: 0 0.75rem 0.75rem;
+  }
 }
 
 .indice-group-row th {

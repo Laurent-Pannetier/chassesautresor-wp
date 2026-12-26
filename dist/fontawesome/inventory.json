@@ -42,7 +42,6 @@
       "paper-plane",
       "pen",
       "pen-to-square",
-      "percent",
       "plus",
       "rotate-right",
       "sliders",
@@ -54,6 +53,7 @@
       "trash",
       "trophy",
       "up-down-left-right",
+      "user-check",
       "users",
       "xmark"
     ],
@@ -116,7 +116,6 @@
     "paper-plane",
     "pen",
     "pen-to-square",
-    "percent",
     "plus",
     "rotate-right",
     "sliders",
@@ -129,6 +128,7 @@
     "trophy",
     "undo",
     "up-down-left-right",
+    "user-check",
     "users",
     "x-twitter",
     "xmark"
@@ -188,24 +188,6 @@
         "instagram",
         "link",
         "x-twitter"
-      ]
-    },
-    {
-      "file": "wp-content/themes/chassesautresor/template-parts/chasse/partials/chasse-partial-participants.php",
-      "line": 28,
-      "icons": [
-        "sort",
-        "sort-down",
-        "sort-up"
-      ]
-    },
-    {
-      "file": "wp-content/themes/chassesautresor/template-parts/chasse/partials/chasse-partial-participants.php",
-      "line": 32,
-      "icons": [
-        "sort",
-        "sort-down",
-        "sort-up"
       ]
     },
     {
@@ -307,7 +289,7 @@
     },
     {
       "file": "wp-content/plugins/chassesautresor-core/src/Progress/HuntStatisticsParticipantRenderer.php",
-      "line": 89,
+      "line": 153,
       "icons": [
         "sort",
         "sort-down",
@@ -316,7 +298,7 @@
     },
     {
       "file": "wp-content/plugins/chassesautresor-core/src/Progress/HuntStatisticsParticipantRenderer.php",
-      "line": 97,
+      "line": 159,
       "icons": [
         "sort",
         "sort-down",

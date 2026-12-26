@@ -1418,148 +1418,116 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
         if (!function_exists('chasse_compter_participants')) {
             require_once get_stylesheet_directory() . '/inc/chasse/stats.php';
         }
-        $points_ui_enabled = !function_exists('cat_is_points_ui_enabled') || cat_is_points_ui_enabled();
         $validation = get_field('chasse_cache_statut_validation', $chasse_id);
         $stats_locked = in_array($validation, ['creation', 'en_attente', 'correction'], true);
         $periode = 'total';
+        $stats_summary = [
+            'inscrits' => 0,
+            'actifs' => 0,
+            'tentatives' => 0,
+            'resolues' => 0,
+        ];
         if ($stats_locked) {
-            $nb_participants = $nb_tentatives = $nb_points = 0;
-            $total_engagements = 0;
-            $enigmes_stats = [];
-            $progress_data = [];
-            $no_validation_enigmas = [];
-            $total_enigme_engagements = 0;
-            $max_progress = 0;
             $par_page_participants = 25;
             $total_participants = 0;
             $pages_participants = 0;
             $total_enigmes = 0;
-            $taux_engagement = 0;
             $participants = [];
         } else {
-            $nb_participants = chasse_compter_participants($chasse_id, $periode);
-            $nb_tentatives = chasse_compter_tentatives($chasse_id, $periode);
-            $nb_points = $points_ui_enabled
-                ? chasse_compter_points_collectes($chasse_id, $periode)
-                : 0;
-            $total_engagements = chasse_compter_engagements($chasse_id);
-            $enigme_ids = recuperer_ids_enigmes_pour_chasse($chasse_id);
-            $enigmes_stats = [];
-            $progress_data = [];
-            $no_validation_enigmas = [];
-            $total_enigme_engagements = 0;
-            foreach ($enigme_ids as $enigme_id) {
-                $engagements = enigme_compter_joueurs_engages($enigme_id, $periode);
-                $total_enigme_engagements += $engagements;
-                $closes_on_steps = function_exists('cat_riddle_closes_on_step_path')
-                    && cat_riddle_closes_on_step_path((int) $enigme_id);
-                $resolutions = $closes_on_steps
-                    ? cat_get_riddle_statistics_service()->countSolvedPlayers((int) $enigme_id)
-                    : enigme_compter_bonnes_solutions($enigme_id, 'automatique', $periode);
-                $enigmes_stats[] = [
-                    'id'          => $enigme_id,
-                    'titre'       => get_the_title($enigme_id),
-                    'engagements' => $engagements,
-                    'tentatives'  => enigme_compter_tentatives($enigme_id, 'automatique', $periode),
-                    'points'      => $points_ui_enabled
-                        ? enigme_compter_points_depenses($enigme_id, 'automatique', $periode)
-                        : 0,
-                    'resolutions' => $resolutions,
-                ];
-                $mode_validation = get_field('enigme_mode_validation', $enigme_id);
-                if ($mode_validation === 'aucune' && empty($closes_on_steps)) {
-                    $no_validation_enigmas[] = [
-                        'title' => get_the_title($enigme_id),
-                        'url'   => get_permalink($enigme_id),
-                    ];
-                    continue;
-                }
-                $progress_data[] = [
-                    'title' => get_the_title($enigme_id),
-                    'url'   => get_permalink($enigme_id),
-                    'value' => $resolutions,
-                ];
-            }
-            usort($progress_data, static function ($a, $b) {
-                return $b['value'] <=> $a['value'];
-            });
-            $max_progress = !empty($progress_data) ? max(array_column($progress_data, 'value')) : 0;
+            $stats_summary = (new ChassesAuTresor\Core\Progress\HuntStatisticsApplicationService(
+                cat_get_hunt_statistics_service(),
+                ChassesAuTresor\Core\Support\CoreServiceFactory::huntEngagement($GLOBALS['wpdb'])
+            ))->summary((int) $chasse_id, $periode);
             $par_page_participants = 25;
-            $total_participants = chasse_compter_participants($chasse_id);
+            $total_participants = cat_get_hunt_statistics_service()->countListedParticipants(
+                (int) $chasse_id,
+                chasse_stats_excluded_user_ids((int) $chasse_id)
+            );
             $pages_participants = (int) ceil($total_participants / $par_page_participants);
-            $total_enigmes = count($enigme_ids);
-            $taux_engagement = 0;
-            if ($nb_participants > 0 && $total_enigmes > 0) {
-                $taux_engagement = (int) round(
-                    (100 * $total_enigme_engagements) / ($nb_participants * $total_enigmes)
-                );
-            }
+            $total_enigmes = count(recuperer_ids_enigmes_pour_chasse($chasse_id));
             $participants = chasse_lister_participants(
                 $chasse_id,
                 $par_page_participants,
                 0,
-                'inscription',
-                'ASC'
+                'activite',
+                'DESC'
             );
         }
       ?>
         <div class="edition-panel-body">
-          <div class="stats-header" style="display:flex;align-items:center;justify-content:flex-end;gap:1rem;">
-            <?php
-            $statsRefresh = function_exists('cta_shell_edition_url')
-                ? cta_shell_edition_url('chasse', (int) $chasse_id, 'stats')
-                : home_url('/outils/?chasse=' . (int) $chasse_id . '&section=stats');
-            ?>
-            <a href="<?= esc_url($statsRefresh); ?>" class="stats-reset"><i class="fa-solid fa-rotate-right"></i> <?= esc_html__('Actualiser', 'chassesautresor-com'); ?></a>
-            <div class="stats-filtres">
-              <label for="chasse-periode"><?= esc_html__('Période :', 'chassesautresor-com'); ?></label>
-              <select id="chasse-periode">
-                <option value="total">Total</option>
-                <option value="jour">Aujourd’hui</option>
-                <option value="semaine">Semaine</option>
-                <option value="mois">Mois</option>
-              </select>
-            </div>
+          <div class="stats-header">
+            <p
+              class="stats-updated"
+              id="chasse-stats-status"
+              role="status"
+              data-loading="<?= esc_attr__('Chargement des statistiques…', 'chassesautresor-com'); ?>"
+              data-error="<?= esc_attr__('Les statistiques n’ont pas pu être actualisées.', 'chassesautresor-com'); ?>"
+              data-updated="<?= esc_attr__('Mis à jour à %s', 'chassesautresor-com'); ?>"
+            >
+              <?php
+                $statsUpdatedAt = function_exists('wp_date') ? (string) wp_date('H:i') : '';
+                echo esc_html(sprintf(__('Mis à jour à %s', 'chassesautresor-com'), $statsUpdatedAt));
+              ?>
+            </p>
+            <button type="button" class="stats-reset" id="chasse-stats-refresh">
+              <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+              <?= esc_html__('Actualiser', 'chassesautresor-com'); ?>
+            </button>
+            <nav
+              class="progression-period"
+              id="chasse-periode"
+              data-nouveaux-label="<?= esc_attr__('Nouveaux inscrits', 'chassesautresor-com'); ?>"
+              aria-label="<?= esc_attr__('Période', 'chassesautresor-com'); ?>"
+            >
+              <?php
+                $period_labels = [
+                    'jour' => __('Aujourd’hui', 'chassesautresor-com'),
+                    'semaine' => __('Cette semaine', 'chassesautresor-com'),
+                    'mois' => __('Ce mois', 'chassesautresor-com'),
+                    'total' => __('Total', 'chassesautresor-com'),
+                ];
+                foreach ($period_labels as $period_key => $period_label) :
+                    ?>
+                <button
+                  type="button"
+                  data-period="<?= esc_attr($period_key); ?>"
+                  <?= $period_key === 'total' ? ' aria-current="page"' : ''; ?>
+                >
+                  <?= esc_html($period_label); ?>
+                </button>
+                <?php endforeach; ?>
+            </nav>
           </div>
           <div class="dashboard-grid stats-cards" id="chasse-stats">
             <?php
             $card_class = $stats_locked ? 'disabled' : '';
             get_template_part('template-parts/common/stat-card', null, [
                 'icon'  => 'fa-solid fa-users',
-                'label' => esc_html__('Participants', 'chassesautresor-com'),
-                'value' => $nb_participants,
-                'stat'  => 'participants',
+                'label' => esc_html__('Inscrits', 'chassesautresor-com'),
+                'value' => (int) ($stats_summary['inscrits'] ?? 0),
+                'stat'  => 'inscrits',
+                'class' => $card_class,
+            ]);
+            get_template_part('template-parts/common/stat-card', null, [
+                'icon'  => 'fa-solid fa-user-check',
+                'label' => esc_html__('Joueurs actifs', 'chassesautresor-com'),
+                'value' => (int) ($stats_summary['actifs'] ?? 0),
+                'stat'  => 'actifs',
                 'class' => $card_class,
             ]);
             get_template_part('template-parts/common/stat-card', null, [
                 'icon'  => 'fa-solid fa-arrow-rotate-right',
                 'label' => esc_html__('Tentatives', 'chassesautresor-com'),
-                'value' => $nb_tentatives,
+                'value' => (int) ($stats_summary['tentatives'] ?? 0),
                 'stat'  => 'tentatives',
                 'class' => $card_class,
             ]);
-            if ($points_ui_enabled) {
-                get_template_part('template-parts/common/stat-card', null, [
-                    'icon'  => 'fa-solid fa-coins',
-                    'label' => esc_html__('Points collectés', 'chassesautresor-com'),
-                    'value' => $nb_points,
-                    'stat'  => 'points',
-                    'class' => $card_class,
-                ]);
-            }
             get_template_part('template-parts/common/stat-card', null, [
-                'icon'  => 'fa-solid fa-percent',
-                'label' => esc_html__('Taux d\'engagement', 'chassesautresor-com'),
-                'value' => $taux_engagement . '%',
-                'stat'  => 'engagement-rate',
-                'help'        => __(
-                    'Pourcentage moyen d’énigmes auxquelles chaque joueur a participé, par rapport à l’ensemble des énigmes proposées.',
-                    'chassesautresor-com'
-                ),
-                'help_label'  => __('Explication du taux d’engagement', 'chassesautresor-com'),
-                'help_title'  => __('Taux d\'engagement', 'chassesautresor-com'),
-                'help_variant'=> 'aide-small',
-                'class'       => $card_class,
+                'icon'  => 'fa-solid fa-check',
+                'label' => esc_html__('Énigmes résolues', 'chassesautresor-com'),
+                'value' => (int) ($stats_summary['resolues'] ?? 0),
+                'stat'  => 'resolues',
+                'class' => $card_class,
             ]);
             ?>
           </div>
@@ -1567,31 +1535,43 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
             <p class="edition-placeholder" style="text-align:center;">
               <?php esc_html_e('Les statistiques seront disponibles une fois la chasse activée.', 'chassesautresor-com'); ?>
             </p>
+          <?php else :
+              $progression_url = function_exists('cta_shell_location_url')
+                  ? cta_shell_location_url('progression')
+                  : home_url('/progression/');
+              if (function_exists('add_query_arg')) {
+                  $progression_url = (string) add_query_arg('chasse', (int) $chasse_id, $progression_url);
+              }
+              ?>
+            <p class="stats-progression-link">
+              <a href="<?= esc_url($progression_url); ?>">
+                <?= esc_html__('Voir le détail par énigme et par étape', 'chassesautresor-com'); ?>
+              </a>
+            </p>
           <?php endif; ?>
-          <?php if ($max_progress > 0) :
-              get_template_part('template-parts/common/stat-histogram-card', null, [
-                  'label' => 'Progressivomètre',
-                  'data'  => $progress_data,
-                  'max'   => $max_progress,
-                  'stat'  => 'progress',
-              ]);
-              if (!empty($no_validation_enigmas)) : ?>
-                <p class="stats-disabled-list"><?php esc_html_e('Énigmes sans validation', 'chassesautresor-com'); ?> :</p>
-                <ul class="stats-disabled-list">
-                  <?php foreach ($no_validation_enigmas as $e) : ?>
-                    <li><a href="<?= esc_url($e['url']); ?>"><?= esc_html($e['title']); ?></a></li>
-                  <?php endforeach; ?>
-                </ul>
-              <?php endif;
-          endif;
-          get_template_part('template-parts/chasse/partials/chasse-partial-enigmes', null, [
-              'title'          => esc_html__('Énigmes', 'chassesautresor-com'),
-              'enigmes'        => $enigmes_stats,
-              'total'          => $total_engagements,
-              'show_points'    => $points_ui_enabled,
-              'cols_etiquette' => $points_ui_enabled ? [2, 3, 4, 5] : [2, 3, 4],
-          ]); ?>
-          <div class="liste-participants" data-page="1" data-pages="<?= esc_attr($pages_participants); ?>" data-order="asc" data-orderby="inscription">
+          <?php if (!$stats_locked) : ?>
+          <p class="stats-players-scope">
+            <?php esc_html_e('Liste des joueurs depuis le début.', 'chassesautresor-com'); ?>
+          </p>
+            <p class="stats-player-search">
+              <label for="chasse-player-search">
+                <?php esc_html_e('Rechercher un joueur', 'chassesautresor-com'); ?>
+              </label>
+              <input
+                type="search"
+                id="chasse-player-search"
+                name="chasse-player-search"
+                autocomplete="off"
+              >
+            </p>
+          <div
+            class="liste-participants"
+            data-page="1"
+            data-pages="<?= esc_attr($pages_participants); ?>"
+            data-order="desc"
+            data-orderby="activite"
+            data-search=""
+          >
             <?php get_template_part('template-parts/chasse/partials/chasse-partial-participants', null, [
               'participants'   => $participants,
               'page'           => 1,
@@ -1599,8 +1579,12 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
               'total'          => $total_participants,
               'pages'          => $pages_participants,
               'total_enigmes'  => $total_enigmes,
+              'orderby'        => 'activite',
+              'order'          => 'DESC',
+              'chasse_id'      => (int) $chasse_id,
             ]); ?>
           </div>
+          <?php endif; ?>
         </div>
       <?php endif; ?>
     </div>

@@ -1030,7 +1030,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
         </div>
         <?php
         $resolveurs    = ($stats_locked || !$show_attempt_tools) ? [] : enigme_lister_resolveurs($enigme_id);
-        $nb_resolveurs = count($resolveurs);
+        $nb_resolveurs = ($stats_locked || !$show_attempt_tools)
+            ? 0
+            : cat_get_riddle_statistics_service()->countSolvedPlayers(
+                (int) $enigme_id,
+                enigme_stats_excluded_user_ids((int) $enigme_id)
+            );
+        $solver_dates_are_utc = !(
+            function_exists('cat_riddle_closes_on_step_path')
+            && cat_riddle_closes_on_step_path((int) $enigme_id)
+        );
         if ($nb_resolveurs > 0) :
         ?>
         <div id="enigme-resolveurs">
@@ -1050,7 +1059,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
                 <tr>
                   <td><?= esc_html($rang++); ?></td>
                   <td><?= esc_html($res['username']); ?></td>
-                  <td><?= esc_html(mysql2date('d/m/Y H:i', $res['date'])); ?></td>
+                  <td><?php
+                    $solver_date = (string) $res['date'];
+                    if ($solver_dates_are_utc) {
+                        $solver_date = \ChassesAuTresor\Core\Progress\SiteLocalClock::formatUtcMysql(
+                            $solver_date,
+                            'd/m/Y H:i'
+                        );
+                    } else {
+                        $solver_date = mysql2date('d/m/Y H:i', $solver_date);
+                    }
+                    echo esc_html($solver_date);
+                  ?></td>
                   <td><?= esc_html($res['tentatives']); ?></td>
                 </tr>
                 <?php endforeach; ?>

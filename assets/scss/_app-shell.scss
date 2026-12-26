@@ -1235,7 +1235,8 @@ html[data-theme="day"] .home-enigmas-preserve {
 }
 
 .progression-hunts__link,
-.progression-period a {
+.progression-period a,
+.progression-period button {
   display: inline-flex;
   align-items: center;
   min-height: 2.25rem;
@@ -1250,7 +1251,8 @@ html[data-theme="day"] .home-enigmas-preserve {
 }
 
 .progression-hunts__link[aria-current="page"],
-.progression-period a[aria-current="page"] {
+.progression-period a[aria-current="page"],
+.progression-period button[aria-current="page"] {
   border-color: transparent;
   background: var(--shell-accent);
   color: var(--shell-accent-text);
