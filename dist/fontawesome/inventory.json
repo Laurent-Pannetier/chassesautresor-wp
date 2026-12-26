@@ -241,6 +241,13 @@
       ]
     },
     {
+      "file": "wp-content/plugins/chassesautresor-core/src/Content/hunt-lifecycle-functions.php",
+      "line": 162,
+      "icons": [
+        "pen"
+      ]
+    },
+    {
       "file": "wp-content/plugins/chassesautresor-core/src/Content/HuntLifecycleService.php",
       "line": 40,
       "icons": [
@@ -250,13 +257,6 @@
         "pen"
       ],
       "via": "match"
-    },
-    {
-      "file": "wp-content/plugins/chassesautresor-core/src/Content/hunt-lifecycle-functions.php",
-      "line": 162,
-      "icons": [
-        "pen"
-      ]
     },
     {
       "file": "wp-content/plugins/chassesautresor-core/src/Messages/AccountStatisticsRenderer.php",

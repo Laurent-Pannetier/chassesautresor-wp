@@ -73,7 +73,9 @@ $fixture_total = class_exists(ChassesAuTresor\Core\Admin\StatisticsFixtureServic
     ? ChassesAuTresor\Core\Admin\StatisticsFixtureService::PLAYER_COUNT
     : 48;
 
-$show_development = $is_development && ($can_reset || $can_reset_riddle || $can_seed);
+$can_test_player = function_exists('cat_user_can_use_test_players') && cat_user_can_use_test_players();
+
+$show_development = $is_development && ($can_reset || $can_reset_riddle || $can_seed || $can_test_player);
 $show_disabled = $is_admin;
 ?>
 <div class="myaccount-layout">
@@ -101,6 +103,11 @@ $show_disabled = $is_admin;
                     <?php esc_html_e('Développement', 'chassesautresor-com'); ?>
                 </h2>
                 <div class="dashboard-grid">
+                    <?php
+                    if ($can_test_player) {
+                        get_template_part('template-parts/shell/outils-test-player');
+                    }
+                    ?>
                     <?php if ($can_reset_riddle) : ?>
                         <div class="dashboard-card" data-riddle-reset>
                             <div class="dashboard-card-header">

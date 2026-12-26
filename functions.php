@@ -627,6 +627,7 @@ require_once $inc_path . 'gamify-functions.php';
 require_once $inc_path . 'utils/titres.php';
 require_once $inc_path . 'statut-functions.php';
 require_once $inc_path . 'admin-functions.php';
+require_once $inc_path . 'test-player.php';
 require_once $inc_path . 'organisateur-functions.php';
 //require_once $inc_path . 'stat-functions.php';
 require_once $inc_path . 'access-functions.php';

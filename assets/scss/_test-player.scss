@@ -1,0 +1,84 @@
+.test-player-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.test-player-row__name {
+  flex: 1 1 100%;
+  text-align: center;
+  color: var(--shell-text);
+}
+
+.test-player-row form {
+  margin: 0;
+}
+
+.app-shell .myaccount-main .dashboard-card .test-player-row button {
+  margin-right: 0;
+}
+
+// Above the Dédale layers, so the way back never disappears.
+.test-player-banner {
+  position: fixed;
+  z-index: 100005;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.4rem 0.4rem 0.4rem 1rem;
+  border: 1px solid #c9a24b;
+  border-radius: 999px;
+  background: #101a2e;
+  color: #f5ecd7;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.45);
+  transform: translateX(-50%);
+}
+
+.test-player-banner__text,
+.test-player-banner form {
+  margin: 0;
+}
+
+.test-player-banner__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.test-player-banner .test-player-banner__button {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: #e3bd63;
+  color: #152033;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.test-player-banner .test-player-banner__button:hover,
+.test-player-banner .test-player-banner__button:focus-visible {
+  background: #f0d084;
+  color: #152033;
+}
+
+body:has(.test-player-banner) {
+  padding-bottom: 4.5rem;
+}
+
+@media print {
+  .test-player-banner {
+    display: none;
+  }
+}
