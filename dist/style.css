@@ -6507,32 +6507,57 @@ body.shell-edition .edition-tab.active:focus-visible {
 }
 
 /* Table des tentatives de réponse */
+.liste-tentatives {
+  container-type: inline-size;
+  max-width: 100%;
+  min-width: 0;
+}
+
 .table-tentatives {
   margin-top: var(--space-md);
+  width: 100%;
+  border: 0;
+  border-collapse: collapse;
+  background: transparent;
+  color: var(--shell-text);
 }
 
 .table-tentatives th,
 .table-tentatives td {
-  border-bottom: 1px solid var(--color-editor-border);
-  color: var(--color-editor-text);
+  padding: 0.7rem 0.85rem;
+  border: 0;
+  border-bottom: 1px solid var(--shell-border);
+  background: transparent;
+  color: var(--shell-text);
+  text-align: left;
+  vertical-align: middle;
 }
 
 .table-tentatives th {
-  background-color: rgba(0, 0, 0, 0.04);
-  color: var(--color-editor-heading);
-}
-
-.table-tentatives th:nth-child(1),
-.table-tentatives td:nth-child(1),
-.table-tentatives th:nth-child(2),
-.table-tentatives td:nth-child(2) {
-  white-space: nowrap;
-  width: 1%;
+  color: var(--shell-muted);
+  font-size: var(--font-xs);
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
 }
 
 .table-tentatives td:nth-child(3),
-.table-tentatives td:nth-child(4) {
+.table-tentatives td:nth-child(4),
+.table-tentatives .proposition-cell,
+.table-tentatives .proposition-content,
+.table-tentatives .proposition-excerpt,
+.table-tentatives .proposition-full {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+.table-tentatives .proposition-content {
+  flex-wrap: wrap;
 }
 
 .table-tentatives button {
@@ -6548,15 +6573,22 @@ body.shell-edition .edition-tab.active:focus-visible {
   background-color: var(--color-editor-success-hover);
 }
 
-.table-tentatives .bouton-secondaire {
-  background-color: var(--color-editor-error);
-  color: var(--color-text-fond-clair);
-  border-color: var(--color-editor-error);
+.table-tentatives .bouton-secondaire,
+.table-tentatives .bouton-secondaire:hover,
+.table-tentatives .bouton-secondaire:focus,
+.table-tentatives .bouton-secondaire:focus-visible {
+  background-color: #a32018;
+  color: #ffffff;
+  border-color: #a32018;
+  filter: none;
 }
 
-.table-tentatives .bouton-secondaire:hover {
-  background-color: var(--color-editor-error);
-  filter: brightness(0.9);
+.table-tentatives .bouton-secondaire:hover,
+.table-tentatives .bouton-secondaire:focus,
+.table-tentatives .bouton-secondaire:focus-visible {
+  background-color: #8c1b14;
+  border-color: #8c1b14;
+  color: #ffffff;
 }
 
 .table-tentatives tr.tentative-pending {
@@ -7791,6 +7823,10 @@ html[data-theme=day] .edition-animation .stats-table thead th {
   max-width: 100%;
 }
 
+.stats-players {
+  container-type: inline-size;
+}
+
 .stats-player-toggle {
   overflow-wrap: anywhere;
 }
@@ -7935,7 +7971,7 @@ body.shell-edition .liste-tentatives .etiquette-error {
   color: var(--shell-muted);
 }
 
-@media not all and (min-width: 768px) {
+@container (max-width: 58rem) {
   .stats-players .stats-table,
   .stats-players .stats-table thead,
   .stats-players .stats-table tbody,
@@ -7980,6 +8016,8 @@ body.shell-edition .liste-tentatives .etiquette-error {
     margin: -0.5rem 0 0.75rem;
     padding: 0 0.75rem 0.75rem;
   }
+}
+@container (max-width: 52rem) {
   .table-tentatives,
   .table-tentatives thead,
   .table-tentatives tbody,
@@ -8000,15 +8038,42 @@ body.shell-edition .liste-tentatives .etiquette-error {
   .table-tentatives td {
     display: flex;
     justify-content: space-between;
+    align-items: flex-start;
     gap: 0.75rem;
     padding: 0.35rem 0;
     border: 0;
     white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+    text-align: right;
   }
   .table-tentatives td::before {
     content: attr(data-label);
+    flex: 0 0 auto;
     color: var(--shell-muted);
     font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+    word-break: normal;
+    overflow-wrap: normal;
+  }
+  .table-tentatives td > .proposition-content,
+  .table-tentatives td > form {
+    min-width: 0;
+    text-align: right;
+  }
+  .table-tentatives .etiquette {
+    align-self: center;
+    height: auto;
+    flex: 0 0 auto;
+  }
+  .table-tentatives td:last-child {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+  }
+  .table-tentatives td:last-child::before {
+    margin-right: auto;
   }
 }
 .indice-group-row th {

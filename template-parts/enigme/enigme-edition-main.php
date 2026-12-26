@@ -1055,8 +1055,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
               'icon'  => 'fa-solid fa-arrow-rotate-right',
               'label' => esc_html__('Tentatives', 'chassesautresor-com'),
               'value' => $nb_tentatives,
-              'detail' => $has_answer_steps
-                  ? __('étapes et réponse finale', 'chassesautresor-com')
+              'detail' => function_exists('cat_riddle_attempts_card_detail')
+                  ? cat_riddle_attempts_card_detail(
+                      (bool) $has_answer_steps,
+                      $mode_validation !== 'aucune'
+                  )
                   : '',
               'stat'  => 'tentatives',
               'style' => $show_attempt_tools ? '' : 'display:none;',
