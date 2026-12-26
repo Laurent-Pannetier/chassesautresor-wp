@@ -3128,6 +3128,10 @@ body.admin-bar .app-topbar {
 }
 
 body.shell-edition {
+  --shell-savebar-offset: 0px;
+}
+
+body.shell-edition.shell-edition-save-visible {
   --shell-savebar-offset: 4.75rem;
 }
 

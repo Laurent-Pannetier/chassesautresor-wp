@@ -8,6 +8,7 @@ function initIndicesOptions(card) {
 
   function hide() {
     card.classList.remove('show-options');
+    btn.setAttribute('aria-expanded', 'false');
     if (timeoutId) {
       clearTimeout(timeoutId);
       timeoutId = null;
@@ -16,14 +17,15 @@ function initIndicesOptions(card) {
 
   function show() {
     card.classList.add('show-options');
-    if (timeoutId) clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => {
-      hide();
-    }, 5000);
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+      timeoutId = null;
+    }
   }
 
   btn.addEventListener('click', (e) => {
     e.preventDefault();
+    btn.setAttribute('aria-expanded', 'true');
     show();
   });
 
@@ -33,7 +35,7 @@ function initIndicesOptions(card) {
 }
 
 function initAllIndicesOptions() {
-  document.querySelectorAll('.dashboard-card.champ-indices').forEach((c) => {
+  document.querySelectorAll('.champ-indices').forEach((c) => {
     initIndicesOptions(c);
   });
 }
@@ -48,6 +50,7 @@ function initSolutionsOptions(card) {
 
   function hide() {
     card.classList.remove('show-options');
+    btn.setAttribute('aria-expanded', 'false');
     if (timeoutId) {
       clearTimeout(timeoutId);
       timeoutId = null;
@@ -56,14 +59,15 @@ function initSolutionsOptions(card) {
 
   function show() {
     card.classList.add('show-options');
-    if (timeoutId) clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => {
-      hide();
-    }, 5000);
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+      timeoutId = null;
+    }
   }
 
   btn.addEventListener('click', (e) => {
     e.preventDefault();
+    btn.setAttribute('aria-expanded', 'true');
     show();
   });
 
@@ -74,7 +78,7 @@ function initSolutionsOptions(card) {
 
 function initAllSolutionsOptions() {
   document
-    .querySelectorAll('.dashboard-card.champ-solutions')
+    .querySelectorAll('.champ-solutions')
     .forEach((c) => {
       initSolutionsOptions(c);
     });

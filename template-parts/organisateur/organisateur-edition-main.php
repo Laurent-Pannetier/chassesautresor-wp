@@ -53,6 +53,7 @@ $is_complete = (
     data-post-id="<?= esc_attr($organisateur_id); ?>"
   >
 
+    <div class="edition-panel-chrome">
     <div class="edition-panel-header">
       <div class="edition-panel-header-top">
         <h1>
@@ -61,6 +62,7 @@ $is_complete = (
           <span class="titre-objet" data-cpt="organisateur"><?= esc_html($titre); ?></span>
         </h1>
       </div>
+    </div>
       <div class="edition-tabs">
         <button <?= cta_shell_edition_tab_button_attr('organisateur', 'organisateur-tab-param'); ?>>
           <?= esc_html__('Paramètres', 'chassesautresor-com'); ?>

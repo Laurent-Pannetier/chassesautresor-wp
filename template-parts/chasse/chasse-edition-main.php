@@ -138,6 +138,7 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
   <section class="edition-panel edition-panel-chasse" data-cpt="chasse" data-post-id="<?= esc_attr($chasse_id); ?>">
     <div id="erreur-global" style="display:none; background:red; color:white; padding:5px; text-align:center; font-size:0.9em;"></div>
 
+    <div class="edition-panel-chrome">
     <div class="edition-panel-header">
         <div class="edition-panel-header-top">
             <h1>
@@ -152,6 +153,7 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
             }
             ?>
         </div>
+    </div>
         <div class="edition-tabs">
           <button <?= cta_shell_edition_tab_button_attr('chasse', 'chasse-tab-param'); ?>>
             <?= esc_html__('Paramètres', 'chassesautresor-com'); ?>
@@ -992,11 +994,11 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                 <?php if (!$gagnant_annonce && in_array($statut_metier, ['payante', 'en_cours', 'revision'], true)) : ?>
                   <button
                     type="button"
-                    class="terminer-chasse-btn bouton-cta"
+                    class="terminer-chasse-btn bouton-secondaire"
                     data-post-id="<?= esc_attr($chasse_id); ?>"
                     data-cpt="chasse"
                     <?= ($statut_metier === 'revision') ? 'disabled' : ''; ?>
-                  ><?= esc_html__('Annoncer le gagnant', 'chassesautresor-com'); ?></button>
+                  ><?= esc_html__('Annoncer un gagnant', 'chassesautresor-com'); ?></button>
                   <div class="zone-validation-fin" style="display:none;">
                     <label for="chasse-gagnants"><?= esc_html__('Gagnants', 'chassesautresor-com'); ?></label>
                     <textarea id="chasse-gagnants" required></textarea>

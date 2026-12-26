@@ -1221,7 +1221,7 @@ body[class*="edition-active"] .champ-img .champ-modifier:focus {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  opacity: 0.75;
+  opacity: 1;
 }
 
 .champ-organisateur .champ-enregistrer:hover,
@@ -1803,6 +1803,10 @@ body.shell-edition .switch-control input:disabled + .switch-slider {
   cursor: not-allowed;
 }
 
+.shell-edition-save[hidden] {
+  display: none;
+}
+
 .shell-edition-save {
   position: fixed;
   z-index: 20;
@@ -1832,7 +1836,8 @@ body.shell-edition .switch-control input:disabled + .switch-slider {
 .shell-edition-save__button,
 .shell-edition-save__cancel {
   appearance: none;
-  min-height: 2.25rem;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
   padding: 0.35rem 0.9rem;
   border-radius: 999px;
   font: inherit;
@@ -1945,14 +1950,19 @@ body.shell-edition #champ-recompense-image-preview[hidden] {
 }
 
 
-.edition-panel > .edition-panel-header {
+.edition-panel > .edition-panel-chrome {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--color-editor-background);
+}
+
+.edition-panel > .edition-panel-header,
+.edition-panel-chrome > .edition-panel-header {
   padding: var(--space-xs) 0;
   border-bottom: 1px solid var(--color-editor-border);
   margin-bottom: var(--space-md);
-  position: sticky;
-  top: 0;
   background-color: var(--color-editor-background);
-  z-index: 10;
 }
 
 .edition-panel-header-top {
@@ -2042,20 +2052,26 @@ body.edition-active .edition-panel {
 
 .edition-panel button {
   color: var(--color-editor-text);
-  opacity: 0.75;
+  opacity: 1;
   box-shadow: none;
 }
 
 .edition-panel button:focus,
 .edition-panel button:hover {
   opacity: 1;
-  background: none;
 }
 
-.edition-panel .bouton-cta:focus,
-.edition-panel .bouton-cta:hover {
+.edition-panel .bouton-cta:not(:disabled) {
+  background-color: var(--shell-primary-button-bg, #ffd700);
+  color: var(--shell-primary-button-text, #152033);
   opacity: 1;
-  background: none;
+}
+
+.edition-panel .bouton-cta:not(:disabled):focus,
+.edition-panel .bouton-cta:not(:disabled):hover {
+  background-color: var(--shell-primary-button-hover, #e6c200);
+  color: var(--shell-primary-button-text, #152033);
+  opacity: 1;
 }
 
 .mce-menu .mce-container-body {
@@ -2386,6 +2402,8 @@ body.shell-edition .edition-tabs {
 body.shell-edition .edition-tab {
   border: 0;
   border-radius: 999px;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
   padding: 0.35rem 0.9rem;
   background: transparent;
   color: var(--shell-muted);
@@ -3479,4 +3497,182 @@ body.shell-edition .edition-tab.active:focus-visible {
 
 .indice-modal-form .image-preview .image-actions button:hover {
     background-color: rgba(var(--color-black-rgb), 0.8);
+}
+
+.edition-animation {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.edition-animation button,
+.edition-animation .bouton-cta,
+.edition-animation .bouton-secondaire,
+.edition-animation .bouton-texte {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+
+@media (max-width: 1023px) {
+  .edition-panel > .edition-panel-chrome {
+    position: static;
+  }
+
+  .edition-panel-chrome > .edition-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 11;
+    flex-wrap: nowrap;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    background: var(--shell-surface, var(--color-editor-background));
+  }
+}
+
+@media (max-width: 375px) {
+  body.shell-edition .edition-panel,
+  body.shell-edition .edition-animation,
+  body.shell-edition .edition-panel-body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+}
+
+.edition-animation-section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.edition-animation-section > h3,
+.edition-animation .hunt-review-moderation > h3,
+.edition-animation .edition-animation-table > h3 {
+  margin: 0 0 0.75rem;
+  color: var(--shell-text);
+  font-size: 1.125rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.edition-animation .dashboard-card.champ-vide,
+.edition-animation .champ-indices.champ-vide.carte-orgy,
+.edition-animation .champ-solutions.champ-vide.carte-orgy,
+.edition-animation .dashboard-card.champ-liens.champ-vide,
+.edition-animation .champ-liens.champ-vide.carte-orgy {
+  box-shadow: none;
+}
+
+.edition-animation-links__row,
+.edition-animation-winner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.edition-animation-links .champ-liens-editeur {
+  margin-top: 0.75rem;
+}
+
+.edition-animation-section__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.edition-animation-section__header h3 {
+  margin: 0;
+}
+
+.edition-animation-add {
+  position: relative;
+  max-width: 100%;
+}
+
+.edition-animation-add .cta-indice-options,
+.edition-animation-add .cta-solution-options {
+  display: none;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.edition-animation-add.show-options .cta-indice-options,
+.edition-animation-add.show-options .cta-solution-options {
+  display: flex;
+}
+
+.edition-animation-add__why {
+  margin: 0;
+  color: var(--shell-text);
+  font-size: 0.9rem;
+}
+
+.indice-empty-label {
+  color: var(--shell-text);
+  font-weight: 700;
+}
+
+.indices-table .indice-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  max-width: 100%;
+}
+
+.indices-table .indice-move-up,
+.indices-table .indice-move-down,
+.indices-table .badge-action,
+.indices-table .indice-reorder-handle {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.indice-group-row th {
+  text-align: left;
+  color: var(--shell-text);
+  font-size: 0.95rem;
+}
+
+@media (max-width: 767px) {
+  .indices-table,
+  .indices-table thead,
+  .indices-table tbody,
+  .indices-table tr,
+  .indices-table td,
+  .indices-table th {
+    display: block;
+    width: 100%;
+  }
+
+  .indices-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .indices-table tr[data-indice-id] {
+    margin: 0 0 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--shell-border);
+    border-radius: 0.6rem;
+  }
+
+  .indices-table .indice-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
 }

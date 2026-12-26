@@ -87,6 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
     <div id="erreur-global"
       style="display:none; background:red; color:white; padding:5px; text-align:center; font-size:0.9em;"></div>
 
+      <div class="edition-panel-chrome">
       <div class="edition-panel-header">
         <div class="edition-panel-header-top">
           <h1>
@@ -95,6 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
             <span class="titre-objet" data-cpt="enigme"><?= esc_html($titre); ?></span>
           </h1>
         </div>
+      </div>
       <div class="edition-tabs">
         <button <?= cta_shell_edition_tab_button_attr('enigme', 'enigme-tab-param'); ?>>
           <?= esc_html__('Paramètres', 'chassesautresor-com'); ?>

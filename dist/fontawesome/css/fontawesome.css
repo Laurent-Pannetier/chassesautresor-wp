@@ -612,17 +612,11 @@
 .fa-pen-to-square::before {
   content: "\f044"; }
 
-.fa-share-nodes::before {
-  content: "\f1e0"; }
-
 .fa-hourglass-half::before {
   content: "\f252"; }
 
 .fa-users::before {
   content: "\f0c0"; }
-
-.fa-hand::before {
-  content: "\f256"; }
 
 .fa-stopwatch::before {
   content: "\f2f2"; }
@@ -728,9 +722,6 @@
 
 .fa-ellipsis::before {
   content: "\f141"; }
-
-.fa-kit-medical::before {
-  content: "\f479"; }
 
 .fa-file::before {
   content: "\f15b"; }

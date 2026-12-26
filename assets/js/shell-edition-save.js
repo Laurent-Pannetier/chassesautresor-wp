@@ -983,6 +983,12 @@
   function render() {
     if (!button || !cancelButton || !statusNode) return;
     const dirty = isDirty();
+    const bar = button.closest('.shell-edition-save');
+    const visible = saving || dirty || state === 'error' || state === 'saved';
+    if (bar) {
+      bar.hidden = !visible;
+    }
+    document.body.classList.toggle('shell-edition-save-visible', visible);
     button.disabled = saving || !dirty;
     cancelButton.disabled = saving || !dirty;
     button.textContent = saving ? __('Enregistrement…') : __('Enregistrer');
@@ -1051,6 +1057,7 @@
 
     const bar = document.createElement('div');
     bar.className = 'shell-edition-save';
+    bar.hidden = true;
     statusNode = document.createElement('p');
     statusNode.className = 'shell-edition-save__status';
     statusNode.setAttribute('role', 'status');
@@ -1183,7 +1190,7 @@
       return;
     }
     const links = event.target.closest('.shell-edition .ouvrir-panneau-liens');
-    if (links?.closest('.dashboard-card')?.querySelector('.champ-liens-editeur')) {
+    if (links?.closest('.champ-liens')?.querySelector('.champ-liens-editeur')) {
       event.preventDefault();
       event.stopPropagation();
       toggleBox(links, '.champ-liens-editeur');

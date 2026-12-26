@@ -20,7 +20,7 @@ $objet_type  = $args['objet_type'] ?? $objet_type ?? 'enigme';
 $objet_id    = $args['objet_id'] ?? $objet_id ?? 0;
 
 if (empty($solutions)) {
-    echo '<p>' . esc_html__('Aucune solution publiée', 'chassesautresor-com') . '</p>';
+    echo '<p>' . esc_html__('Aucune solution publiée.', 'chassesautresor-com') . '</p>';
     return;
 }
 ?>

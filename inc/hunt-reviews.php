@@ -146,6 +146,72 @@ function cta_hunt_review_render_dialog(): void
 add_action('wp_footer', 'cta_hunt_review_render_dialog');
 
 /**
+ * Readable moderation date.
+ */
+function cta_hunt_review_readable_date(string $raw): string
+{
+    $timestamp = strtotime($raw);
+    if ($timestamp === false) {
+        return $raw;
+    }
+    $format = function_exists('get_option')
+        ? trim((string) get_option('date_format') . ' ' . (string) get_option('time_format'))
+        : 'j F Y H:i';
+    if ($format === '') {
+        $format = 'j F Y H:i';
+    }
+
+    return function_exists('wp_date') ? (string) wp_date($format, $timestamp) : date($format, $timestamp);
+}
+
+/**
+ * French status label for a stored review status.
+ */
+function cta_hunt_review_status_label(string $status): string
+{
+    return match ($status) {
+        'publie' => __('Publié', 'chassesautresor-com'),
+        'refuse' => __('Refusé', 'chassesautresor-com'),
+        'retire' => __('Retiré', 'chassesautresor-com'),
+        default => $status,
+    };
+}
+
+/**
+ * Homepage review block status for the animation tab.
+ */
+function cta_hunt_review_home_status_text(int $featuredCount, int $publishedCount): string
+{
+    $featuredLimit = \ChassesAuTresor\Core\Reviews\HuntReviewService::FEATURED_LIMIT;
+    $homeMinimum = \ChassesAuTresor\Core\Reviews\HuntReviewService::HOME_MINIMUM;
+    if ($featuredCount >= $featuredLimit && $publishedCount >= $homeMinimum) {
+        return __('Le bloc des avis est affiché sur l’accueil.', 'chassesautresor-com');
+    }
+
+    $chosen = sprintf(
+        $featuredCount > 1
+            ? __('%d avis choisis', 'chassesautresor-com')
+            : __('%d avis choisi', 'chassesautresor-com'),
+        $featuredCount
+    );
+    $published = sprintf(
+        $publishedCount > 1
+            ? __('%d avis publiés', 'chassesautresor-com')
+            : __('%d avis publié', 'chassesautresor-com'),
+        $publishedCount
+    );
+
+    return sprintf(
+        /* translators: 1: chosen reviews phrase, 2: featured limit, 3: published reviews phrase, 4: published minimum */
+        __('Sur l’accueil : %1$s sur %2$d · %3$s sur %4$d nécessaires.', 'chassesautresor-com'),
+        $chosen,
+        $featuredLimit,
+        $published,
+        $homeMinimum
+    );
+}
+
+/**
  * Load the review script where a player can open the dialog or withdraw a review.
  */
 function cta_hunt_review_enqueue(): void

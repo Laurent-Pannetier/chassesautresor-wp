@@ -24,7 +24,7 @@ function rafraichirCarteSolutions() {
   solutionsWrapper = document.querySelector('.liste-solutions');
   solutionHeading = document.getElementById('enigme-section-solutions');
 
-  const card = document.querySelector('.dashboard-card.champ-solutions');
+  const card = document.querySelector('.champ-solutions');
   if (!card) return;
   const btnChasse = card.querySelector('.cta-solution-chasse');
   const btnEnigme = card.querySelector('.cta-solution-enigme');

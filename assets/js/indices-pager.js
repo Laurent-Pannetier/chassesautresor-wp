@@ -25,6 +25,11 @@
         wrapper.innerHTML = res.data.html;
         wrapper.dataset.page = String(res.data.page);
         wrapper.dataset.pages = String(res.data.pages);
+        var counted = wrapper.querySelector('[data-count-total]');
+        var heading = document.querySelector('[data-indices-count]');
+        if (counted && heading) {
+          heading.textContent = heading.textContent.replace(/\(\d+\)\s*$/, '(' + counted.getAttribute('data-count-total') + ')');
+        }
       })
       .catch(function () {
         var txt =
@@ -41,43 +46,13 @@
 
   var draggedRow = null;
 
-  document.addEventListener('dragstart', function (event) {
-    var handle = event.target.closest('.indice-reorder-handle');
-    if (!handle) return;
-    var row = handle.closest('tr[data-indice-id]');
-    if (!row) return;
-    draggedRow = row;
-    row.classList.add('is-dragging');
-    if (event.dataTransfer) {
-      event.dataTransfer.effectAllowed = 'move';
-      event.dataTransfer.setData('text/plain', row.dataset.indiceId || '');
-      if (event.dataTransfer.setDragImage) {
-        event.dataTransfer.setDragImage(row, 24, 16);
-      }
-    }
-  });
+  function hintRow(node) {
+    return node && node.closest ? node.closest('tr[data-indice-id]') : null;
+  }
 
-  document.addEventListener('dragover', function (event) {
-    if (!draggedRow) return;
-    var row = event.target.closest('tr[data-indice-id]');
-    if (!row || row === draggedRow || row.dataset.orderGroup !== draggedRow.dataset.orderGroup) {
-      return;
-    }
-    event.preventDefault();
-    var bounds = row.getBoundingClientRect();
-    row.parentElement.insertBefore(
-      draggedRow,
-      event.clientY < bounds.top + bounds.height / 2 ? row : row.nextSibling
-    );
-  });
-
-  document.addEventListener('dragend', function () {
-    if (!draggedRow) return;
-    var row = draggedRow;
+  function saveHintOrder(row) {
     var table = row.closest('.indices-table');
     var wrapper = row.closest('.liste-indices');
-    row.classList.remove('is-dragging');
-    draggedRow = null;
     if (!table || !wrapper) return;
 
     var all = (table.dataset.orderIds || '').split(',').filter(Boolean);
@@ -119,6 +94,69 @@
       .catch(function () {
         window.location.reload();
       });
+  }
+
+  function moveHint(row, direction) {
+    var sibling = direction < 0 ? row.previousElementSibling : row.nextElementSibling;
+    while (sibling && !sibling.matches('tr[data-indice-id]')) {
+      sibling = direction < 0 ? sibling.previousElementSibling : sibling.nextElementSibling;
+    }
+    if (!sibling || sibling.dataset.orderGroup !== row.dataset.orderGroup) return;
+    if (direction < 0) {
+      row.parentElement.insertBefore(row, sibling);
+    } else {
+      row.parentElement.insertBefore(sibling, row);
+    }
+    saveHintOrder(row);
+  }
+
+  document.addEventListener('dragstart', function (event) {
+    var handle = event.target.closest('.indice-reorder-handle');
+    if (!handle) return;
+    var row = hintRow(handle);
+    if (!row) return;
+    draggedRow = row;
+    row.classList.add('is-dragging');
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', row.dataset.indiceId || '');
+      if (event.dataTransfer.setDragImage) {
+        event.dataTransfer.setDragImage(row, 24, 16);
+      }
+    }
+  });
+
+  document.addEventListener('dragover', function (event) {
+    if (!draggedRow) return;
+    var row = hintRow(event.target);
+    if (!row || row === draggedRow || row.dataset.orderGroup !== draggedRow.dataset.orderGroup) {
+      return;
+    }
+    event.preventDefault();
+    var bounds = row.getBoundingClientRect();
+    row.parentElement.insertBefore(
+      draggedRow,
+      event.clientY < bounds.top + bounds.height / 2 ? row : row.nextSibling
+    );
+  });
+
+  document.addEventListener('dragend', function () {
+    if (!draggedRow) return;
+    var row = draggedRow;
+    row.classList.remove('is-dragging');
+    draggedRow = null;
+    saveHintOrder(row);
+  });
+
+  document.addEventListener('click', function (event) {
+    var up = event.target.closest('.indice-move-up');
+    var down = event.target.closest('.indice-move-down');
+    var button = up || down;
+    if (!button) return;
+    var row = hintRow(button);
+    if (!row) return;
+    event.preventDefault();
+    moveHint(row, up ? -1 : 1);
   });
 
   document.addEventListener('pager:change', function (e) {

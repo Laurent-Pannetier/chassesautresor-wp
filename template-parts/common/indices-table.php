@@ -34,33 +34,24 @@ if (empty($indices)) {
     } elseif ($titre === TITRE_DEFAUT_CHASSE) {
         $titre = __('Nouvelle chasse', 'chassesautresor-com');
     }
-    echo '<p>' . esc_html(sprintf(__('Vous n\'avez publié aucun indice attaché à %s', 'chassesautresor-com'), $titre)) . '</p>';
+    echo '<p data-count-total="' . esc_attr((string) $count_total) . '">'
+        . esc_html(sprintf(__('Vous n\'avez publié aucun indice attaché à %s', 'chassesautresor-com'), $titre))
+        . '</p>';
     return;
 }
 ?>
 
-<?php if ($count_total || $count_chasse || $count_enigme || $toggle) : ?>
+<?php if ($toggle) : ?>
 <div class="indices-table-header">
-    <?php if ($count_total) : ?>
-        <span class="etiquette"><?php echo esc_html(sprintf(_n('%d indice au total', '%d indices au total', $count_total, 'chassesautresor-com'), $count_total)); ?></span>
-    <?php endif; ?>
-    <?php if ($count_chasse) : ?>
-        <span class="etiquette"><?php echo esc_html(sprintf(_n('%d indice chasse', '%d indices chasse', $count_chasse, 'chassesautresor-com'), $count_chasse)); ?></span>
-    <?php endif; ?>
-    <?php if ($count_enigme) : ?>
-        <span class="etiquette"><?php echo esc_html(sprintf(_n('%d indice énigme', '%d indices énigme', $count_enigme, 'chassesautresor-com'), $count_enigme)); ?></span>
-    <?php endif; ?>
-    <?php if ($toggle) : ?>
-        <span class="etiquette">
-            <button type="button" class="indices-toggle champ-modifier" data-chasse-id="<?= esc_attr($toggle['chasse_id']); ?>" data-enigme-id="<?= esc_attr($toggle['enigme_id']); ?>">
-                <?= esc_html($toggle['label']); ?>
-            </button>
-        </span>
-    <?php endif; ?>
+    <span class="etiquette">
+        <button type="button" class="indices-toggle champ-modifier" data-chasse-id="<?= esc_attr($toggle['chasse_id']); ?>" data-enigme-id="<?= esc_attr($toggle['enigme_id']); ?>">
+            <?= esc_html($toggle['label']); ?>
+        </button>
+    </span>
 </div>
 <?php endif; ?>
 
-<table class="stats-table indices-table" data-order-ids="<?= esc_attr(implode(',', $order_ids)); ?>">
+<table class="stats-table indices-table" data-order-ids="<?= esc_attr(implode(',', $order_ids)); ?>" data-count-total="<?= esc_attr((string) $count_total); ?>">
     <thead>
         <tr>
             <th><?= esc_html__('Date', 'chassesautresor-com'); ?></th>
@@ -71,7 +62,9 @@ if (empty($indices)) {
         </tr>
     </thead>
     <tbody>
-        <?php foreach ($indices as $indice) :
+        <?php
+        $previous_group = null;
+        foreach ($indices as $indice) :
             $indice_rank = (int) get_post_meta($indice->ID, 'indice_rank', true);
             $timestamp   = strtotime($indice->post_date);
             $locale      = function_exists('determine_locale')
@@ -186,6 +179,26 @@ if (empty($indices)) {
                 }
             }
             $order_group = ($cible_type === 'enigme' ? 'enigme:' : 'chasse:') . $group_id;
+            if ($previous_group !== $order_group) {
+                $group_title = __('Toute la chasse', 'chassesautresor-com');
+                if ($cible_type === 'enigme' && $enigme_id > 0) {
+                    $group_title = html_entity_decode((string) get_the_title($enigme_id), ENT_QUOTES, 'UTF-8');
+                }
+                echo '<tr class="indice-group-row"><th colspan="5">' . esc_html($group_title) . '</th></tr>';
+                $previous_group = $order_group;
+            }
+            $empty_label = '';
+            if (trim($contenu) === '') {
+                $empty_label = $img_id
+                    ? __('Image seule', 'chassesautresor-com')
+                    : __('Sans contenu', 'chassesautresor-com');
+            }
+            $concerne = $cible_type === 'enigme' && $enigme_id > 0
+                ? html_entity_decode((string) get_the_title($enigme_id), ENT_QUOTES, 'UTF-8')
+                : __('Toute la chasse', 'chassesautresor-com');
+            if ($step_id > 0) {
+                $concerne .= ' · ' . html_entity_decode((string) get_the_title($step_id), ENT_QUOTES, 'UTF-8');
+            }
         ?>
         <tr data-indice-id="<?= esc_attr((string) $indice->ID); ?>" data-order-group="<?= esc_attr($order_group); ?>">
             <td>
@@ -196,10 +209,13 @@ if (empty($indices)) {
                 <div><a href="<?= esc_url(get_permalink($indice)); ?>"><?= esc_html($indice_title); ?></a></div>
                 <div><span class="etiquette <?= esc_attr($etat_class); ?>"><?= esc_html($etat_label); ?></span></div>
             </td>
-            <?php echo cta_render_proposition_cell($contenu); ?>
+            <?php if ($empty_label !== '') : ?>
+                <td class="indice-text"><strong class="indice-empty-label"><?= esc_html($empty_label); ?></strong></td>
+            <?php else : ?>
+                <?php echo cta_render_proposition_cell($contenu); ?>
+            <?php endif; ?>
             <td>
-                <div><span class="etiquette"><?= esc_html($cible_label); ?></span></div>
-                <div><?= $linked_html; ?></div>
+                <div><?= esc_html($concerne); ?></div>
             </td>
             <td class="indice-actions">
                 <div class="indice-action-buttons">
@@ -211,6 +227,20 @@ if (empty($indices)) {
                         aria-label="<?= esc_attr__('Glisser pour changer l’ordre', 'chassesautresor-com'); ?>"
                     >
                         <span aria-hidden="true">⋮⋮</span>
+                    </button>
+                    <button
+                        type="button"
+                        class="indice-move-up"
+                        aria-label="<?= esc_attr(sprintf(__('Monter %s', 'chassesautresor-com'), $indice_title)); ?>"
+                    >
+                        <?= esc_html__('Monter', 'chassesautresor-com'); ?>
+                    </button>
+                    <button
+                        type="button"
+                        class="indice-move-down"
+                        aria-label="<?= esc_attr(sprintf(__('Descendre %s', 'chassesautresor-com'), $indice_title)); ?>"
+                    >
+                        <?= esc_html__('Descendre', 'chassesautresor-com'); ?>
                     </button>
                     <button
                         type="button"
@@ -232,6 +262,7 @@ if (empty($indices)) {
                         data-enigme-id="<?= esc_attr((string) $enigme_id); ?>"
                         data-indice-etape="<?= esc_attr((string) $step_id); ?>"
                         title="<?= esc_attr__('Éditer', 'chassesautresor-com'); ?>"
+                        aria-label="<?= esc_attr(sprintf(__('Éditer %s', 'chassesautresor-com'), $indice_title)); ?>"
                     >
                         <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
                     </button>
@@ -241,6 +272,7 @@ if (empty($indices)) {
                         data-indice-id="<?= esc_attr($indice->ID); ?>"
                         data-confirm="<?= esc_attr__('Supprimer cet indice ?', 'chassesautresor-com'); ?>"
                         title="<?= esc_attr__('Supprimer', 'chassesautresor-com'); ?>"
+                        aria-label="<?= esc_attr(sprintf(__('Supprimer %s', 'chassesautresor-com'), $indice_title)); ?>"
                     >
                         <i class="fa-solid fa-trash" aria-hidden="true"></i>
                     </button>

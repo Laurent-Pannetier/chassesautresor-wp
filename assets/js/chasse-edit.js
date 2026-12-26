@@ -86,7 +86,7 @@ const translateChasseEdit = (msg) => {
 };
 
 function rafraichirCarteIndices() {
-  const card = document.querySelector('.dashboard-card.champ-indices');
+  const card = document.querySelector('.champ-indices');
   if (!card || !window.ChasseIndices) return;
 
   card.classList.add('loading');
@@ -131,7 +131,7 @@ function rafraichirCarteSolutions() {
     }
   });
 
-  const card = document.querySelector('.dashboard-card.champ-solutions');
+  const card = document.querySelector('.champ-solutions');
   if (!card) return;
   const btnChasse = card.querySelector('.cta-solution-chasse');
   const btnEnigme = card.querySelector('.cta-solution-enigme');

@@ -192,6 +192,39 @@ html[data-theme="day"] .hunt-review-moderation [aria-hidden="true"] {
   font-weight: 600;
 }
 
+.hunt-review-moderation__published summary,
+.hunt-review-moderation__closed summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.75rem;
+  align-items: center;
+  min-height: 2.75rem;
+  cursor: pointer;
+  color: var(--shell-text);
+}
+
+.hunt-review-moderation__home-tag {
+  font-weight: 700;
+}
+
+.hunt-review-moderation__status:empty {
+  display: none;
+}
+
+.hunt-review-moderation__pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.hunt-review-moderation__pager a {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .bandeau-hero .hunt-review-mention {
   margin: 0.35rem 0 0;
   color: #fff;
