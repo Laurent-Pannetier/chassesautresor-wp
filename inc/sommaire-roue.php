@@ -67,6 +67,57 @@ function cat_roue_object(array $object, float $angle): string
 }
 
 /**
+ * The wheel itself, reduced to a rim, thirteen spokes and its moon: the mark of the final riddles.
+ */
+function cat_roue_wheel_mark(): string
+{
+    $spokes = '';
+    for ($i = 0; $i < 13; $i++) {
+        $angle = ($i + .5) * 360 / 13;
+        $spokes .= 'M' . cat_roue_point(19, $angle) . 'L' . cat_roue_point(40, $angle);
+    }
+    $html = '';
+    foreach (['creux' => 1.8, 'arete' => -1.2, 'fer' => 0] as $layer => $offset) {
+        $html .= '<g class="roue__embleme roue__embleme--' . $layer . '" transform="translate(' . $offset . ' ' . $offset
+            . ')"><path d="' . $spokes . '"/><circle r="41"/><circle class="roue__moyeu" r="20"/></g>';
+    }
+
+    return $html . '<path class="roue__lune" d="M5-13.500A14.400 14.400 0 1 0 13.500 5A12 12 0 0 1 5-13.500Z"/>';
+}
+
+/**
+ * Path of a riddle not solved yet: raised date, or marks. Iron here, gold is kept for what is found.
+ *
+ * @param array<string, mixed> $cell
+ */
+function cat_roue_symbol(array $cell, float $angle): string
+{
+    $marks = $cell['marks'] ?? [];
+    $html = '';
+    if (isset($cell['date'])) {
+        $small = $marks !== [];
+        $depth = $small ? .5 : 1;
+        foreach (['creux' => 2.5, 'arete' => -1.4, 'fer' => 0] as $layer => $offset) {
+            $html .= '<text class="roue__date roue__date--' . $layer . ($small ? ' roue__date--petite' : '')
+                . '" x="' . $offset * $depth . '" y="' . (($small ? 42 : 14) + $offset * $depth)
+                . '" text-anchor="middle">' . esc_html($cell['date']) . '</text>';
+        }
+    }
+
+    foreach ($marks as $mark) {
+        // Two marks sit side by side: crossed, neither can be read.
+        $pair = $mark === 'baton' ? ' translate(-31 -6) scale(.8)' : ' translate(27 12) scale(.7)';
+        $html .= '<use class="roue__marque" href="#roue-' . $mark . '" transform="'
+            . (count($marks) > 1 ? trim($pair) : (isset($cell['date']) ? 'translate(0 -16)' : '')) . '"/>';
+    }
+
+    // Drawings stay upright in a tilted cell: a little smaller, none of them reaches the riveted frame.
+    $scale = $marks === [] || $marks === ['roue'] ? '' : ' scale(.86)';
+
+    return '<g transform="translate(' . cat_roue_point(325, $angle) . ')' . $scale . '">' . $html . '</g>';
+}
+
+/**
  * @param array<int, array<string, mixed>> $cells Cells from cat_summary_wheel().
  * @param array<int, array<string, mixed>> $rows Summary rows keyed by enigma id.
  */
@@ -81,7 +132,6 @@ function cat_roue_html(array $cells, array $rows): string
     $solved = 0;
     // Objects may overflow their cell: backgrounds first, then drawings, then the links on top.
     $defs = '';
-    $shuttered = false;
     $grounds = '';
     $grooves = '';
     $drawings = '';
@@ -97,8 +147,19 @@ function cat_roue_html(array $cells, array $rows): string
         $object = isset($cell['object']) ? cat_roue_object($cell['object'], $angle) : '';
         $row = $rows[(int) ($cell['id'] ?? 0)] ?? null;
         if ($cell['state'] === 'closed' || $row === null) {
-            $grounds .= '<path class="roue__vide" d="' . $outline . '"/>';
+            $grounds .= '<path class="roue__vide" d="' . $outline . '"/>'
+                . ($object === '' ? '<use href="#roue-volet" transform="rotate(' . round($angle, 2) . ')"/>' : '');
             $drawings .= $object;
+            if ($object === '') {
+                $title = __('Fermée', 'chassesautresor-com');
+                $status = ($cell['wait'] ?? '') === 'riddles'
+                    ? __('Trouve d’autres énigmes pour l’ouvrir', 'chassesautresor-com')
+                    : __('Bientôt', 'chassesautresor-com');
+                $links .= '<g class="roue__case roue__case--fermee" tabindex="0" role="img"'
+                    . ' data-titre="' . esc_attr($title) . '" data-etat="' . esc_attr($status) . '"'
+                    . ' aria-label="' . esc_attr($title . ', ' . $status) . '">'
+                    . '<path class="roue__contour" d="' . $outline . '"/></g>';
+            }
             continue;
         }
 
@@ -114,7 +175,13 @@ function cat_roue_html(array $cells, array $rows): string
             $status = __('À résoudre', 'chassesautresor-com');
         }
 
-        $label = $row['titre'] . ', ' . $status;
+        $path = [
+            2 => __('Capucine', 'chassesautresor-com'),
+            3 => __('Van Baten', 'chassesautresor-com'),
+            4 => __('Sorcière', 'chassesautresor-com'),
+            5 => __('Van Baten · Sorcière', 'chassesautresor-com'),
+        ][(int) $cell['path']] ?? '';
+        $label = $row['titre'] . ', ' . ($path !== '' ? $path . ', ' : '') . $status;
         $sign = $cell['sign'] ?? null;
         if (is_array($sign)) {
             $label .= ', ' . $sign['label'];
@@ -128,7 +195,6 @@ function cat_roue_html(array $cells, array $rows): string
         $grounds .= '<path class="roue__email ' . esc_attr($state) . '" d="'
             . cat_roue_sector(257, 393, $from, $to) . '"/>';
         if ($isNew) {
-            $shuttered = true;
             $grounds .= '<use href="#roue-volet" transform="rotate(' . round($angle, 2) . ')"/>';
         }
 
@@ -136,14 +202,7 @@ function cat_roue_html(array $cells, array $rows): string
         if ($object !== '') {
             $drawings .= $object;
         } else {
-            [$x, $y] = array_map('floatval', explode(' ', cat_roue_point(325, $angle)));
-            // On the shutter the number is raised in the iron: hollow, lit edge, then face.
-            $layers = $isNew ? ['creux' => 3, 'arete' => -1.8, 'fer' => 0] : ['' => 0];
-            foreach ($layers as $layer => $offset) {
-                $drawings .= '<text class="roue__numero' . ($layer !== '' ? ' roue__numero--' . $layer : '')
-                    . '" x="' . ($x + $offset) . '" y="' . ($y + 24 + $offset) . '" text-anchor="middle">'
-                    . (int) $row['numero'] . '</text>';
-            }
+            $drawings .= cat_roue_symbol($cell, $angle);
         }
         if (is_array($sign)) {
             $drawings .= '<path class="roue__signe" transform="translate(' . cat_roue_point(213, $angle)
@@ -162,6 +221,7 @@ function cat_roue_html(array $cells, array $rows): string
 
         $links .= '<a class="roue__case" href="' . esc_url($row['url']) . '"'
             . ' data-titre="' . esc_attr($row['titre']) . '" data-etat="' . esc_attr($status) . '"'
+            . ' data-voie="' . esc_attr($path) . '" data-teinte="' . (int) $cell['path'] . '"'
             . ' aria-label="' . esc_attr($label) . '">'
             . '<path class="roue__contour" d="' . $outline . '"/></a>';
     }
@@ -188,13 +248,16 @@ function cat_roue_html(array $cells, array $rows): string
         );
     };
 
-    if ($shuttered) {
-        // The shutter is drawn for the top cell, around the centre of the wheel.
-        $defs .= '<image id="roue-volet" href="' . $image('roue-volet')
-            . '" x="-101.15" y="-422.4" width="202.3" height="202.3"/>'
-            . '<linearGradient id="roue-fer" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#c6ccd3"/>'
-            . '<stop offset=".55" stop-color="#a0a7b0"/><stop offset="1" stop-color="#7d858e"/></linearGradient>';
-    }
+    // The shutter is drawn for the top cell, around the centre of the wheel. Marks are centred on 0 0.
+    $defs .= '<image id="roue-volet" href="' . $image('roue-volet')
+        . '" x="-101.15" y="-422.4" width="202.3" height="202.3"/>'
+        . '<image id="roue-baton" href="' . $image('roue-baton-fer') . '" x="-48" y="-48" width="96" height="96"/>'
+        . '<image id="roue-capucine" href="' . $image('roue-capucine-fer') . '" x="-36" y="-36" width="72" height="72"/>'
+        . '<image id="roue-arbre" href="' . $image('roue-arbre-fer') . '" x="-45" y="-45" width="90" height="90"/>'
+        . '<image id="roue-eventail" href="' . $image('roue-eventail-fer') . '" x="-50" y="-50" width="100" height="100"/>'
+        . '<g id="roue-roue">' . cat_roue_wheel_mark() . '</g>'
+        . '<linearGradient id="roue-fer" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#c6ccd3"/>'
+        . '<stop offset=".55" stop-color="#a0a7b0"/><stop offset="1" stop-color="#7d858e"/></linearGradient>';
 
     return '<div class="roue" data-roue>'
         . '<svg viewBox="-500 -500 1000 1000" role="group" aria-label="'
@@ -206,8 +269,10 @@ function cat_roue_html(array $cells, array $rows): string
         . '<path class="roue__rainure" d="' . $grooves . '"/><path class="roue__filet" d="' . $grooves . '"/>'
         . '<g class="roue__dessins" aria-hidden="true">' . $drawings . '</g>'
         . $links . '</svg>'
-        . '<p class="roue__centre" data-roue-centre aria-hidden="true"><strong data-roue-titre></strong>'
-        . '<span data-roue-etat></span></p>'
+        . '<p class="roue__centre" data-roue-centre aria-hidden="true"><span class="roue__voie" data-roue-voie></span>'
+        . '<strong data-roue-titre></strong>'
+        . '<span data-roue-etat></span><span class="roue__ouvrir" data-roue-ouvrir hidden>'
+        . esc_html__('Ouvrir', 'chassesautresor-com') . '</span></p>'
         . '<p class="roue__bilan"><strong>' . esc_html($title) . '</strong>'
         . ($note !== '' ? '<span>' . esc_html($note) . '</span>' : '') . '</p></div>';
 }

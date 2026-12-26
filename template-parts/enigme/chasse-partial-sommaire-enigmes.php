@@ -95,6 +95,7 @@ if (
 $statut_chasse = function_exists('get_post_status') ? (string) get_post_status($chasse_id) : '';
 $est_orga = function_exists('est_organisateur') && est_organisateur();
 $lignes = [];
+$etats_systeme = [];
 $numero = 0;
 foreach ($ids_enigmes as $enigme_id) {
     $numero++;
@@ -104,6 +105,7 @@ foreach ($ids_enigmes as $enigme_id) {
 
     $cta = get_cta_enigme($enigme_id, $utilisateur_id);
     $etat = (string) ($cta['etat_systeme'] ?? '');
+    $etats_systeme[$enigme_id] = $etat;
     $visible = function_exists('cat_sommaire_enigme_est_visible')
         ? cat_sommaire_enigme_est_visible($etat, (bool) $est_privilegie)
         : ($est_privilegie || $etat === 'accessible');
@@ -230,7 +232,8 @@ if (function_exists('cat_summary_wheel') && function_exists('cat_roue_html')) {
     $roue = cat_summary_wheel(
         array_keys($posts_par_id),
         array_column($lignes, 'trouvee', 'id'),
-        (bool) $est_privilegie
+        (bool) $est_privilegie,
+        $etats_systeme
     );
 }
 $cases_par_id = array_column($roue['cells'], null, 'id');
@@ -331,6 +334,7 @@ if ($peut_editer_chasse && function_exists('cta_shell_edition_url')) {
             <div class="sommaire-bd__plateau">
             <?php echo cat_roue_html($roue['cells'], array_column($lignes, null, 'id')); ?>
         <?php endif; ?>
+        <?php if (!$avec_roue || $est_privilegie) : ?>
         <ul
             class="sommaire-bd__liste"
             <?php if ($peut_reordonner) : ?>
@@ -414,7 +418,9 @@ if ($peut_editer_chasse && function_exists('cta_shell_edition_url')) {
                                     <?php endif; ?>
                                 </span>
                             <?php endif; ?>
+                            <?php if (!$avec_roue) : ?>
                             <span class="sommaire-bd__numero"><?php echo esc_html((string) $ligne['numero']); ?></span>
+                            <?php endif; ?>
                             <span
                                 class="sommaire-bd__trouvee"
                                 <?php echo $ligne['trouvee'] ? '' : 'aria-hidden="true"'; ?>
@@ -467,6 +473,7 @@ if ($peut_editer_chasse && function_exists('cta_shell_edition_url')) {
                 </li>
             <?php endforeach; ?>
         </ul>
+        <?php endif; ?>
         <?php if ($avec_roue) : ?>
             </div>
             <?php if ($est_privilegie) : ?>
