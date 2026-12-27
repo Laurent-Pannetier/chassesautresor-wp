@@ -337,7 +337,7 @@ $is_complete = (
                                     ?>
                                     <button
                                         type="button"
-                                        class="champ-modifier"
+                                        class="champ-modifier txt-small"
                                         aria-label="<?= esc_attr__('Modifier l’adresse email de contact', 'chassesautresor-com'); ?>"
                                     >
                                         <?= esc_html__('modifier', 'chassesautresor-com'); ?>

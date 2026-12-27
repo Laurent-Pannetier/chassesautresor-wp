@@ -132,7 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
             <div class="resume-blocs-grid">
               <div class="resume-bloc resume-obligatoire">
 
-                <h3><?= esc_html__('Informations', 'chassesautresor-com'); ?></h3>
+                <h3><?= esc_html__('Contenu', 'chassesautresor-com'); ?></h3>
                 <ul class="resume-infos">
                   <?php
                   get_template_part(
@@ -210,6 +210,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
                                         <img src="<?= esc_url($thumb_url); ?>" alt="" class="vignette-enigme" />
                                         <?php endif; ?>
                                       <?php endforeach; ?>
+                                      <span class="champ-images-action"><?= esc_html__('modifier', 'chassesautresor-com'); ?></span>
                                     <?php else : ?>
                                       <span class="champ-ajout-image"><?= esc_html__('ajouter', 'chassesautresor-com'); ?></span>
                                     <?php endif; ?>
@@ -303,7 +304,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
                           ],
                           'label' => function () {
                               ?>
-                              <label><?= esc_html__('Texte énigme', 'chassesautresor-com'); ?></label>
+                              <label><?= esc_html__('Texte', 'chassesautresor-com'); ?></label>
                               <?php
                           },
                           'content' => function () use ($texte_enigme, $peut_editer, $enigme_id) {
@@ -345,8 +346,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
                                       <?php if ($inlineTexte) : ?>
                                         aria-expanded="false"
                                       <?php endif; ?>
-                                      aria-label="<?= esc_attr__('Éditer le texte', 'chassesautresor-com'); ?>">
-                                      <?= esc_html__('éditer', 'chassesautresor-com'); ?>
+                                      aria-label="<?= esc_attr__('Modifier le texte', 'chassesautresor-com'); ?>">
+                                      <?= esc_html__('modifier', 'chassesautresor-com'); ?>
                                     </button>
                                   <?php endif; ?>
                                 <?php endif; ?>
@@ -419,9 +420,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
                 </ul>
               </div>
 
-              <!-- Règlages -->
+              <!-- Réponse -->
               <div class="resume-bloc resume-reglages">
-                <h3><?= esc_html__('Réglages', 'chassesautresor-com'); ?></h3>
+                <h3><?= esc_html__('Réponse', 'chassesautresor-com'); ?></h3>
                 <ul class="resume-infos">
 
             <!-- Mode de validation -->
@@ -821,7 +822,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
                     'attributes' => $cout_attrs,
                     'label' => function () {
                         ?>
-                        <label for="enigme-cout-toggle"><?= esc_html__('Coût tentative', 'chassesautresor-com'); ?>
+                        <label for="enigme-cout-toggle"><?= esc_html__('Coût d’une tentative', 'chassesautresor-com'); ?>
                             <?php
                             get_template_part(
                                 'template-parts/common/help-icon',
@@ -841,12 +842,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
                     'content' => function () use ($cout, $peut_editer, $is_payant, $enigme_id) {
                         ?>
                         <div class="champ-mode-options">
-                            <span class="toggle-option"><?= esc_html__('Gratuit', 'chassesautresor-com'); ?></span>
-                            <label class="switch-control">
-                                <input type="checkbox" id="enigme-cout-toggle" aria-label="<?= esc_attr__('Rendre la tentative payante', 'chassesautresor-com'); ?>" <?= $is_payant ? 'checked' : ''; ?> <?= $peut_editer ? '' : 'disabled'; ?>>
-                                <span class="switch-slider"></span>
-                            </label>
-                            <span class="toggle-option"><?= esc_html__('Points', 'chassesautresor-com'); ?></span>
+                            <?php
+                            get_template_part('template-parts/common/choice-bar', null, [
+                                'id' => 'enigme-cout-toggle',
+                                'aria_label' => __('Rendre la tentative payante', 'chassesautresor-com'),
+                                'checked' => $is_payant,
+                                'disabled' => !$peut_editer,
+                                'off' => __('Gratuit', 'chassesautresor-com'),
+                                'on' => __('Points', 'chassesautresor-com'),
+                            ]);
+                            ?>
                             <div id="champ-enigme-cout" class="champ-edition<?= $is_payant ? '' : ' cache'; ?>">
                                 <input type="number" id="enigme-tentative-cout" class="champ-input champ-cout champ-number" min="0" max="999999" step="1" value="<?= esc_attr($is_payant ? $cout : '0'); ?>" placeholder="0" <?= $peut_editer ? '' : 'disabled'; ?> />
                                 <span class="champ-status"></span>
@@ -860,7 +865,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
             );
             ?>
 
-            <!-- Accès à l'énigme -->
+                </ul>
+              </div>
+
+              <!-- Accès -->
+              <div class="resume-bloc resume-reglages">
+                <h3><?= esc_html__('Accès', 'chassesautresor-com'); ?></h3>
+                <ul class="resume-infos">
+
             <?php
             if (!function_exists('enigme_get_liste_prerequis_possibles')) {
                 require_once get_stylesheet_directory() . '/inc/enigme/cta.php';
@@ -886,7 +898,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
                     ],
                     'label' => function () {
                         ?>
-                        <label for="enigme_acces_libre"><?= esc_html__('Accès', 'chassesautresor-com'); ?></label>
+                        <label for="enigme_acces_libre"><?= esc_html__('Ouverture', 'chassesautresor-com'); ?></label>
                         <?php
                     },
                     'content' => function () use ($condition, $peut_editer, $date_deblocage, $enigme_id, $prerequis_possibles, $pre_requis_selected, $has_prerequis) {

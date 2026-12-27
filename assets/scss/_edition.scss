@@ -616,11 +616,6 @@ ul.resume-infos > li.univers-fold {
   font-size: var(--font-xs);
 }
 
-#chasse-tab-param .edition-row-label label {
-  font-style: italic;
-  color: var(--color-editor-text-muted);
-}
-
 .edition-row.champ-attention .edition-row-label label {
   color: var(--color-editor-error);
 }
@@ -1338,7 +1333,6 @@ input[disabled].champ-texte-edit {
 /* Styles communs pour les champs verrouillés */
 .champ-desactive label {
   color: var(--color-editor-placeholder);
-  font-style: italic;
 }
 
 body[class*="edition-active"] .champ-desactive .champ-modifier,
@@ -1634,95 +1628,6 @@ body.shell-edition .edition-format-hint {
   }
 }
 
-body.shell-edition .edition-panel .champ-ajouter,
-body.shell-edition .edition-panel .champ-modifier.ouvrir-panneau-description,
-body.shell-edition .edition-panel .ouvrir-panneau-images {
-  color: var(--shell-accent-ink);
-  opacity: 1;
-  background: transparent;
-  font-weight: 600;
-}
-
-body.shell-edition .edition-panel .champ-ajouter:hover,
-body.shell-edition .edition-panel .champ-ajouter:focus,
-body.shell-edition .edition-panel .champ-modifier.ouvrir-panneau-description:hover,
-body.shell-edition .edition-panel .champ-modifier.ouvrir-panneau-description:focus {
-  color: var(--shell-accent-strong);
-  background: transparent;
-  opacity: 1;
-}
-
-body.shell-edition .edition-panel .champ-img .champ-ajout-image {
-  color: var(--shell-accent-ink);
-  font-weight: 600;
-}
-
-/* "Modifier": a real button, always at the right end of its row. */
-body.shell-edition .edition-panel .edition-row:not(.champ-desactive) {
-  .champ-affichage:has(> .champ-modifier),
-  .champ-texte:has(> .champ-modifier) {
-    display: flex;
-    gap: 0.5rem 1rem;
-    align-items: center;
-    width: 100%;
-  }
-
-  .champ-texte > .champ-texte-contenu {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .champ-modifier:is([data-cpt], .txt-small):not(:has(img), .ouvrir-panneau-images) {
-    display: block;
-    flex: 0 0 auto;
-    width: auto;
-    height: auto;
-    min-height: 2.75rem;
-    margin: 0 0 0 auto;
-    padding: 0.35rem 1rem;
-    border: 1px solid var(--shell-border);
-    border-radius: 999px;
-    background: var(--shell-surface);
-    color: var(--shell-text);
-    font-family: var(--font-main);
-    font-size: 0.875rem;
-    font-weight: 600;
-    line-height: 1.2;
-    transform: none;
-
-    &::first-letter {
-      text-transform: uppercase;
-    }
-
-    &:hover,
-    &:focus-visible {
-      border-color: var(--shell-accent);
-      background: var(--shell-accent-soft);
-      color: var(--shell-text);
-    }
-  }
-}
-
-/* Phone: the button goes next to the label, the content keeps the full width. */
-@media not all and (--bp-mobile) {
-  body.shell-edition .edition-panel .edition-row:not(.champ-desactive):has(
-    .champ-modifier:is([data-cpt], .txt-small):not(.ouvrir-panneau-images)
-  ) {
-    position: relative;
-
-    > .edition-row-label {
-      min-height: 2.75rem;
-      padding-right: 6.5rem;
-    }
-
-    .champ-modifier:is([data-cpt], .txt-small):not(:has(img), .ouvrir-panneau-images) {
-      position: absolute;
-      top: 0.5rem;
-      right: 0;
-    }
-  }
-}
-
 body.shell-edition .champ-mode-options .switch-slider {
   background: var(--shell-track);
 }
@@ -1737,17 +1642,6 @@ body.shell-edition .champ-mode-options .switch-control input:checked + .switch-s
 
 body.shell-edition .champ-mode-options .switch-control input:checked + .switch-slider::before {
   background: var(--shell-accent-text);
-}
-
-body.shell-edition .champ-cout-points .toggle-option {
-  color: var(--shell-muted);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-body.shell-edition .champ-cout-points:not(:has(#enigme-cout-toggle:checked)) .toggle-option:first-of-type,
-body.shell-edition .champ-cout-points:has(#enigme-cout-toggle:checked) .toggle-option:nth-of-type(2) {
-  color: var(--shell-text);
 }
 
 body.shell-edition .edition-panel-enigme,

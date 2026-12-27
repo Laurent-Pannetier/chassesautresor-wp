@@ -466,6 +466,10 @@
       img.className = 'vignette-enigme';
       button.append(img);
     });
+    const action = document.createElement('span');
+    action.className = 'champ-images-action';
+    action.textContent = __('modifier');
+    button.append(action);
     bloc.classList.add('champ-rempli');
     bloc.classList.remove('champ-vide');
     bloc.dataset.rempli = '1';
@@ -552,7 +556,7 @@
     if (add) {
       add.classList.remove('champ-ajouter');
       add.classList.add('champ-modifier');
-      const verb = bloc.dataset.cpt === 'enigme' ? __('éditer') : __('modifier');
+      const verb = __('modifier');
       add.textContent = verb;
       add.setAttribute('aria-label', verb);
     }

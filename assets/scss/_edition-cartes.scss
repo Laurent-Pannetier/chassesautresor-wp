@@ -1,0 +1,423 @@
+/* Settings of a hunt, a riddle or an organiser: compact header, cards, same buttons and choices everywhere. */
+
+/* ---- Header: title on the left, state and action on the right. ---- */
+body.shell-edition .edition-panel > .edition-panel-chrome > .edition-panel-header {
+  margin-bottom: 0.5rem;
+  padding: 0 0 0.6rem;
+}
+
+body.shell-edition .edition-panel-header-top {
+  gap: 0.6rem 1rem;
+  margin-bottom: 0;
+}
+
+body.shell-edition .hunt-lifecycle-card--edition {
+  flex: 0 1 auto;
+  flex-flow: row wrap;
+  gap: 0.35rem 0.75rem;
+  align-items: center;
+  justify-content: flex-end;
+  max-width: 34rem;
+
+  .hunt-lifecycle-card__content {
+    display: contents;
+  }
+
+  .hunt-lifecycle-card__action {
+    width: auto;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.35rem 1.1rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+  }
+
+  /* Reopening withdraws the hunt from the public home page: it must not be the loudest button. */
+  .hunt-lifecycle-card__action[data-activate="0"] {
+    border: 1px solid var(--shell-border);
+    background: var(--shell-surface);
+    color: var(--shell-text);
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--shell-accent);
+      background: var(--shell-accent-soft);
+    }
+  }
+
+  .hunt-lifecycle-card__help {
+    flex: 1 0 100%;
+    text-align: right;
+  }
+}
+
+/* The tab already names the screen: the title stays for screen readers only. */
+body.shell-edition .edition-tab-content > .edition-panel-header {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  h2 {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &:has(> .univers-menu) {
+    justify-content: flex-end;
+  }
+}
+
+/* ---- Cards. ---- */
+body.shell-edition .edition-panel > .edition-tab-content {
+  padding-top: 0.75rem;
+  padding-right: 0;
+  padding-left: 0;
+}
+
+body.shell-edition .edition-panel {
+  .resume-blocs-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .resume-blocs-grid > .resume-bloc,
+  .riddle-steps-editor {
+    margin: 0;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--shell-border);
+    border-radius: 1.15rem;
+    background: var(--shell-surface);
+  }
+
+  .riddle-steps-editor {
+    margin-top: 1rem;
+  }
+
+  /* The puzzle folds: its own frame is the card. */
+  .resume-blocs-grid > .univers {
+    padding: 0;
+    border: 0;
+    background: none;
+
+    .univers__option {
+      overflow: hidden;
+      border-radius: 1.15rem;
+    }
+
+    .univers__entete {
+      padding-right: 1.15rem;
+      padding-left: 1.15rem;
+      background: none;
+    }
+  }
+
+  .resume-blocs-grid > .resume-bloc > h3,
+  .riddle-steps-editor__header h3 {
+    margin: 0 0 0.35rem;
+    color: var(--shell-text);
+    font-family: var(--font-main);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .edition-lock-notice {
+    margin-bottom: 1rem;
+    border-radius: 0.75rem;
+    font-size: 0.92rem;
+  }
+}
+
+/* ---- Rows: same label and same height on every screen. ---- */
+body.shell-edition .edition-panel .resume-infos > li {
+  min-height: 3.5rem;
+  margin: 0;
+  padding: 0.35rem 0;
+
+  &.edition-row {
+    gap: 0.35rem 1rem;
+  }
+
+  &:first-child {
+    border-top: 0;
+  }
+}
+
+body.shell-edition .edition-panel .edition-row-label label {
+  color: var(--shell-text);
+  font-size: 0.95rem;
+  font-style: normal;
+  font-weight: 600;
+}
+
+body.shell-edition .edition-panel .edition-row.champ-attention .edition-row-label label {
+  color: var(--color-editor-error);
+}
+
+body.shell-edition .edition-panel .edition-row-hint {
+  color: var(--shell-muted);
+  font-style: normal;
+  font-weight: 400;
+}
+
+body.shell-edition .edition-panel .edition-row-content {
+  min-width: 0;
+}
+
+/* No completion mark in the row: its label starts at the edge. */
+body.shell-edition .edition-panel .resume-infos > .edition-row > .edition-row-label {
+  padding-left: 0;
+}
+
+body.shell-edition .edition-panel .edition-row-icon:not(:has(i)) {
+  display: none;
+}
+
+body.shell-edition .edition-panel .resume-blocs-grid .resume-infos {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+/* ---- "Modifier" and "Ajouter": real buttons, always at the right end of their row. ---- */
+body.shell-edition .edition-panel .edition-row:not(.champ-desactive) {
+  .champ-affichage:has(> .champ-modifier),
+  .champ-texte:has(> .champ-modifier, > .champ-ajouter) {
+    display: flex;
+    gap: 0.5rem 1rem;
+    align-items: center;
+    width: 100%;
+  }
+
+  .champ-texte > .champ-texte-contenu {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .champ-ajouter,
+  .champ-images-action,
+  .champ-img .champ-ajout-image,
+  &.champ-vide .champ-ajout-image,
+  .champ-modifier:is([data-cpt], .txt-small):not(:has(img, .champ-ajout-image), .ouvrir-panneau-images) {
+    display: block;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: auto;
+    height: auto;
+    min-height: 2.75rem;
+    margin: 0 0 0 auto;
+    padding: 0.35rem 1rem;
+    border: 1px solid var(--shell-border);
+    border-radius: 999px;
+    background: var(--shell-surface);
+    color: var(--shell-text);
+    font-family: var(--font-main);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    opacity: 1;
+    transform: none;
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--shell-accent);
+      background: var(--shell-accent-soft);
+      color: var(--shell-text);
+    }
+  }
+
+  /* These two are not buttons themselves, but the text inside a larger one. */
+  .champ-images-action,
+  .champ-ajout-image {
+    line-height: calc(2.05rem - 2px);
+  }
+
+  &.champ-vide .champ-modifier:has(.champ-ajout-image),
+  .ouvrir-panneau-images {
+    width: 100%;
+    height: auto;
+    text-align: left;
+  }
+
+  &.champ-vide .champ-modifier img {
+    display: none;
+  }
+}
+
+body.shell-edition .edition-panel .riddle-step-card .bouton-tertiaire,
+body.shell-edition .edition-panel .champ-recompense .bouton-texte.secondaire:not([hidden]) {
+  min-height: 2.75rem;
+  padding: 0.35rem 1rem;
+  border: 1px solid var(--shell-border);
+  border-radius: 999px;
+  background: var(--shell-surface);
+  color: var(--shell-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--shell-accent);
+    background: var(--shell-accent-soft);
+    color: var(--shell-text);
+  }
+}
+
+body.shell-edition .edition-panel .champ-recompense .bouton-texte.secondaire {
+  width: fit-content;
+  margin: 0.35rem 0 0;
+}
+
+body.shell-edition .edition-panel .edition-animation > .edition-animation-section:not(.edition-animation-section ~ .edition-animation-section) {
+  margin-top: 0;
+}
+
+/* ---- Two or three choices: the same bar. ---- */
+body.shell-edition .edition-panel .choice-bar,
+body.shell-edition .edition-panel .champ-mode-options.segmented-control {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.15rem;
+  box-sizing: border-box;
+  width: fit-content;
+  min-width: min(100%, 21rem);
+  max-width: 100%;
+  padding: 0.2rem;
+  border: 1px solid var(--shell-border);
+  border-radius: 0.75rem;
+  background: var(--shell-bg);
+}
+
+.choice-bar {
+  position: relative;
+}
+
+/* Reached by keyboard and through its labels only: under the bar, it would catch the clicks. */
+body.shell-edition .edition-panel .choice-bar__input {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  min-width: 0;
+  height: 1px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.shell-edition .edition-panel .choice-bar__option,
+body.shell-edition .edition-panel .champ-mode-options.segmented-control label {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.25rem;
+  margin: 0;
+  padding: 0.25rem 0.9rem;
+  border-radius: 0.6rem;
+  color: var(--shell-text);
+  font-size: 0.875rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+body.shell-edition .edition-panel .champ-mode-options.segmented-control label {
+  flex: 1 1 auto;
+}
+
+body.shell-edition .edition-panel .choice-bar__input:not(:checked) ~ .choice-bar__option--off,
+body.shell-edition .edition-panel .choice-bar__input:checked ~ .choice-bar__option--on {
+  background: var(--shell-accent);
+  color: var(--shell-accent-text);
+  /* A click on the current choice must not switch to the other one. */
+  pointer-events: none;
+
+  .help-icon-button {
+    color: var(--shell-accent-text);
+    pointer-events: auto;
+  }
+}
+
+body.shell-edition .edition-panel .choice-bar__input:disabled:not(:checked) ~ .choice-bar__option--on,
+body.shell-edition .edition-panel .choice-bar__input:disabled:checked ~ .choice-bar__option--off {
+  color: var(--shell-muted);
+  cursor: not-allowed;
+}
+
+body.shell-edition .edition-panel .choice-bar:has(:focus-visible),
+body.shell-edition .edition-panel .champ-mode-options.segmented-control:has(input:focus-visible) {
+  outline: 2px solid var(--shell-accent);
+  outline-offset: 2px;
+}
+
+/* ---- Phone: the button goes next to the label, the content keeps the full width. ---- */
+@media not all and (--bp-mobile) {
+  body.shell-edition .hunt-lifecycle-card--edition {
+    justify-content: flex-start;
+
+    .hunt-lifecycle-card__help {
+      text-align: left;
+    }
+  }
+
+  body.shell-edition .edition-panel {
+    .resume-blocs-grid > .resume-bloc,
+    .riddle-steps-editor {
+      padding: 0.85rem 0.75rem;
+    }
+
+    .resume-infos > li {
+      padding: 0.6rem 0;
+    }
+
+    .choice-bar,
+    .champ-mode-options.segmented-control {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .choice-bar__option,
+    .champ-mode-options.segmented-control label {
+      min-height: 2.75rem;
+      padding-right: 0.25rem;
+      padding-left: 0.25rem;
+      font-size: 0.8rem;
+    }
+  }
+
+  body.shell-edition .edition-panel .edition-row:not(.champ-desactive):has(
+    .champ-ajouter,
+    .champ-modifier:is([data-cpt], .txt-small):not(.ouvrir-panneau-images)
+  ) {
+    position: relative;
+
+    > .edition-row-label {
+      min-height: 2.75rem;
+      padding-right: 6.5rem;
+    }
+
+    .champ-ajouter,
+    .champ-modifier:is([data-cpt], .txt-small):not(:has(img, .champ-ajout-image), .ouvrir-panneau-images) {
+      position: absolute;
+      top: 0.5rem;
+      right: 0;
+    }
+  }
+}
