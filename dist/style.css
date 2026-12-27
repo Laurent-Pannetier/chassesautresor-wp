@@ -24093,8 +24093,14 @@ body.admin-bar.shell-edition .app-sidebar {
   gap: 0.75rem;
 }
 
-.equipe-reglage__ligne input[type=number] {
+.equipe-manage .equipe-reglage__ligne input[type=number] {
   width: 5.5rem;
+  min-height: 2.75rem;
+}
+
+/* Le thème parent ajoute la marge intérieure à la hauteur des boutons. */
+.equipe-manage .bouton-secondaire {
+  box-sizing: border-box;
 }
 
 .equipe-recherche {
