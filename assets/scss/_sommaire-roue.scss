@@ -112,6 +112,24 @@ html[data-theme="day"] .sommaire-bd__glyphe {
   filter: brightness(0.78) contrast(1.15);
 }
 
+/* Narrow list: the title keeps the whole line, the signs go below it. */
+.sommaire-bd--roue .sommaire-bd__liste {
+  container-type: inline-size;
+}
+
+@container (max-width: 24rem) {
+  .sommaire-bd--roue .sommaire-bd__lien:has(.sommaire-bd__signe) {
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 0.2rem 0.7rem;
+  }
+
+  .sommaire-bd--roue .sommaire-bd__lien:has(.sommaire-bd__signe) .sommaire-bd__titre {
+    flex-basis: 100%;
+    overflow-wrap: break-word;
+  }
+}
+
 .sommaire-bd__roue-note {
   margin: var(--space-md) auto 0;
   color: var(--shell-muted);
