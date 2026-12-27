@@ -2815,25 +2815,3 @@ html:not([data-theme="day"]) .woocommerce-page .account-profile .show-password-i
     }
 }
 
-@media print {
-    .app-topbar,
-    .app-sidebar,
-    .cat-site-footer,
-    .myaccount-header,
-    .account-order-detail__actions,
-    .account-button {
-        display: none !important;
-    }
-
-    .account-order-detail,
-    .account-order-detail .account-panel {
-        max-width: none;
-        box-shadow: none;
-        background: #fff;
-        color: #000;
-    }
-}
-
-
-
-

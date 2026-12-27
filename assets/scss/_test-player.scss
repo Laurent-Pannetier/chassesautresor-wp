@@ -73,8 +73,45 @@
   color: #152033;
 }
 
+.test-player-banner .test-player-banner__button--reset,
+.test-player-banner .test-player-banner__button--reset:hover,
+.test-player-banner .test-player-banner__button--reset:focus-visible {
+  background: transparent;
+  color: #f0d084;
+  box-shadow: inset 0 0 0 1px #c9a24b;
+}
+
+.test-player-banner .test-player-banner__button--reset:hover,
+.test-player-banner .test-player-banner__button--reset:focus-visible {
+  background: rgba(227, 189, 99, 0.18);
+}
+
 body:has(.test-player-banner) {
   padding-bottom: 4.5rem;
+}
+
+@media (max-width: 700px) {
+  .test-player-banner {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.6rem;
+    border-radius: 1.25rem;
+  }
+
+  .test-player-banner__text {
+    flex: 1 1 100%;
+    text-align: center;
+  }
+
+  .test-player-banner .test-player-banner__button {
+    padding-inline: 0.7rem;
+    font-size: 0.8rem;
+  }
+
+  body:has(.test-player-banner) {
+    padding-bottom: 7rem;
+  }
 }
 
 @media print {

@@ -1,0 +1,204 @@
+/* ========== REÇU D'ACHAT : papier et PDF seulement ========== */
+
+.receipt {
+    display: none;
+}
+
+@media print {
+    // No page margin: the browser has no room left for its own date and address lines.
+    @page {
+        size: A4;
+        margin: 0;
+    }
+
+    // Keep the receipt and the elements that contain it, nothing else.
+    body:has(.receipt) :not(:has(.receipt)):not(.receipt):not(.receipt *) {
+        display: none !important;
+    }
+
+    html:has(.receipt),
+    body:has(.receipt),
+    body:has(.receipt) :has(.receipt) {
+        display: block !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        background: #fff !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+    }
+
+    body:has(.receipt) .receipt {
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        height: 296mm;
+        padding: 20mm 20mm 14mm;
+        background: #fff;
+        color: #152033;
+        font-size: 10.5pt;
+        line-height: 1.5;
+        break-inside: avoid;
+        print-color-adjust: exact;
+
+        h1,
+        h2,
+        p,
+        dl,
+        dd {
+            margin: 0;
+            color: inherit;
+        }
+    }
+
+    body:has(.receipt) .receipt .receipt__head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        padding-bottom: 7mm;
+        border-bottom: 0.6mm solid #152033;
+    }
+
+    body:has(.receipt) .receipt .receipt__logo {
+        width: 46mm;
+        height: auto;
+    }
+
+    body:has(.receipt) .receipt .receipt__title {
+        text-align: right;
+
+        h1 {
+            font-family: var(--font-titre);
+            font-size: 24pt;
+            font-weight: 700;
+            line-height: 1;
+            text-transform: none;
+        }
+
+        p {
+            margin-top: 2mm;
+        }
+    }
+
+    body:has(.receipt) .receipt .receipt__parties {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12mm;
+        margin: 10mm 0 12mm;
+
+        h2 {
+            margin-bottom: 1.5mm;
+            font-family: var(--font-titre);
+            font-size: 11pt;
+            font-weight: 700;
+            line-height: 1.2;
+            text-transform: none;
+        }
+
+        p {
+            overflow-wrap: anywhere;
+        }
+    }
+
+    body:has(.receipt) .receipt .receipt__lines {
+        width: 100%;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        border-collapse: collapse;
+        background: none;
+
+        thead,
+        tr {
+            border: 0;
+            background: none;
+        }
+
+        th,
+        td {
+            padding: 3mm 0;
+            border: 0;
+            border-bottom: 0.25mm solid #ccd3dd;
+            border-radius: 0;
+            font-weight: 400;
+            background: none;
+            color: inherit;
+            text-align: right;
+            vertical-align: top;
+        }
+
+        th {
+            padding-top: 0;
+            color: #5a6576;
+            font-size: 9pt;
+            font-weight: 600;
+        }
+
+        th:first-child,
+        td:first-child {
+            width: 65%;
+            text-align: left;
+        }
+
+        td {
+            padding: 4mm 0;
+        }
+
+        strong {
+            font-size: 12pt;
+        }
+
+        td > span:not(.woocommerce-Price-amount) {
+            display: block;
+            color: #5a6576;
+            font-weight: 400;
+        }
+    }
+
+    body:has(.receipt) .receipt .receipt__total {
+        display: grid;
+        gap: 1mm;
+        align-self: flex-end;
+        min-width: 65mm;
+        padding-top: 5mm;
+
+        div {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+        }
+    }
+
+    body:has(.receipt) .receipt .receipt__total-main {
+        font-family: var(--font-titre);
+        font-size: 17pt;
+        font-weight: 700;
+    }
+
+    body:has(.receipt) .receipt .receipt__tax {
+        align-self: flex-end;
+        color: #5a6576;
+        font-size: 9pt;
+    }
+
+    body:has(.receipt) .receipt .receipt__state {
+        align-self: flex-start;
+        margin-top: 12mm;
+        padding: 2mm 4mm;
+        border: 0.4mm solid #152033;
+        border-radius: 2mm;
+        font-weight: 700;
+    }
+
+    body:has(.receipt) .receipt .receipt__foot {
+        margin-top: auto;
+        color: #5a6576;
+        font-size: 9pt;
+        text-align: center;
+    }
+}

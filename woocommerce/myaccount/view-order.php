@@ -2,7 +2,7 @@
 /**
  * Purchase detail without an address block.
  *
- * The invoice button of step 2 can sit beside the print action later.
+ * The print action outputs template-parts/account/receipt.php, not this screen.
  *
  * @package chassesautresor
  */
@@ -76,4 +76,7 @@ $payment = (string) $order->get_payment_method_title();
             </button>
         </div>
     </section>
+    <?php
+    get_template_part('template-parts/account/receipt', null, ['order' => $order, 'status' => $status]);
+    ?>
 </div>
