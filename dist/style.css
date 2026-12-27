@@ -14201,9 +14201,14 @@ html[data-theme=day] .sommaire-bd__glyphe {
   text-align: center;
 }
 
-/* Au doigt : un premier appui nomme la case, le second (ou le centre) l'ouvre. */
-.roue__centre--tactile {
+/* Ouverte, la pièce retient la souris ; elle ouvre l'énigme nommée, comme au doigt. */
+.roue__centre--visible {
+  border-radius: 50%;
   pointer-events: auto;
+}
+
+.roue__centre--lien {
+  cursor: pointer;
 }
 
 /* La case montre déjà son état : la place va au nom de la voie. */
@@ -14380,17 +14385,11 @@ html[data-theme=day] .sommaire-bd__glyphe {
   max-width: 54rem;
   margin: 2.5rem auto 1rem;
   padding: 0 1rem;
+  /* Quiet line icons: only a save that waits or fails stands out. */
+  /* The full screen is dark, by day too. */
 }
 .puzzle [hidden] {
   display: none !important;
-}
-.puzzle > h3 {
-  margin: 0;
-  color: var(--shell-text);
-  font-family: "Cinzel", Palatino, "Palatino Linotype", serif;
-  font-size: 1.35rem;
-  line-height: 2.75rem;
-  text-align: left;
 }
 .puzzle__attente {
   max-width: 54rem;
@@ -14401,16 +14400,11 @@ html[data-theme=day] .sommaire-bd__glyphe {
 }
 .puzzle__jeu {
   position: relative;
-  margin-top: 3.5rem;
+  margin-top: 2.75rem;
   -moz-user-select: none;
        user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-}
-@media (min-width: 600px) {
-  .puzzle__jeu {
-    margin-top: 0.5rem;
-  }
 }
 .puzzle__jeu canvas {
   display: block;
@@ -14439,63 +14433,64 @@ html[data-theme=day] .sommaire-bd__glyphe {
 }
 .puzzle__outils {
   position: absolute;
-  top: -3.25rem;
-  right: 0;
+  top: -2.75rem;
+  right: var(--puzzle-marge, 0);
   display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-.puzzle__outils svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .puzzle__jeu .puzzle__outils button {
+  position: relative;
   display: grid;
   place-items: center;
   width: 2.75rem;
   padding: 0;
-  border-radius: 50%;
+  border: 0;
+  background: none;
+  color: var(--shell-muted);
 }
-.puzzle__jeu .puzzle__outils .puzzle__zoom {
-  display: none;
+.puzzle__jeu .puzzle__outils button:hover {
+  color: var(--shell-text);
 }
-.puzzle__jeu .puzzle__outils .puzzle__info {
-  font-family: "Cinzel", Palatino, serif;
-  font-size: 1.35rem;
-  font-weight: 600;
+.puzzle__jeu .puzzle__outils button svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.puzzle__jeu .puzzle__outils button span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .puzzle__jeu .puzzle__outils .puzzle__sauver {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  width: auto;
-  max-width: calc(100vw - 10.5rem);
-  padding: 0 1rem;
-  border-color: #e6b765;
-  line-height: 1.15;
-  text-align: left;
-  border-radius: 1.4rem;
-  background: #8a5b22;
-  color: #fff3d6;
+  color: #b07a2a;
 }
 .puzzle__jeu .puzzle__outils .puzzle__sauver[aria-disabled=true] {
-  border-color: #5b4a2c;
-  background: #10141f;
-  color: #b9a47a;
+  color: var(--shell-muted);
+  opacity: 0.6;
   cursor: default;
 }
-.puzzle__jeu .puzzle__outils .puzzle__sauver svg {
-  flex: none;
-}
 .puzzle__jeu .puzzle__outils .puzzle__sauver.puzzle__sauver--erreur {
-  gap: 0.4rem;
-  padding: 0 0.7rem;
-  font-size: 0.85rem;
-  border-color: #ff9b86;
+  color: var(--shell-danger);
+}
+.puzzle__jeu .puzzle__outils .puzzle__sauver.puzzle__sauver--erreur span {
+  top: 100%;
+  right: 0;
+  z-index: 2;
+  width: -moz-max-content;
+  width: max-content;
+  height: auto;
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.3rem;
   background: #6d2219;
+  clip-path: none;
+  color: #fff3d6;
+  font-size: 0.85rem;
+  line-height: 1.3;
 }
 .puzzle__aide, .puzzle__conflit {
   position: absolute;
@@ -14588,8 +14583,21 @@ html[data-theme=day] .sommaire-bd__glyphe {
   right: 0.5rem;
   bottom: 0.4rem;
 }
-.puzzle__jeu--plein .puzzle__outils .puzzle__zoom {
-  display: grid;
+.puzzle__jeu--plein .puzzle__outils button, .puzzle__jeu--plein .puzzle__outils .puzzle__sauver[aria-disabled=true] {
+  color: #b9a47a;
+}
+.puzzle__jeu--plein .puzzle__outils button:hover, .puzzle__jeu--plein .puzzle__outils .puzzle__sauver[aria-disabled=true]:hover {
+  color: #f0d59a;
+}
+.puzzle__jeu--plein .puzzle__outils .puzzle__sauver {
+  color: #f3cf7f;
+}
+.puzzle__jeu--plein .puzzle__outils .puzzle__sauver.puzzle__sauver--erreur {
+  color: #ff9b86;
+}
+.puzzle__jeu--plein .puzzle__outils .puzzle__sauver.puzzle__sauver--erreur span {
+  top: auto;
+  bottom: 100%;
 }
 .puzzle__jeu--plein .puzzle__aide {
   top: auto;
@@ -14603,18 +14611,9 @@ html[data-theme=day] .sommaire-bd__glyphe {
   top: 3.75rem;
   bottom: auto;
 }
-.puzzle__jeu--plein .puzzle__outils .puzzle__sauver, .puzzle__jeu--plein .puzzle__outils .puzzle__sauver.puzzle__sauver--erreur {
-  justify-content: center;
-  width: 2.75rem;
-  padding: 0;
-  border-radius: 50%;
-}
-.puzzle__jeu--plein .puzzle__outils .puzzle__sauver span, .puzzle__jeu--plein .puzzle__outils .puzzle__sauver.puzzle__sauver--erreur span {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+.puzzle__jeu--plein.puzzle__jeu--large .puzzle__outils .puzzle__sauver.puzzle__sauver--erreur span {
+  top: 100%;
+  bottom: auto;
 }
 .puzzle__simulateur {
   margin-top: 1.5rem;

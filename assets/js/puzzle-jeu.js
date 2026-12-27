@@ -591,6 +591,9 @@
       canvas.width = Math.round(width * density);
       canvas.height = Math.round(height * density);
       canvas.style.height = `${height}px`;
+      // The buttons line up with the right edge of the shield.
+      const margin = Math.max(0, (width - outerW() * (scale() / camera.zoom)) / 2);
+      game.style.setProperty('--puzzle-marge', `${Math.round(margin)}px`);
       clampView();
       table2d = forgeTable(Math.min(2, (scale() / camera.zoom) * density * 1.25));
       refresh();
@@ -992,7 +995,7 @@
     /* ---------- saves ---------- */
     const saveButton = find('sauver');
     const saveLabel = saveButton.querySelector('span');
-    const savePicture = saveButton.querySelector('path');
+    const savePicture = saveButton.querySelector('[data-puzzle-etat]');
     const conflictBox = find('conflit');
     let token = NO_SAVE;
     let synced = '[]';
@@ -1015,7 +1018,9 @@
       saveButton.title = label;
       saveButton.classList.toggle('puzzle__sauver--erreur', Boolean(failure && dirty));
       if (saveLabel.textContent !== label) saveLabel.textContent = label;
-      savePicture.setAttribute('d', dirty || sending ? 'M9 13V2M5 6l4-4 4 4M2 12v4h14v-4' : 'M2 10l5 5L16 4');
+      // Inside the cloud: a tick once saved, an arrow while something waits, a mark when it failed.
+      const waiting = failure ? 'M12 10.5v3M12 16v.01' : 'M12 16.2v-5M9.8 13.2l2.2-2.2 2.2 2.2';
+      savePicture.setAttribute('d', dirty || sending ? waiting : 'M9.5 13.9l1.9 1.9 3.3-3.7');
     };
     function changed() {
       failure = '';
@@ -1258,7 +1263,12 @@
       full = value;
       game.classList.toggle('puzzle__jeu--plein', value);
       document.documentElement.classList.toggle('puzzle-plein', value);
-      screenButton.setAttribute('aria-label', value ? text.leaveFull : text.enterFull);
+      const label = value ? text.leaveFull : text.enterFull;
+      screenButton.setAttribute('aria-label', label);
+      screenButton.title = label;
+      screenButton.querySelector('path').setAttribute('d', value
+        ? 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5'
+        : 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5');
       camera = { zoom: 1, x: 0, y: 0 };
       fit();
     };
@@ -1288,8 +1298,6 @@
       if (!help.hidden) setHelp(false);
       else if (full && !document.fullscreenElement) setFull(false);
     });
-    find('plus').addEventListener('click', () => zoomBy(1.4));
-    find('moins').addEventListener('click', () => zoomBy(1 / 1.4));
     helpButton.addEventListener('click', () => setHelp(help.hidden));
     replay.addEventListener('click', () => {
       setHelp(false);

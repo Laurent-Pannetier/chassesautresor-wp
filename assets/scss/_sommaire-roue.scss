@@ -355,9 +355,14 @@ html[data-theme="day"] .sommaire-bd__glyphe {
   text-align: center;
 }
 
-/* Au doigt : un premier appui nomme la case, le second (ou le centre) l'ouvre. */
-.roue__centre--tactile {
+/* Ouverte, la pièce retient la souris ; elle ouvre l'énigme nommée, comme au doigt. */
+.roue__centre--visible {
+  border-radius: 50%;
   pointer-events: auto;
+}
+
+.roue__centre--lien {
+  cursor: pointer;
 }
 
 /* La case montre déjà son état : la place va au nom de la voie. */

@@ -8,15 +8,6 @@
     display: none !important;
   }
 
-  > h3 {
-    margin: 0;
-    color: var(--shell-text);
-    font-family: "Cinzel", Palatino, "Palatino Linotype", serif;
-    font-size: 1.35rem;
-    line-height: 2.75rem;
-    text-align: left;
-  }
-
   &__attente {
     max-width: 54rem;
     margin: 1.5rem auto;
@@ -27,13 +18,7 @@
 
   &__jeu {
     position: relative;
-    // Small screens: the buttons get their own line, below the title.
-    margin-top: 3.5rem;
-
-    @media (min-width: 600px) {
-      margin-top: 0.5rem;
-    }
-
+    margin-top: 2.75rem;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
@@ -69,70 +54,72 @@
 
   &__outils {
     position: absolute;
-    top: -3.25rem;
-    right: 0;
+    top: -2.75rem;
+    right: var(--puzzle-marge, 0);
     display: flex;
-    align-items: center;
-    gap: 0.4rem;
-
-    svg {
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
   }
 
+  /* Quiet line icons: only a save that waits or fails stands out. */
   &__jeu &__outils button {
+    position: relative;
     display: grid;
     place-items: center;
     width: 2.75rem;
     padding: 0;
-    border-radius: 50%;
-  }
+    border: 0;
+    background: none;
+    color: var(--shell-muted);
 
-  &__jeu &__outils &__zoom {
-    display: none;
-  }
-
-  &__jeu &__outils &__info {
-    font-family: "Cinzel", Palatino, serif;
-    font-size: 1.35rem;
-    font-weight: 600;
-  }
-
-  &__jeu &__outils &__sauver {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    width: auto;
-    max-width: calc(100vw - 10.5rem);
-    padding: 0 1rem;
-    border-color: #e6b765;
-    line-height: 1.15;
-    text-align: left;
-    border-radius: 1.4rem;
-    background: #8a5b22;
-    color: #fff3d6;
-
-    &[aria-disabled="true"] {
-      border-color: #5b4a2c;
-      background: #10141f;
-      color: #b9a47a;
-      cursor: default;
+    &:hover {
+      color: var(--shell-text);
     }
 
     svg {
-      flex: none;
+      width: 1.35rem;
+      height: 1.35rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  &__jeu &__outils &__sauver {
+    color: #b07a2a;
+
+    &[aria-disabled="true"] {
+      color: var(--shell-muted);
+      opacity: 0.6;
+      cursor: default;
     }
 
     &.puzzle__sauver--erreur {
-      gap: 0.4rem;
-      padding: 0 0.7rem;
-      font-size: 0.85rem;
-      border-color: #ff9b86;
-      background: #6d2219;
+      color: var(--shell-danger);
+
+      // The reason must be readable, on a phone too.
+      span {
+        top: 100%;
+        right: 0;
+        z-index: 2;
+        width: max-content;
+        height: auto;
+        padding: 0.35rem 0.7rem;
+        border-radius: 0.3rem;
+        background: #6d2219;
+        clip-path: none;
+        color: #fff3d6;
+        font-size: 0.85rem;
+        line-height: 1.3;
+      }
     }
   }
 
@@ -237,8 +224,27 @@
     bottom: 0.4rem;
   }
 
-  &__jeu--plein &__outils &__zoom {
-    display: grid;
+  /* The full screen is dark, by day too. */
+  &__jeu--plein &__outils button,
+  &__jeu--plein &__outils &__sauver[aria-disabled="true"] {
+    color: #b9a47a;
+
+    &:hover {
+      color: #f0d59a;
+    }
+  }
+
+  &__jeu--plein &__outils &__sauver {
+    color: #f3cf7f;
+
+    &.puzzle__sauver--erreur {
+      color: #ff9b86;
+
+      span {
+        top: auto;
+        bottom: 100%;
+      }
+    }
   }
 
   &__jeu--plein &__aide {
@@ -256,20 +262,9 @@
     bottom: auto;
   }
 
-  &__jeu--plein &__outils &__sauver,
-  &__jeu--plein &__outils &__sauver.puzzle__sauver--erreur {
-    justify-content: center;
-    width: 2.75rem;
-    padding: 0;
-    border-radius: 50%;
-
-    span {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
+  &__jeu--plein#{&}__jeu--large &__outils &__sauver.puzzle__sauver--erreur span {
+    top: 100%;
+    bottom: auto;
   }
 
   &__simulateur {

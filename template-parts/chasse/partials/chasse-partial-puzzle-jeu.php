@@ -63,29 +63,30 @@ wp_enqueue_script(
     true
 );
 ?>
-<section class="puzzle" data-puzzle aria-labelledby="puzzle-titre">
+<section class="puzzle" data-puzzle aria-label="<?php esc_attr_e('Puzzle', 'chassesautresor-com'); ?>">
     <script type="application/json" data-puzzle-donnees><?php
         echo wp_json_encode($donnees, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE);
     ?></script>
-    <h3 id="puzzle-titre"><?php esc_html_e('Puzzle', 'chassesautresor-com'); ?></h3>
     <div class="puzzle__jeu" data-puzzle-jeu>
         <canvas aria-label="<?php esc_attr_e('Puzzle à assembler', 'chassesautresor-com'); ?>"></canvas>
         <div class="puzzle__outils">
             <button type="button" class="puzzle__sauver" data-puzzle-sauver aria-disabled="true">
-                <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d=""/></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M7 19h10a4.5 4.5 0 0 0 .8-8.93A6 6 0 0 0 6.3 11.04 4 4 0 0 0 7 19z"/>
+                    <path data-puzzle-etat d=""/>
+                </svg>
                 <span role="status"></span>
             </button>
-            <button type="button" class="puzzle__zoom" data-puzzle-moins
-                aria-label="<?php esc_attr_e('Dézoomer', 'chassesautresor-com'); ?>">−</button>
-            <button type="button" class="puzzle__zoom" data-puzzle-plus
-                aria-label="<?php esc_attr_e('Zoomer', 'chassesautresor-com'); ?>">+</button>
-            <button type="button" class="puzzle__info" data-puzzle-info aria-expanded="false"
-                aria-label="<?php esc_attr_e('Comment jouer', 'chassesautresor-com'); ?>">?</button>
+            <button type="button" data-puzzle-info aria-expanded="false"
+                title="<?php esc_attr_e('Comment jouer', 'chassesautresor-com'); ?>"
+                aria-label="<?php esc_attr_e('Comment jouer', 'chassesautresor-com'); ?>">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/>
+                    <path d="M9.5 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.4-1.2.9-1.2 1.8M12 16.7v.01"/></svg>
+            </button>
             <button type="button" data-puzzle-ecran
+                title="<?php esc_attr_e('Plein écran', 'chassesautresor-com'); ?>"
                 aria-label="<?php esc_attr_e('Plein écran', 'chassesautresor-com'); ?>">
-                <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-                    <path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/>
-                </svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
             </button>
         </div>
         <div class="puzzle__aide" data-puzzle-aide hidden>
