@@ -219,7 +219,16 @@ echo cat_reponse_launcher_open($reply_key);
       ); ?>
     </p>
   <?php elseif ($is_text_widget) : ?>
-    <input type="text" name="reponse" id="reponse_auto_<?= esc_attr($post_id); ?>" required>
+    <input
+      type="text"
+      name="reponse"
+      id="reponse_auto_<?= esc_attr($post_id); ?>"
+      aria-describedby="reponse_note_<?= esc_attr($post_id); ?>"
+      required
+    >
+    <p class="riddle-answer-note" id="reponse_note_<?= esc_attr($post_id); ?>">
+      <?= esc_html($widget_view['input_note']); ?>
+    </p>
   <?php else : ?>
     <?php
     get_template_part(

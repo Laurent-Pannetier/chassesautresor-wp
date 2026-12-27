@@ -1355,6 +1355,13 @@ form.is-reply-widget > textarea {
   text-align: center;
 }
 
+form.is-reply-widget > .riddle-answer-note {
+  margin-bottom: 0;
+  color: var(--shell-muted, var(--color-text-muted));
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
 form.is-reply-widget .reponse-cta-row .bouton-cta,
 form.is-reply-widget button[type='submit'] {
   width: auto;
@@ -2642,6 +2649,13 @@ body:has(.page-enigme--reader) {
 
 .page-enigme.page-enigme--reader form.is-reply-widget > .points-sousligne,
 .page-enigme.page-enigme--reader form.is-reply-widget > .message-limite {
+  margin: 0;
+  text-align: start;
+}
+
+/* Below the field and its button, on the full width of the form. */
+.page-enigme.page-enigme--reader form.is-reply-widget > .riddle-answer-note {
+  grid-column: 1 / -1;
   margin: 0;
   text-align: start;
 }

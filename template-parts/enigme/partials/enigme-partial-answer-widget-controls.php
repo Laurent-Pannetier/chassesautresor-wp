@@ -278,6 +278,7 @@ if (($widget_view['type'] ?? '') === '') {
                   </label>
                 <?php endforeach; ?>
               </div>
+              <p class="riddle-answer-note"><?= esc_html($widget_view['input_note']); ?></p>
               <input type="hidden" name="reponse" value="">
               <button type="submit" class="bouton-cta bouton-cta--color"><?= esc_html($submit_label); ?></button>
             <?php endif; ?>
@@ -292,8 +293,12 @@ if (($widget_view['type'] ?? '') === '') {
                 id="answer-widget-<?= esc_attr($field_suffix); ?>"
                 type="text"
                 name="<?= esc_attr($widget_view['input_name']); ?>"
+                aria-describedby="answer-widget-note-<?= esc_attr($field_suffix); ?>"
                 required
               >
+              <p class="riddle-answer-note" id="answer-widget-note-<?= esc_attr($field_suffix); ?>">
+                <?= esc_html($widget_view['input_note']); ?>
+              </p>
               <button type="submit" class="bouton-cta bouton-cta--color">
                 <?= esc_html($submit_label); ?>
               </button>
