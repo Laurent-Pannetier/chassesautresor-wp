@@ -2102,8 +2102,13 @@ body.edition-active .edition-panel {
   opacity: 1;
 }
 
+// WordPress keeps the rich text editor, its menus and its link window white by
+// day and by night: their text must not follow the theme.
+$rich-editor-text: #202124;
+$rich-editor-text-muted: #50575e;
+
 .mce-menu .mce-container-body {
-  color: var(--color-editor-text);
+  color: $rich-editor-text;
 }
 
 .edition-panel .mce-btn.mce-active button,
@@ -2114,7 +2119,25 @@ body.edition-active .edition-panel {
 .edition-panel .mce-container *,
 .edition-panel .mce-widget,
 .edition-panel .mce-widget * {
-  color: var(--color-editor-text);
+  color: $rich-editor-text;
+}
+
+.mce-inline-toolbar-grp .wp-link-input,
+.mce-inline-toolbar-grp .wp-link-input label,
+.mce-inline-toolbar-grp .wp-link-input input,
+#wp-link-wrap,
+#wp-link-wrap #link-modal-title,
+#wp-link-wrap p,
+#wp-link-wrap label,
+#wp-link-wrap label span,
+#wp-link-wrap input:not([type="submit"]) {
+  color: $rich-editor-text;
+}
+
+.mce-inline-toolbar-grp .wp-link-input input::placeholder,
+#wp-link-wrap input::placeholder {
+  color: $rich-editor-text-muted;
+  opacity: 1;
 }
 
 .edition-panel label {
