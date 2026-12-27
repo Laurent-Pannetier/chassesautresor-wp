@@ -185,6 +185,13 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
       <i class="fa-solid fa-sliders tab-watermark" aria-hidden="true"></i>
       <div class="edition-panel-header">
         <h2><i class="fa-solid fa-sliders"></i> <?= esc_html__('Paramètres', 'chassesautresor-com'); ?></h2>
+        <?php
+        get_template_part(
+            'template-parts/chasse/partials/chasse-partial-univers-menu',
+            null,
+            ['chasse_id' => $chasse_id]
+        );
+        ?>
       </div>
       <div class="edition-panel-body">
       <?php if (!$peut_editer && function_exists('cat_hunt_settings_lock_message')) : ?>

@@ -14588,22 +14588,6 @@ html[data-theme=day] .sommaire-bd__glyphe {
   filter: brightness(0.78) contrast(1.15);
 }
 
-/* Narrow list: the title keeps the whole line, the signs go below it. */
-.sommaire-bd--roue .sommaire-bd__liste {
-  container-type: inline-size;
-}
-
-@container (max-width: 24rem) {
-  .sommaire-bd--roue .sommaire-bd__lien:has(.sommaire-bd__signe) {
-    flex-wrap: wrap;
-    align-content: center;
-    gap: 0.2rem 0.7rem;
-  }
-  .sommaire-bd--roue .sommaire-bd__lien:has(.sommaire-bd__signe) .sommaire-bd__titre {
-    flex-basis: 100%;
-    overflow-wrap: break-word;
-  }
-}
 .sommaire-bd__roue-note {
   margin: var(--space-md) auto 0;
   color: var(--shell-muted);
@@ -14911,30 +14895,109 @@ html[data-theme=day] .sommaire-bd__glyphe {
   text-wrap: balance;
 }
 
-/* Universe of a hunt: the choice, then its special settings, folded. */
-.univers__choix {
-  display: grid;
+/* Universe of a hunt: a quiet menu next to the settings title. */
+.edition-panel-header:has(> .univers-menu) {
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.univers-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+.univers-menu summary {
+  display: flex;
+  align-items: center;
   gap: 0.5rem;
-  margin-bottom: 0.75rem;
-}
-.univers__choix select {
-  width: 100%;
-  max-width: 20rem;
   min-height: 2.75rem;
-  padding: 0.35rem 0.5rem;
-  border: 1px solid var(--shell-border);
+  padding: 0 0.5rem;
   border-radius: 0.4rem;
-  background: var(--shell-surface-2);
-  color: var(--shell-text);
-  font-size: 1rem;
+  color: var(--shell-muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+  list-style: none;
 }
-.univers__etat {
-  margin: 0;
-  color: var(--shell-danger);
-}
-.univers__etat:empty {
+.univers-menu summary::-webkit-details-marker {
   display: none;
 }
+.univers-menu summary::after {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  margin: -0.2rem 0.15rem 0;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.univers-menu summary:hover {
+  color: var(--shell-text);
+}
+.univers-menu summary:focus-visible {
+  outline: 2px solid var(--shell-accent);
+}
+.univers-menu[open] summary {
+  color: var(--shell-text);
+}
+.univers-menu__choix {
+  position: absolute;
+  z-index: 5;
+  top: 100%;
+  right: 0;
+  width: 12rem;
+  padding: 0.35rem;
+  border: 1px solid var(--shell-border);
+  border-radius: 0.6rem;
+  background: var(--shell-surface-2);
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.3);
+}
+.univers-menu .univers-menu__choix button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: none;
+  box-shadow: none;
+  color: var(--shell-text);
+  font-size: 0.9rem;
+  font-weight: 400;
+  text-align: left;
+}
+.univers-menu .univers-menu__choix button:hover, .univers-menu .univers-menu__choix button:focus-visible {
+  background: var(--shell-surface);
+}
+.univers-menu .univers-menu__choix button[aria-pressed=true] {
+  font-weight: 600;
+}
+.univers-menu .univers-menu__choix button[aria-pressed=true]::after {
+  content: "";
+  width: 0.35rem;
+  height: 0.7rem;
+  margin: -0.2rem 0.25rem 0 0;
+  border-right: 2px solid var(--shell-accent);
+  border-bottom: 2px solid var(--shell-accent);
+  transform: rotate(45deg);
+}
+.univers-menu .univers-menu__choix button:disabled {
+  opacity: 0.6;
+}
+.univers-menu__etat {
+  margin: 0.35rem 0.75rem;
+  color: var(--shell-danger);
+  font-size: 0.8rem;
+}
+.univers-menu__etat:empty {
+  display: none;
+}
+
+/* Special settings of the universe, folded. */
 .univers__option {
   overflow: hidden;
   border: 1px solid var(--shell-border);

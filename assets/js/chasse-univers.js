@@ -1,37 +1,66 @@
 // Universe of a hunt: save the choice, then reload to show or hide its settings.
 (() => {
-  const init = (box) => {
-    const select = box.querySelector('select');
-    const state = box.querySelector('.univers__etat');
-    let stored = select.value;
+  const SHOW_KEY = 'cat-univers-montrer';
 
-    select.addEventListener('change', async () => {
-      select.disabled = true;
-      state.textContent = '';
+  const init = (menu) => {
+    const state = menu.querySelector('.univers-menu__etat');
+    const buttons = [...menu.querySelectorAll('button[data-valeur]')];
+
+    const save = async (value) => {
       const body = new FormData();
-      body.append('action', box.dataset.action);
-      body.append('nonce', box.dataset.nonce);
-      body.append('chasse_id', box.dataset.chasseId);
-      body.append('univers', select.value);
-      let done = false;
+      body.append('action', menu.dataset.action);
+      body.append('nonce', menu.dataset.nonce);
+      body.append('chasse_id', menu.dataset.chasseId);
+      body.append('univers', value);
       try {
-        const answer = await fetch(box.dataset.url, { method: 'POST', body, credentials: 'same-origin' });
-        done = (await answer.json()).success === true;
+        const answer = await fetch(menu.dataset.url, { method: 'POST', body, credentials: 'same-origin' });
+        return (await answer.json()).success === true;
       } catch (error) {
-        done = false;
+        return false;
       }
-      select.disabled = false;
-      if (done) {
-        stored = select.value;
+    };
+
+    buttons.forEach((button) => button.addEventListener('click', async () => {
+      if (button.getAttribute('aria-pressed') === 'true') {
+        menu.open = false;
+        return;
+      }
+      buttons.forEach((item) => { item.disabled = true; });
+      state.textContent = '';
+      if (await save(button.dataset.valeur)) {
+        if (button.dataset.valeur) sessionStorage.setItem(SHOW_KEY, '1');
         window.location.reload();
         return;
       }
-      select.value = stored;
-      state.textContent = box.dataset.erreur;
+      buttons.forEach((item) => { item.disabled = false; });
+      state.textContent = menu.dataset.erreur;
+    }));
+
+    document.addEventListener('click', (event) => {
+      if (!menu.contains(event.target)) menu.open = false;
+    });
+    menu.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !menu.open) return;
+      menu.open = false;
+      menu.querySelector('summary').focus();
     });
   };
 
-  const start = () => document.querySelectorAll('[data-univers]').forEach(init);
+  // The settings appear far below the menu: bring them into view after the change.
+  const showSettings = () => {
+    if (!sessionStorage.getItem(SHOW_KEY)) return;
+    sessionStorage.removeItem(SHOW_KEY);
+    const option = document.querySelector('.univers__option');
+    if (!option) return;
+    const reveal = () => option.scrollIntoView({ block: 'center' });
+    if (document.readyState === 'complete') reveal();
+    else window.addEventListener('load', reveal, { once: true });
+  };
+
+  const start = () => {
+    document.querySelectorAll('[data-univers]').forEach(init);
+    showSettings();
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
