@@ -20,7 +20,20 @@ $test_notice = isset($_GET['joueur_test']) && is_string($_GET['joueur_test'])
     <div class="dashboard-card-content">
         <?php if ($test_notice === 'remis') : ?>
             <p class="stats-fixtures-status" role="status">
-                <?php esc_html_e('Le compte de test repart de zéro.', 'chassesautresor-com'); ?>
+                <?php esc_html_e('Le parcours repart de zéro. Le pass et l’inscription sont conservés.', 'chassesautresor-com'); ?>
+            </p>
+        <?php elseif ($test_notice === 'achat') : ?>
+            <p class="stats-fixtures-status" role="status">
+                <?php esc_html_e('L’achat est annulé, le compte peut reprendre un pass.', 'chassesautresor-com'); ?>
+            </p>
+        <?php elseif ($test_notice === 'paiement') : ?>
+            <p class="stats-fixtures-status" role="alert">
+                <?php
+                esc_html_e(
+                    'Cet achat a été payé pour de vrai : remboursez-le d’abord dans WooCommerce.',
+                    'chassesautresor-com'
+                );
+                ?>
             </p>
         <?php elseif ($test_notice === 'erreur') : ?>
             <p class="stats-fixtures-status" role="alert">
@@ -40,6 +53,21 @@ $test_notice = isset($_GET['joueur_test']) && is_string($_GET['joueur_test'])
             <p><?php esc_html_e('Aucun compte de test n’est disponible.', 'chassesautresor-com'); ?></p>
         <?php endif; ?>
         <?php foreach ($test_players as $test_player) : ?>
+            <?php
+            $test_confirm = $test_player['buyer']
+                /* translators: %s: test player name. */
+                ? __(
+                    'Réinitialiser l’achat de « %s » ? Ses commandes seront annulées, son pass retiré '
+                    . 'et son parcours effacé.',
+                    'chassesautresor-com'
+                )
+                /* translators: %s: test player name. */
+                : __(
+                    'Réinitialiser le parcours de « %s » ? Ses énigmes, indices, tentatives et trophées '
+                    . 'seront effacés. Il garde son pass et son inscription.',
+                    'chassesautresor-com'
+                );
+            ?>
             <div class="test-player-row">
                 <strong class="test-player-row__name"><?php echo esc_html($test_player['name']); ?></strong>
                 <form method="post" action="<?php echo esc_url(home_url('/')); ?>" data-test-player-form>
@@ -55,23 +83,18 @@ $test_notice = isset($_GET['joueur_test']) && is_string($_GET['joueur_test'])
                     method="post"
                     action="<?php echo esc_url(home_url('/')); ?>"
                     data-test-player-form
-                    data-confirm="<?php
-                    echo esc_attr(sprintf(
-                        /* translators: %s: test player name. */
-                        __(
-                            'Remettre « %s » à zéro ? Ses énigmes, indices, tentatives et trophées seront effacés.',
-                            'chassesautresor-com'
-                        ),
-                        $test_player['name']
-                    ));
-                    ?>"
+                    data-confirm="<?php echo esc_attr(sprintf($test_confirm, $test_player['name'])); ?>"
                 >
                     <?php
                     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
                     echo cat_test_player_form_fields('reset', $test_player['id']);
                     ?>
                     <button type="submit" class="bouton-secondaire">
-                        <?php esc_html_e('Repartir de zéro', 'chassesautresor-com'); ?>
+                        <?php
+                        echo esc_html($test_player['buyer']
+                            ? __('Réinitialiser l’achat', 'chassesautresor-com')
+                            : __('Réinitialiser le parcours', 'chassesautresor-com'));
+                        ?>
                     </button>
                 </form>
             </div>

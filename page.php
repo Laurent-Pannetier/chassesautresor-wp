@@ -39,7 +39,11 @@ get_header(); ?>
 
 	while ( have_posts() ) :
 		the_post();
-		the_content();
+		if ( function_exists( 'cat_pass_screen' ) && cat_pass_screen() === 'commande' ) {
+			get_template_part( 'template-parts/pass/checkout' );
+		} else {
+			the_content();
+		}
 	endwhile;
 
 	if ( $wrap_contact_form ) {

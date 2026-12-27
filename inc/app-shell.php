@@ -173,6 +173,10 @@ function cta_shell_is_virtual_request(): bool
  */
 function cta_shell_shows_sidebar(): bool
 {
+    // Buying a pass is one task: no menu beside it.
+    if (function_exists('cat_pass_screen') && cat_pass_screen() !== '') {
+        return false;
+    }
     if (cta_shell_is_enigma_page()) {
         return false;
     }

@@ -2129,22 +2129,544 @@ body.shell-edition .edition-panel .champ-chasse.champ-img {
   margin-left: 1px;
 }
 
-.wc-block-checkout .wc-block-components-text-input label,
-.wc-block-checkout .wc-blocks-components-select .wc-blocks-components-select__label {
-  color: #4a5058;
+/* ========== PASS DE LA CHASSE : commande et confirmation ========== */
+.pass-screen .site-content .ast-container,
+.pass-screen #primary {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
 }
-.wc-block-checkout .wc-blocks-components-select .wc-blocks-components-select__container {
-  background: #fff;
+
+.pass-screen .msg-important:empty {
+  display: none;
 }
-.wc-block-checkout .wc-block-components-radio-control__input {
-  background: #fff;
-  accent-color: #1f7a1f;
+
+.pass-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 66rem;
+  margin: 0 auto;
+  padding: 1rem 0 2rem;
+  color: var(--shell-text);
 }
-.wc-block-checkout .wc-block-components-checkout-place-order-button:hover,
-.wc-block-checkout .wc-block-components-checkout-place-order-button:focus {
-  color: #fff;
-  background-color: #1a681a;
-  border-color: #1a681a;
+
+.pass-page__header {
+  margin: 0 0 1.75rem;
+}
+.pass-page__header h1 {
+  margin: 0;
+  color: var(--shell-text);
+  font-family: var(--font-titre);
+  font-size: clamp(1.9rem, 1.4rem + 2vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: none;
+}
+.pass-page__header p {
+  margin: 0.5rem 0 0;
+  color: var(--shell-muted);
+  font-size: 1.1rem;
+}
+
+.pass-page__columns {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.pass-page__panel {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--shell-border);
+  border-radius: 1.15rem;
+  background: var(--shell-surface);
+  box-shadow: var(--shell-shadow);
+}
+
+.pass-page__legal {
+  margin: 0.75rem 0 0;
+  color: var(--shell-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+@media (min-width: 900px) {
+  .pass-page {
+    padding: 2.25rem 0 3rem;
+  }
+  .pass-page__columns {
+    grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+  .pass-page__ticket {
+    position: sticky;
+    top: calc(var(--shell-topbar-height) + 1.5rem);
+  }
+  .pass-page__panel {
+    padding: 2rem;
+  }
+}
+/* Le billet garde ses couleurs de nuit dans les deux thèmes : c'est un objet. */
+.pass-ticket {
+  --ticket-bg: #07102b;
+  --ticket-notch: 0.7rem;
+  overflow: hidden;
+  border-radius: 1.15rem;
+  background: var(--ticket-bg);
+  color: #f7f4ea;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+}
+
+.pass-ticket__art {
+  position: relative;
+  aspect-ratio: 16/10;
+  background: radial-gradient(circle at 75% 20%, rgba(205, 127, 50, 0.45), transparent 65%), #0b1738;
+}
+.pass-ticket__art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -o-object-fit: cover;
+     object-fit: cover;
+  -o-object-position: 72% 30%;
+     object-position: 72% 30%;
+}
+.pass-ticket__art::after {
+  position: absolute;
+  inset: 45% 0 -1px;
+  content: "";
+  background: linear-gradient(to bottom, transparent, var(--ticket-bg));
+}
+
+.pass-ticket__stamp {
+  position: absolute;
+  z-index: 1;
+  top: 1rem;
+  right: 1rem;
+  margin: 0;
+  padding: 0.3rem 0.85rem;
+  border: 2px solid #ffd700;
+  border-radius: 0.4rem;
+  background: rgba(7, 16, 43, 0.72);
+  color: #ffd700;
+  font-family: var(--font-titre);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  transform: rotate(5deg);
+}
+
+.pass-ticket__body {
+  position: relative;
+  z-index: 1;
+  margin-top: -2.5rem;
+  padding: 0 1.5rem 1.35rem;
+}
+
+.pass-ticket__kind {
+  margin: 0;
+  color: #7eebf8;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.pass-ticket .pass-ticket__title {
+  margin: 0.1rem 0 0;
+  color: #ffd700;
+  font-family: "Cinzel", Palatino, "Palatino Linotype", serif;
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.pass-ticket__holder {
+  margin: 0.55rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.pass-ticket__list {
+  display: grid;
+  gap: 0.45rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pass-ticket__list li {
+  position: relative;
+  margin: 0;
+  padding-left: 1.6rem;
+}
+.pass-ticket__list li::before {
+  position: absolute;
+  top: 0.38em;
+  left: 0.15rem;
+  width: 0.7rem;
+  height: 0.36rem;
+  border: solid #ffd700;
+  border-width: 0 0 2px 2px;
+  content: "";
+  transform: rotate(-45deg);
+}
+
+.pass-ticket__stub {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin: 0;
+  padding: 1.15rem 1.5rem 1.3rem;
+  border-top: 2px dashed rgba(247, 244, 234, 0.32);
+}
+.pass-ticket__stub::before, .pass-ticket__stub::after {
+  position: absolute;
+  top: calc(var(--ticket-notch) * -1 - 1px);
+  width: calc(var(--ticket-notch) * 2);
+  height: calc(var(--ticket-notch) * 2);
+  border-radius: 50%;
+  background: var(--shell-bg);
+  content: "";
+}
+.pass-ticket__stub::before {
+  left: calc(var(--ticket-notch) * -1);
+}
+.pass-ticket__stub::after {
+  right: calc(var(--ticket-notch) * -1);
+}
+.pass-ticket__stub dt {
+  color: #b9c3d6;
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+.pass-ticket__stub dd {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.pass-ticket__stub .pass-ticket__price {
+  flex: 0 0 auto;
+  text-align: right;
+}
+.pass-ticket__stub .pass-ticket__price dd {
+  color: #ffd700;
+  font-family: var(--font-titre);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.pass-page__trust {
+  display: grid;
+  gap: 0.35rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  color: var(--shell-muted);
+  font-size: 0.9rem;
+  list-style: none;
+  text-align: center;
+}
+.pass-page__trust li {
+  margin: 0;
+}
+
+/* ---------- Confirmation ---------- */
+.pass-page--done .pass-page__header {
+  margin-bottom: 1.5rem;
+}
+.pass-page--done .pass-page__header p {
+  color: var(--shell-text);
+}
+
+.pass-page__actions {
+  margin: 0 0 1.75rem;
+}
+
+.app-shell .pass-page .pass-button,
+.app-shell .pass-page .pass-button:visited {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.65rem 1.75rem;
+  border-radius: 999px;
+  background: var(--shell-primary-button-bg);
+  color: var(--shell-primary-button-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+.app-shell .pass-page .pass-button:hover, .app-shell .pass-page .pass-button:focus-visible,
+.app-shell .pass-page .pass-button:visited:hover,
+.app-shell .pass-page .pass-button:visited:focus-visible {
+  background: var(--shell-primary-button-hover);
+  color: var(--shell-primary-button-text);
+}
+
+.pass-receipt {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--shell-border);
+}
+.pass-receipt > div {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--shell-border);
+}
+.pass-receipt dt {
+  color: var(--shell-muted);
+  font-weight: 400;
+}
+.pass-receipt dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+.pass-receipt .includes_tax {
+  display: none;
+}
+
+.pass-page__note {
+  margin: 1.25rem 0 0;
+  color: var(--shell-muted);
+  overflow-wrap: anywhere;
+}
+.pass-page__note strong {
+  color: var(--shell-text);
+}
+.pass-page__note a {
+  display: block;
+  margin-top: 0.5rem;
+  color: var(--shell-accent-ink);
+}
+
+/* ---------- Formulaire WooCommerce ---------- */
+.pass-screen .wc-block-checkout {
+  margin: 0;
+  padding: 0;
+  color: var(--shell-text);
+}
+.pass-screen .wc-block-checkout .wc-block-checkout__sidebar,
+.pass-screen .wc-block-checkout .wc-block-components-sidebar,
+.pass-screen .wc-block-checkout .checkout-order-summary-block-fill-wrapper,
+.pass-screen .wc-block-checkout .wc-block-components-express-payment {
+  display: none;
+}
+.pass-screen .wc-block-checkout .wc-block-components-sidebar-layout,
+.pass-screen .wc-block-checkout .wc-block-checkout__main,
+.pass-screen .wc-block-checkout .wc-block-components-main {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.pass-screen .wc-block-checkout .wc-block-components-checkout-step,
+.pass-screen .wc-block-checkout .wc-block-checkout__form > fieldset {
+  min-width: 0;
+  margin: 0 0 1.75rem;
+  padding: 0;
+  border: 0;
+}
+.pass-screen .wc-block-checkout .wc-block-components-checkout-step__heading {
+  margin: 0 0 0.6rem;
+  padding: 0;
+}
+.pass-screen .wc-block-checkout .wc-block-components-checkout-step__content,
+.pass-screen .wc-block-checkout .wc-block-components-checkout-step__container {
+  margin: 0;
+  padding: 0;
+}
+.pass-screen .wc-block-checkout .wc-block-components-checkout-step__title,
+.pass-screen .wc-block-checkout .wc-block-components-title.wc-block-components-title {
+  color: var(--shell-text);
+  font-family: var(--font-titre);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-transform: none;
+}
+.pass-screen .wc-block-checkout .wc-block-components-address-form.wc-block-components-address-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.pass-screen .wc-block-checkout .wc-block-components-address-form.wc-block-components-address-form > * {
+  margin: 0;
+}
+.pass-screen .wc-block-checkout .wc-block-components-address-form.wc-block-components-address-form > .wc-block-components-address-form__first_name,
+.pass-screen .wc-block-checkout .wc-block-components-address-form.wc-block-components-address-form > .wc-block-components-address-form__last_name {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+.pass-screen .wc-block-checkout .wc-block-components-address-form.wc-block-components-address-form > .wc-block-components-address-form__email,
+.pass-screen .wc-block-checkout .wc-block-components-address-form.wc-block-components-address-form > .wc-block-components-address-form__country {
+  flex: 1 0 100%;
+}
+.pass-screen .wc-block-checkout .wc-block-components-text-input {
+  margin-top: 0;
+}
+.pass-screen .wc-block-checkout .wc-block-components-text-input input,
+.pass-screen .wc-block-checkout .wc-blocks-components-select .wc-blocks-components-select__container,
+.pass-screen .wc-block-checkout .wc-block-components-combobox input {
+  border: 1px solid var(--shell-field-border);
+  border-radius: 0.75rem;
+  background: var(--shell-field-bg);
+  color: var(--shell-text);
+  box-shadow: none;
+}
+.pass-screen .wc-block-checkout .wc-blocks-components-select .wc-blocks-components-select__select {
+  border: 0;
+  background: transparent;
+  color: var(--shell-text);
+}
+.pass-screen .wc-block-checkout .wc-blocks-components-select .wc-blocks-components-select__select option {
+  background: var(--shell-surface);
+  color: var(--shell-text);
+}
+.pass-screen .wc-block-checkout .wc-blocks-components-select .wc-blocks-components-select__expand {
+  fill: var(--shell-text);
+}
+.pass-screen .wc-block-checkout .wc-block-components-text-input label,
+.pass-screen .wc-block-checkout .wc-block-components-text-input.is-active label,
+.pass-screen .wc-block-checkout .wc-blocks-components-select .wc-blocks-components-select__label {
+  color: var(--shell-muted);
+}
+.pass-screen .wc-block-checkout .wc-block-components-text-input input:focus,
+.pass-screen .wc-block-checkout .wc-blocks-components-select .wc-blocks-components-select__container:focus-within {
+  border-color: var(--shell-accent);
+  outline: 2px solid var(--shell-accent-soft);
+}
+.pass-screen .wc-block-checkout .wc-block-components-text-input input:-webkit-autofill {
+  -webkit-text-fill-color: var(--shell-text);
+  box-shadow: 0 0 0 100px var(--shell-field-bg) inset;
+  caret-color: var(--shell-text);
+}
+.pass-screen .wc-block-checkout .has-error .wc-block-components-text-input input,
+.pass-screen .wc-block-checkout .wc-block-components-text-input.has-error input {
+  border-color: var(--shell-danger);
+}
+.pass-screen .wc-block-checkout .wc-block-components-validation-error,
+.pass-screen .wc-block-checkout .wc-block-components-validation-error > p,
+.pass-screen .wc-block-checkout .has-error label {
+  color: var(--shell-danger);
+}
+.pass-screen .wc-block-checkout .wc-block-components-validation-error svg {
+  fill: var(--shell-danger);
+}
+.pass-screen .wc-block-checkout .wc-block-components-notice-banner {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.pass-screen .wc-block-checkout .wc-block-components-notice-banner__content {
+  min-width: 0;
+}
+.pass-screen .wc-block-checkout .wc-block-components-address-card {
+  border: 1px solid var(--shell-field-border);
+  border-radius: 0.75rem;
+  background: var(--shell-field-bg);
+  color: var(--shell-text);
+}
+.pass-screen .wc-block-checkout .wc-block-components-address-card__edit {
+  color: var(--shell-accent-ink);
+}
+.pass-screen .wc-block-checkout .wc-block-components-radio-control--highlight-checked,
+.pass-screen .wc-block-checkout .wc-block-components-radio-control-accordion-option {
+  border-radius: 0.75rem;
+  color: var(--shell-text);
+}
+.pass-screen .wc-block-checkout .wc-block-components-radio-control--highlight-checked::after {
+  border-color: var(--shell-field-border);
+  border-radius: 0.75rem;
+}
+.pass-screen .wc-block-checkout .wc-block-components-radio-control--highlight-checked .wc-block-components-radio-control-accordion-option--checked-option-highlighted,
+.pass-screen .wc-block-checkout .wc-block-components-radio-control--highlight-checked .wc-block-components-radio-control__option--checked-option-highlighted {
+  border-radius: 0.75rem;
+  box-shadow: inset 0 0 0 2px var(--shell-accent);
+}
+.pass-screen .wc-block-checkout .wc-block-components-radio-control__input,
+.pass-screen .wc-block-checkout .wc-block-components-checkbox .wc-block-components-checkbox__input[type=checkbox] {
+  border: 1.5px solid var(--shell-muted);
+  background: var(--shell-field-bg);
+}
+.pass-screen .wc-block-checkout .wc-block-components-radio-control__input:checked {
+  border-color: var(--shell-accent);
+}
+.pass-screen .wc-block-checkout .wc-block-components-radio-control__input:checked::before {
+  background: var(--shell-accent);
+}
+.pass-screen .wc-block-checkout .wc-block-components-checkbox {
+  margin: 0;
+}
+.pass-screen .wc-block-checkout .wc-block-components-checkbox label {
+  color: var(--shell-text);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.pass-screen .wc-block-checkout .wc-block-components-checkbox .wc-block-components-checkbox__input[type=checkbox]:checked {
+  border-color: var(--shell-accent);
+  background: var(--shell-accent);
+}
+.pass-screen .wc-block-checkout .wc-block-components-checkbox .wc-block-components-checkbox__mark {
+  fill: var(--shell-accent-text);
+}
+.pass-screen .wc-block-checkout .wc-block-checkout__terms {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+  color: var(--shell-muted);
+  font-size: 0.95rem;
+}
+.pass-screen .wc-block-checkout .wc-block-checkout__terms a {
+  color: var(--shell-accent-ink);
+}
+.pass-screen .wc-block-checkout .wc-block-checkout__actions {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pass-screen .wc-block-checkout .wc-block-checkout__actions_row {
+  display: block;
+}
+.pass-screen .wc-block-checkout .wc-block-components-checkout-place-order-button.wc-block-components-button {
+  width: 100%;
+  min-height: 3.35rem;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--shell-primary-button-bg);
+  color: var(--shell-primary-button-text);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.pass-screen .wc-block-checkout .wc-block-components-checkout-place-order-button.wc-block-components-button:hover, .pass-screen .wc-block-checkout .wc-block-components-checkout-place-order-button.wc-block-components-button:focus {
+  border: 0;
+  background: var(--shell-primary-button-hover);
+  color: var(--shell-primary-button-text);
+}
+.pass-screen .wc-block-checkout .wc-block-components-checkout-place-order-button.wc-block-components-button:focus-visible {
+  outline: 3px solid var(--shell-accent);
+  outline-offset: 3px;
+}
+
+.pass-screen {
+  --shell-field-bg: #0f141c;
+  --shell-field-border: rgba(231, 238, 246, 0.26);
+}
+
+html[data-theme=day] .pass-screen {
+  --shell-field-bg: #fff;
+  --shell-field-border: #8b98a9;
 }
 
 .table-search {

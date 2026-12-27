@@ -85,6 +85,9 @@ if ( function_exists( 'cta_shell_open' ) ) {
     ) {
         $should_hide_hero = true;
     }
+    if ( function_exists( 'cat_pass_screen' ) && cat_pass_screen() !== '' ) {
+        $should_hide_hero = true;
+    }
     $is_hunt_presentation = function_exists( 'is_singular' )
         && is_singular( 'chasse' )
         && function_exists( 'cat_single_hunt_home_audience' )
