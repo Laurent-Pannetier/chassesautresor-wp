@@ -90,9 +90,7 @@ $reward_value = (string) ($reward_copy['value'] ?? '');
       <div class="hero-cta">
         <?php if (function_exists('cat_is_showcase_visitor') && cat_is_showcase_visitor()) : ?>
           <?php
-          if (function_exists('cat_render_showcase_countdown')) {
-              cat_render_showcase_countdown('hero');
-          }
+          // The badge under the title already gives the opening date.
           if (function_exists('cat_render_showcase_pass')) {
               cat_render_showcase_pass();
           }

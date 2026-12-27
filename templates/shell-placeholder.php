@@ -38,6 +38,9 @@ if ($show_outils) :
     return;
 endif;
 if ($slug === 'equipe') :
+    if (isset($_GET['rejoindre'])) {
+        $title = __('Invitation', 'chassesautresor-com');
+    }
     ?>
     <main class="app-page app-equipe" id="app-equipe">
         <h1 class="app-placeholder__title"><?php echo esc_html($title); ?></h1>

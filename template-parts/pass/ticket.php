@@ -2,7 +2,8 @@
 /**
  * The pass, drawn as a ticket. Used before and after the purchase.
  *
- * Args: hunt_id, holder, price, stamp (empty before the purchase).
+ * Args: hunt_id, holder, price, stamp (empty before the purchase),
+ * seats (more than 1 for a captain pass), team (its name, once known).
  */
 
 defined('ABSPATH') || exit;
@@ -15,6 +16,8 @@ if ($hunt_id <= 0) {
 $holder  = trim((string) ($args['holder'] ?? ''));
 $price   = trim((string) ($args['price'] ?? ''));
 $stamp   = trim((string) ($args['stamp'] ?? ''));
+$seats   = max(1, (int) ($args['seats'] ?? 1));
+$team    = trim((string) ($args['team'] ?? ''));
 $opening = function_exists('cat_hunt_opening_label') ? cat_hunt_opening_label($hunt_id) : '';
 $image   = get_field('chasse_principale_image', $hunt_id);
 $image   = (int) (is_array($image) ? ($image['ID'] ?? 0) : $image);
@@ -30,7 +33,11 @@ $art     = $image > 0 ? (string) wp_get_attachment_image_url($image, 'large') : 
         <?php endif; ?>
     </div>
     <div class="pass-ticket__body">
-        <p class="pass-ticket__kind"><?php esc_html_e('Pass joueur', 'chassesautresor-com'); ?></p>
+        <p class="pass-ticket__kind"><?php
+            $seats > 1
+                ? esc_html_e('Pass capitaine', 'chassesautresor-com')
+                : esc_html_e('Pass joueur', 'chassesautresor-com');
+        ?></p>
         <h2 class="pass-ticket__title"><?php echo esc_html(get_the_title($hunt_id)); ?></h2>
         <?php if ($holder !== '') : ?>
             <p class="pass-ticket__holder">
@@ -43,7 +50,29 @@ $art     = $image > 0 ? (string) wp_get_attachment_image_url($image, 'large') : 
                 ?>
             </p>
         <?php endif; ?>
+        <?php if ($team !== '') : ?>
+            <p class="pass-ticket__holder">
+                <?php
+                printf(
+                    /* translators: %s: name of the team. */
+                    esc_html__('Équipe %s', 'chassesautresor-com'),
+                    '<strong>' . esc_html($team) . '</strong>'
+                );
+                ?>
+            </p>
+        <?php endif; ?>
         <ul class="pass-ticket__list">
+            <?php if ($seats > 1) : ?>
+                <li>
+                    <?php
+                    echo esc_html(sprintf(
+                        /* translators: %d: number of players. */
+                        __('%d joueurs, chacun sur son compte', 'chassesautresor-com'),
+                        $seats
+                    ));
+                    ?>
+                </li>
+            <?php endif; ?>
             <li><?php esc_html_e('Le webtoon complet', 'chassesautresor-com'); ?></li>
             <li><?php esc_html_e('Toutes les énigmes', 'chassesautresor-com'); ?></li>
             <li><?php esc_html_e('La validation de vos réponses', 'chassesautresor-com'); ?></li>

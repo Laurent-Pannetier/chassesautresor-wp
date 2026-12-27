@@ -12,6 +12,7 @@ defined('ABSPATH') || exit;
 
 use ChassesAuTresor\Core\Passes\PassOrderHandler;
 use ChassesAuTresor\Core\Passes\PassPurchaseHandler;
+use ChassesAuTresor\Core\Passes\PassTeamBridge;
 
 $pass_hunts = $order instanceof WC_Order && class_exists(PassOrderHandler::class)
     ? PassOrderHandler::huntIds($order)
@@ -23,10 +24,13 @@ if ($pass_hunts === []) {
 }
 
 $pass_hunt_id = $pass_hunts[0];
+$pass_seats   = PassOrderHandler::seatsByHunt($order)[$pass_hunt_id];
 $pass_opening = cat_hunt_opening_label($pass_hunt_id);
 $pass_paid    = $order->is_paid();
 $pass_failed  = $order->has_status(['failed', 'cancelled', 'refunded']);
 $pass_closed  = function_exists('cat_is_showcase_visitor') && cat_is_showcase_visitor();
+
+$pass_team    = $pass_paid && !$pass_failed && $pass_seats > 1 ? PassTeamBridge::forOrder($order) : null;
 
 if ($pass_failed) {
     $pass_title = __('Votre pass n’est pas actif', 'chassesautresor-com');
@@ -36,6 +40,9 @@ if ($pass_failed) {
 } elseif (!$pass_paid) {
     $pass_title = __('Paiement en cours de confirmation', 'chassesautresor-com');
     $pass_text  = __('Votre pass sera activé dès que le paiement sera confirmé.', 'chassesautresor-com');
+} elseif ($pass_team !== null) {
+    $pass_title = __('Votre équipe est prête !', 'chassesautresor-com');
+    $pass_text  = __('Il ne reste qu’à inviter vos coéquipiers : envoyez-leur ce lien.', 'chassesautresor-com');
 } elseif ($pass_opening !== '') {
     $pass_title = __('Votre place est prise !', 'chassesautresor-com');
     $pass_text  = sprintf(
@@ -59,6 +66,8 @@ do_action('woocommerce_before_thankyou', $order->get_id());
             get_template_part('template-parts/pass/ticket', null, [
                 'hunt_id' => $pass_hunt_id,
                 'holder'  => ($pass_user = $order->get_user()) ? $pass_user->display_name : '',
+                'seats'   => $pass_seats,
+                'team'    => $pass_team['name'] ?? '',
                 'stamp'   => $pass_paid
                     ? ($pass_opening !== ''
                         ? __('Réservé', 'chassesautresor-com')
@@ -72,9 +81,51 @@ do_action('woocommerce_before_thankyou', $order->get_id());
                 <h1><?php echo esc_html($pass_title); ?></h1>
                 <p><?php echo esc_html($pass_text); ?></p>
             </header>
+            <?php if ($pass_team !== null) : ?>
+                <div class="pass-invite">
+                    <label for="pass-invite-link"><?php
+                        echo esc_html(sprintf(
+                            /* translators: %d: number of seats left. */
+                            _n('%d place à offrir', '%d places à offrir', $pass_team['left'], 'chassesautresor-com'),
+                            $pass_team['left']
+                        ));
+                    ?></label>
+                    <div class="pass-invite__row">
+                        <input
+                            id="pass-invite-link"
+                            type="text"
+                            readonly
+                            value="<?php echo esc_attr($pass_team['url']); ?>"
+                        >
+                        <button type="button" data-pass-copy="<?php esc_attr_e('Copié', 'chassesautresor-com'); ?>">
+                            <?php esc_html_e('Copier', 'chassesautresor-com'); ?>
+                        </button>
+                    </div>
+                    <p><?php
+                        esc_html_e(
+                            'Vous retrouverez ce lien dans votre espace équipe.',
+                            'chassesautresor-com'
+                        );
+                    ?></p>
+                </div>
+                <script>
+                document.querySelector('[data-pass-copy]').addEventListener('click', function () {
+                    var button = this, field = document.getElementById('pass-invite-link'), label = button.textContent;
+                    field.select();
+                    navigator.clipboard.writeText(field.value).then(function () {
+                        button.textContent = button.getAttribute('data-pass-copy');
+                        window.setTimeout(function () { button.textContent = label; }, 1600);
+                    });
+                });
+                </script>
+            <?php endif; ?>
             <p class="pass-page__actions">
-                <?php if ($pass_failed) : ?>
-                    <a class="pass-button" href="<?php echo esc_url(PassPurchaseHandler::url($pass_hunt_id)); ?>">
+                <?php if ($pass_team !== null) : ?>
+                    <a class="pass-button" href="<?php echo esc_url(home_url('/equipe/')); ?>">
+                        <?php esc_html_e('Ouvrir mon espace équipe', 'chassesautresor-com'); ?>
+                    </a>
+                <?php elseif ($pass_failed) : ?>
+                    <a class="pass-button" href="<?php echo esc_url(PassPurchaseHandler::url($pass_hunt_id, $pass_seats > 1)); ?>">
                         <?php esc_html_e('Reprendre l’achat', 'chassesautresor-com'); ?>
                     </a>
                 <?php elseif ($pass_closed) : ?>

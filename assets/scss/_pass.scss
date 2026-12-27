@@ -411,7 +411,8 @@
         }
 
         > .wc-block-components-address-form__email,
-        > .wc-block-components-address-form__country {
+        > .wc-block-components-address-form__country,
+        > .wc-block-components-address-form__balezes-nom-equipe {
             flex: 1 0 100%;
         }
     }
@@ -478,7 +479,12 @@
         fill: var(--shell-danger);
     }
 
+    .wc-block-components-notices {
+        scroll-margin-top: calc(var(--shell-topbar-height) + 1rem);
+    }
+
     .wc-block-components-notice-banner {
+        scroll-margin-top: calc(var(--shell-topbar-height) + 1rem);
         box-sizing: border-box;
         min-width: 0;
         max-width: 100%;
@@ -608,4 +614,212 @@
 html[data-theme="day"] .pass-screen {
     --shell-field-bg: #fff;
     --shell-field-border: #8b98a9;
+}
+
+/* ---------- Pass capitaine ---------- */
+
+.pass-offers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0.75rem;
+    max-width: 34rem;
+    margin: 1.25rem 0 0;
+
+    a {
+        display: flex;
+        gap: 1rem;
+        align-items: baseline;
+        justify-content: space-between;
+        padding: 0.8rem 1.1rem;
+        border: 2px solid var(--shell-border);
+        border-radius: 0.85rem;
+        background: var(--shell-surface);
+        color: var(--shell-text);
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible,
+        &[aria-current] {
+            border-color: var(--shell-accent);
+        }
+    }
+
+    span {
+        font-family: var(--font-titre);
+        font-size: 1.2rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+}
+
+.pass-invite {
+    margin: 0 0 1.5rem;
+
+    label {
+        display: block;
+        margin: 0 0 0.5rem;
+        color: var(--shell-text);
+        font-family: var(--font-titre);
+        font-size: 1.25rem;
+        font-weight: 700;
+    }
+
+    p {
+        margin: 0.5rem 0 0;
+        color: var(--shell-muted);
+        font-size: 0.95rem;
+    }
+}
+
+.pass-invite__row {
+    display: flex;
+    gap: 0.5rem;
+
+    input[type="text"] {
+        box-sizing: border-box;
+        flex: 1;
+        min-width: 0;
+        height: 3rem;
+        margin: 0;
+        padding: 0 0.9rem;
+        border: 1px solid var(--shell-border);
+        border-radius: 0.7rem;
+        background: var(--shell-surface-2);
+        color: var(--shell-text);
+        font-size: 1rem;
+    }
+
+    button {
+        flex: none;
+        height: 3rem;
+        margin: 0;
+        padding: 0 1.1rem;
+        border: 0;
+        border-radius: 0.7rem;
+        background: var(--shell-secondary-button-bg);
+        color: var(--shell-secondary-button-text);
+        font-weight: 700;
+        cursor: pointer;
+    }
+}
+
+.pass-team-offer {
+    margin: 0.75rem 0 0;
+
+    a {
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+}
+
+.equipe-guest {
+    margin: 0;
+    padding-top: 1rem;
+}
+
+// On a phone, the invitation comes before the ticket.
+@media (max-width: 899px) {
+    .equipe-guest .pass-page__ticket {
+        order: 2;
+    }
+}
+
+.equipe-guest__panel {
+    min-width: 0;
+
+    .equipe-hero {
+        margin-top: 1rem;
+    }
+}
+
+.equipe-invite.equipe-card {
+    max-width: 38rem;
+    margin-top: 0;
+    padding: clamp(1.25rem, 4vw, 2rem);
+
+    .equipe-invite__from {
+        margin: 0;
+        color: var(--shell-muted);
+        font-size: 1.1rem;
+    }
+
+    .equipe-note {
+        font-size: 1.05rem;
+    }
+
+    h2 {
+        font-family: var(--font-titre);
+        font-size: clamp(1.9rem, 1.4rem + 2vw, 2.75rem);
+        line-height: 1.1;
+        overflow-wrap: anywhere;
+    }
+}
+
+.equipe-invite__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    margin: 0.5rem 0 0;
+}
+
+.app-equipe .equipe-invite .bouton-tertiaire {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.45rem 1rem;
+    text-decoration: none;
+}
+
+.equipe-seats {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    width: 100%;
+    max-width: 38rem;
+}
+
+.equipe-seats__count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    align-items: center;
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.equipe-seats__pips {
+    display: inline-flex;
+    gap: 0.35rem;
+
+    i {
+        box-sizing: border-box;
+        width: 1rem;
+        height: 1rem;
+        border: 2px solid var(--shell-accent);
+        border-radius: 50%;
+
+        &.is-taken {
+            background: var(--shell-accent);
+        }
+    }
+}
+
+.equipe-seats__link {
+    display: flex;
+    gap: 0.5rem;
+
+    input[type="text"] {
+        box-sizing: border-box;
+        flex: 1;
+        min-width: 0;
+        height: 2.75rem;
+        margin: 0;
+        padding: 0 0.8rem;
+        border: 1px solid var(--shell-border);
+        border-radius: 0.7rem;
+        background: var(--shell-surface-2);
+        color: var(--shell-text);
+    }
 }

@@ -7,7 +7,40 @@
 
 defined('ABSPATH') || exit;
 
+$bridge = ChassesAuTresor\Core\Passes\PassTeamBridge::class;
+$invitation = class_exists($bridge) ? $bridge::invitation() : null;
+// The guest sees the pass that comes with the seat.
+$ticketHunt = $invitation !== null ? (int) $invitation['hunt_id'] : 0;
+if ($ticketHunt > 0 && is_user_logged_in()) {
+    $own = cat_team_service()->describe(cat_team_actor())['team'] ?? null;
+    $ticketHunt = is_array($own) && (int) $own['id'] === (int) $invitation['id'] ? 0 : $ticketHunt;
+}
+if ($ticketHunt > 0) {
+    echo '<div class="pass-page equipe-guest"><div class="pass-page__columns"><aside class="pass-page__ticket">';
+    get_template_part('template-parts/pass/ticket', null, [
+        'hunt_id' => $ticketHunt,
+        'holder' => is_user_logged_in() ? wp_get_current_user()->display_name : '',
+        'team' => $invitation['name'],
+        'stamp' => (int) $invitation['left'] > 0 ? __('Offert', 'chassesautresor-com') : '',
+    ]);
+    echo '</aside><div class="equipe-guest__panel">';
+}
+$closeGuest = static function () use ($ticketHunt): void {
+    echo $ticketHunt > 0 ? '</div></div></div>' : '';
+};
 if (!function_exists('is_user_logged_in') || !is_user_logged_in()) {
+    if ($invitation !== null) {
+        $back = $bridge::inviteUrl($invitation['code']);
+        echo (new ChassesAuTresor\Core\Teams\TeamPageRenderer())->guestInvitation(
+            $invitation,
+            wp_login_url($back),
+            function_exists('cat_social_auth_page_url')
+                ? cat_social_auth_page_url($back, 'inscription')
+                : wp_registration_url()
+        );
+        $closeGuest();
+        return;
+    }
     $login = function_exists('wp_login_url') && function_exists('home_url')
         ? wp_login_url(home_url('/equipe/'))
         : (function_exists('wp_login_url') ? wp_login_url() : '/wp-login.php');
@@ -26,6 +59,9 @@ if (!function_exists('cat_team_service') || !class_exists(ChassesAuTresor\Core\T
 }
 
 $notice = isset($_GET['equipe_notice']) ? sanitize_key(wp_unslash((string) $_GET['equipe_notice'])) : '';
+if ($invitation === null && class_exists($bridge) && isset($_GET[$bridge::INVITE_QUERY])) {
+    $notice = 'invalid_code';
+}
 $action = function_exists('home_url') ? home_url('/equipe/') : '/equipe/';
 $icon = function_exists('cta_shell_icon') ? cta_shell_icon('team') : '';
 $imageUrl = static function (int $id): string {
@@ -53,8 +89,16 @@ if ($huntId <= 0 && $hunts !== []) {
     $huntId = (int) ($hunts[0]['id'] ?? 0);
 }
 $teamId = is_array($team) ? (int) ($team['id'] ?? 0) : 0;
+$view['invitation'] = $invitation;
+if ($teamId > 0 && class_exists($bridge)) {
+    $pass = $bridge::view($teamId, $userId);
+    $view['pass'] = $pass === null ? null : $pass + ['url' => $bridge::inviteUrl((string) $team['code'])];
+}
+// Before the opening, the progress table would give away the number of riddles.
+$closed = function_exists('cat_is_showcase_visitor') && cat_is_showcase_visitor();
 if (
-    $huntId > 0
+    !$closed
+    && $huntId > 0
     && $teamId > 0
     && class_exists(ChassesAuTresor\Core\Teams\TeamPerformanceApplicationService::class)
 ) {
@@ -98,6 +142,7 @@ echo (new ChassesAuTresor\Core\Teams\TeamPageRenderer())->render(
     $imageUrl,
     $icon
 );
+$closeGuest();
 ?>
 <script>
 (function () {

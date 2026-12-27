@@ -25,6 +25,7 @@ $refunded = (float) $order->get_total_refunded();
 $payment  = (string) $order->get_payment_method_title();
 $hunt_ids = class_exists(PassOrderHandler::class) ? PassOrderHandler::huntIds($order) : [];
 $holder   = $order->get_user();
+$seats    = $hunt_ids !== [] ? PassOrderHandler::seatsByHunt($order)[$hunt_ids[0]] : 1;
 $opening  = $hunt_ids !== [] && function_exists('cat_hunt_opening_label')
     ? cat_hunt_opening_label($hunt_ids[0])
     : '';
@@ -91,13 +92,19 @@ $opening  = $hunt_ids !== [] && function_exists('cat_hunt_opening_label')
                         <?php if ($hunt_ids !== []) : ?>
                             <span>
                                 <?php
-                                echo esc_html($holder
+                                echo esc_html($seats > 1
                                     ? sprintf(
+                                        /* translators: 1: number of players, 2: player name. */
+                                        __('%1$d accès personnels à la chasse, équipe de %2$s', 'chassesautresor-com'),
+                                        $seats,
+                                        $holder ? $holder->display_name : $customer
+                                    )
+                                    : ($holder ? sprintf(
                                         /* translators: %s: player name. */
                                         __('Accès personnel à la chasse, au nom de %s', 'chassesautresor-com'),
                                         $holder->display_name
                                     )
-                                    : __('Accès personnel à la chasse', 'chassesautresor-com'));
+                                    : __('Accès personnel à la chasse', 'chassesautresor-com')));
                                 ?>
                             </span>
                         <?php endif; ?>

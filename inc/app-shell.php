@@ -186,6 +186,10 @@ function cta_shell_shows_sidebar(): bool
     if (cta_shell_is_archives_page()) {
         return false;
     }
+    // While the site is closed, almost every entry of the menu would lead back to the homepage.
+    if (function_exists('cat_is_showcase_visitor') && cat_is_showcase_visitor()) {
+        return false;
+    }
 
     return cta_shell_visitor_needs_cockpit();
 }
