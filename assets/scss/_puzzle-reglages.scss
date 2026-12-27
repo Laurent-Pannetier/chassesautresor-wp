@@ -17,6 +17,22 @@
     }
   }
 
+  button.puzzle-reglages__repartir {
+    min-height: 2.75rem;
+    margin: 0.75rem 0;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--shell-border);
+    border-radius: 0.4rem;
+    background: var(--shell-surface-2);
+    color: var(--shell-text);
+    font-weight: 600;
+
+    &:hover,
+    &:focus-visible {
+      border-color: currentColor;
+    }
+  }
+
   &__alerte {
     color: var(--shell-danger);
   }

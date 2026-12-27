@@ -14279,6 +14279,19 @@ html[data-theme=day] .sommaire-bd__glyphe {
 .puzzle-reglages__total.est-complet {
   color: var(--shell-state-active-text);
 }
+.puzzle-reglages button.puzzle-reglages__repartir {
+  min-height: 2.75rem;
+  margin: 0.75rem 0;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--shell-border);
+  border-radius: 0.4rem;
+  background: var(--shell-surface-2);
+  color: var(--shell-text);
+  font-weight: 600;
+}
+.puzzle-reglages button.puzzle-reglages__repartir:hover, .puzzle-reglages button.puzzle-reglages__repartir:focus-visible {
+  border-color: currentColor;
+}
 .puzzle-reglages__alerte {
   color: var(--shell-danger);
 }

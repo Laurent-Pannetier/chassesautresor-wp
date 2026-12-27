@@ -1417,7 +1417,7 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
             get_template_part(
                 'template-parts/chasse/partials/chasse-partial-puzzle',
                 null,
-                ['chasse_id' => $chasse_id, 'peut_editer' => $peut_editer]
+                ['chasse_id' => $chasse_id]
             );
             ?>
 

@@ -23,6 +23,29 @@
       list.hidden = !active.checked;
     };
 
+    // Equal parts; what is left goes one by one to the highest ranks, then to the last ones.
+    const share = (amount, items, rank) => {
+      const order = items.map((item, i) => i).sort((a, b) => rank(items[b]) - rank(items[a]) || b - a);
+      const parts = items.map(() => Math.floor(amount / items.length));
+      order.slice(0, amount % items.length).forEach((i) => { parts[i] += 1; });
+      return parts;
+    };
+
+    // Riddles weigh the same, whatever their number of steps.
+    const spread = () => {
+      const rank = (row) => Number(row.querySelector('select').value);
+      const riddles = [];
+      rows.forEach((row) => {
+        if (!row.classList.contains('puzzle-reglages__etape') || !riddles.length) riddles.push([]);
+        if (!row.querySelector('input').disabled) riddles[riddles.length - 1].push(row);
+      });
+      const givers = riddles.filter((group) => group.length);
+      const parts = share(total, givers, (group) => Math.max(...group.map(rank)));
+      givers.forEach((group, g) => {
+        share(parts[g], group, rank).forEach((value, i) => { group[i].querySelector('input').value = value; });
+      });
+    };
+
     const send = async () => {
       if (sending) {
         again = true;
@@ -62,6 +85,13 @@
     };
 
     box.addEventListener('input', changed);
+    const auto = box.querySelector('.puzzle-reglages__repartir');
+    auto?.addEventListener('click', () => {
+      // The panel saves by itself: never wipe numbers typed by hand without asking.
+      if (rows.some((row) => pieces(row) > 0) && !window.confirm(auto.dataset.confirmer)) return;
+      spread();
+      changed();
+    });
     // An empty or excessive number is shown as it is stored.
     box.addEventListener('focusout', (event) => {
       const row = event.target.matches('input[type="number"]') ? event.target.closest('[data-source]') : null;

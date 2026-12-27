@@ -2,7 +2,7 @@
 
 /**
  * Puzzle settings of a hunt: who gives how many pieces, and in which order.
- * Args : chasse_id, peut_editer.
+ * Args : chasse_id.
  */
 
 defined('ABSPATH') || exit;
@@ -30,7 +30,7 @@ if (!$puzzle_verrouille) {
     // Images may have been installed after the settings were saved.
     $puzzle_allocation->sync($chasse_id);
 }
-$peut_editer = !empty($args['peut_editer']) && !$puzzle_verrouille;
+$peut_editer = $puzzle_settings->canEdit($chasse_id) && !$puzzle_verrouille;
 $puzzle = $puzzle_settings->load($chasse_id);
 $sources = $puzzle_settings->rows($chasse_id);
 $total = (new HuntPuzzleService())->total($puzzle);
@@ -96,6 +96,15 @@ $rangs = [
         <?php if ($sources === []) : ?>
             <p><?= esc_html__('Ajoute d’abord une énigme à la chasse.', 'chassesautresor-com'); ?></p>
         <?php else : ?>
+            <?php if ($peut_editer && in_array(true, array_column($sources, 'usable'), true)) : ?>
+                <button type="button" class="puzzle-reglages__repartir"
+                    data-confirmer="<?= esc_attr__(
+                        'Remplacer les nombres de pièces actuels par une répartition automatique ?',
+                        'chassesautresor-com'
+                    ); ?>">
+                    <?= esc_html__('Répartir automatiquement', 'chassesautresor-com'); ?>
+                </button>
+            <?php endif; ?>
             <table>
                 <thead>
                     <tr>
