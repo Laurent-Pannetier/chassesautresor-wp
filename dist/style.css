@@ -4664,6 +4664,7 @@ ul.resume-infos > li.univers-fold {
   width: 0.4rem;
   height: 0.4rem;
   margin-left: auto;
+  margin-right: 0.3rem;
   border-right: 1.5px solid currentColor;
   border-bottom: 1.5px solid currentColor;
   transform: rotate(45deg) translateY(-0.1rem);
@@ -14323,9 +14324,68 @@ html[data-theme=day] .sommaire-bd__glyphe {
 .univers__etat:empty {
   display: none;
 }
-.univers .edition-optional__title {
+.univers__option {
+  overflow: hidden;
+  border: 1px solid var(--shell-border);
+  border-radius: 0.6rem;
+}
+.univers__entete {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 1rem;
+  background: var(--shell-surface-2);
   color: var(--shell-text);
+  cursor: pointer;
+  list-style: none;
+}
+.univers__entete::-webkit-details-marker {
+  display: none;
+}
+.univers__entete::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: -0.25rem 0.25rem 0;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.univers__entete:focus-visible {
+  outline: 2px solid var(--shell-accent);
+  outline-offset: -2px;
+  border-radius: 0.6rem;
+}
+.univers__option[open] > .univers__entete {
+  border-bottom: 1px solid var(--shell-border);
+}
+.univers__option[open] > .univers__entete::after {
+  margin-top: 0.25rem;
+  transform: rotate(-135deg);
+}
+.univers__nom {
+  font-size: 1rem;
   font-weight: 600;
+}
+.univers__resume {
+  margin-left: auto;
+  padding: 0.15rem 0.65rem;
+  border: 1px solid var(--shell-border);
+  border-radius: 999px;
+  color: var(--shell-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.univers__resume.est-complet {
+  border-color: var(--shell-state-active-border);
+  background: var(--shell-state-active-bg);
+  color: var(--shell-state-active-text);
+}
+.univers .puzzle-reglages {
+  padding: 0.25rem 0.6rem 0.75rem;
 }
 
 /* Puzzle settings in the hunt edition panel. */
@@ -14397,7 +14457,7 @@ html[data-theme=day] .sommaire-bd__glyphe {
   hyphens: auto;
 }
 .puzzle-reglages__etape th[scope=row] {
-  padding-left: 1rem;
+  padding-left: 0.75rem;
   font-weight: 400;
 }
 .puzzle-reglages input[type=number],
@@ -14415,21 +14475,27 @@ html[data-theme=day] .sommaire-bd__glyphe {
   font-size: 1rem;
 }
 .puzzle-reglages select {
-  font-size: 0.9rem;
+  font-size: 0.8rem;
 }
 .puzzle-reglages .switch-control input:checked + .switch-slider::before {
   transform: translateX(16px);
 }
 .puzzle-reglages td:nth-child(2) {
-  width: 3.75rem;
+  width: 3rem;
 }
 .puzzle-reglages td:nth-child(3) {
-  width: 7.75rem;
+  width: 7rem;
 }
 
 @media (min-width: 768px) {
+  .univers .puzzle-reglages {
+    padding: 0.25rem 1rem 1rem;
+  }
   .puzzle-reglages tbody th {
     font-size: 1rem;
+  }
+  .puzzle-reglages select {
+    font-size: 0.9rem;
   }
   .puzzle-reglages td:nth-child(2) {
     width: 6rem;

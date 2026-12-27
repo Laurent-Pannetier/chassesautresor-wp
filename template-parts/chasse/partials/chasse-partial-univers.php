@@ -26,9 +26,15 @@ if (!$peut_choisir && !$montrer_puzzle) {
 
 $univers = (new HuntUniverse())->of($chasse_id);
 $puzzle = $puzzle_settings->load($chasse_id);
+$puzzle_total = (new HuntPuzzleService())->total($puzzle);
+$puzzle_complet = $puzzle['active'] && $puzzle_total === HuntPuzzleService::TOTAL;
 ?>
 <div class="resume-bloc univers">
-    <h3><?= esc_html__('Univers', 'chassesautresor-com'); ?></h3>
+    <h3><?php
+        echo esc_html($peut_choisir
+            ? __('Univers', 'chassesautresor-com')
+            : __('Univers Antre de feu', 'chassesautresor-com'));
+    ?></h3>
     <?php if ($peut_choisir) : ?>
         <div class="univers__choix" data-univers
             data-chasse-id="<?= esc_attr((string) $chasse_id); ?>"
@@ -56,22 +62,20 @@ $puzzle = $puzzle_settings->load($chasse_id);
         </div>
     <?php endif; ?>
     <?php if ($montrer_puzzle) : ?>
-        <details class="edition-optional">
-            <summary class="edition-optional__summary">
-                <span class="edition-optional__title">
-                    <?= esc_html(HuntUniverse::choices()[HuntUniverse::ANTRE_DE_FEU]); ?>
-                </span>
-                <span class="edition-optional__hint" data-puzzle-resume
-                    data-actif="<?= esc_attr__('Puzzle : %1$d / %2$d', 'chassesautresor-com'); ?>"
-                    data-eteint="<?= esc_attr__('Puzzle éteint', 'chassesautresor-com'); ?>"><?=
+        <details class="univers__option">
+            <summary class="univers__entete">
+                <span class="univers__nom"><?= esc_html__('Puzzle', 'chassesautresor-com'); ?></span>
+                <span class="univers__resume<?= $puzzle_complet ? ' est-complet' : ''; ?>" data-puzzle-resume
+                    data-actif="<?= esc_attr__('%1$d / %2$d pièces', 'chassesautresor-com'); ?>"
+                    data-eteint="<?= esc_attr__('Éteint', 'chassesautresor-com'); ?>"><?=
                     esc_html($puzzle['active']
                         ? sprintf(
                             /* translators: 1: pieces handed out, 2: pieces of the puzzle. */
-                            __('Puzzle : %1$d / %2$d', 'chassesautresor-com'),
-                            (new HuntPuzzleService())->total($puzzle),
+                            __('%1$d / %2$d pièces', 'chassesautresor-com'),
+                            $puzzle_total,
                             HuntPuzzleService::TOTAL
                         )
-                        : __('Puzzle éteint', 'chassesautresor-com'));
+                        : __('Éteint', 'chassesautresor-com'));
                 ?></span>
             </summary>
             <?php

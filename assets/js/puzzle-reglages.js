@@ -24,6 +24,7 @@
       list.hidden = !active.checked;
       if (summary) {
         summary.textContent = active.checked ? format(summary.dataset.actif, sum, total) : summary.dataset.eteint;
+        summary.classList.toggle('est-complet', active.checked && sum === total);
       }
     };
 

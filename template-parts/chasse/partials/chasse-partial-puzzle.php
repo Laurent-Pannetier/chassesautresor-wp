@@ -52,7 +52,6 @@ $rangs = [
     data-envoi="<?= esc_attr__('Enregistrement…', 'chassesautresor-com'); ?>"
     data-fait="<?= esc_attr__('Enregistré', 'chassesautresor-com'); ?>"
     data-erreur="<?= esc_attr__('Non enregistré. Recharge la page et recommence.', 'chassesautresor-com'); ?>">
-    <h3><?= esc_html__('Puzzle', 'chassesautresor-com'); ?></h3>
     <div class="puzzle-reglages__actif">
         <label class="switch-control">
             <input type="checkbox" id="puzzle-actif" <?php checked($puzzle['active']); ?>
