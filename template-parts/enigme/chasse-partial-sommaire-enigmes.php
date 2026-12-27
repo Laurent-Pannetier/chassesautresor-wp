@@ -246,8 +246,6 @@ $avec_liste = !$avec_roue || $peut_reordonner;
 
 $peut_ajouter = function_exists('utilisateur_peut_ajouter_enigme')
     && utilisateur_peut_ajouter_enigme($chasse_id, $utilisateur_id);
-$peut_editer_chasse = function_exists('utilisateur_peut_modifier_post')
-    && utilisateur_peut_modifier_post($chasse_id);
 $ajout_url = '';
 $highlight_ajout = false;
 if ($peut_ajouter && !$has_incomplete) {
@@ -268,16 +266,6 @@ if ($peut_ajouter && !$has_incomplete) {
     }
 }
 
-// Organizers reach the settings through the side menu.
-$edition_chasse_url = '';
-if (
-    $peut_editer_chasse
-    && user_can($utilisateur_id, 'manage_options')
-    && function_exists('cta_shell_edition_url')
-) {
-    $edition_chasse_url = cta_shell_edition_url('chasse', (int) $chasse_id, 'parametres');
-}
-
 $joueurs_test = $est_privilegie
     && function_exists('cat_user_can_use_test_players')
     && cat_user_can_use_test_players()
@@ -285,7 +273,7 @@ $joueurs_test = $est_privilegie
     : [];
 ?>
 <div class="sommaire-bd<?php echo $avec_roue ? ' sommaire-bd--roue' : ''; ?>">
-    <?php if ($peut_ajouter || $edition_chasse_url !== '' || $joueurs_test !== []) : ?>
+    <?php if ($peut_ajouter || $joueurs_test !== []) : ?>
         <div class="sommaire-bd__outils">
             <?php if ($peut_ajouter) : ?>
                 <?php if ($has_incomplete) : ?>
@@ -319,12 +307,6 @@ $joueurs_test = $est_privilegie
                         </span>
                     <?php endif; ?>
                 <?php endif; ?>
-            <?php endif; ?>
-            <?php if ($edition_chasse_url !== '') : ?>
-                <a class="sommaire-bd__outil" href="<?php echo esc_url($edition_chasse_url); ?>">
-                    <i class="fa-solid fa-gear" aria-hidden="true"></i>
-                    <span><?php esc_html_e('Éditer la chasse', 'chassesautresor-com'); ?></span>
-                </a>
             <?php endif; ?>
             <?php if (count($joueurs_test) === 1) : ?>
                 <form class="sommaire-bd__test" method="post" action="<?php echo esc_url(home_url('/')); ?>">
