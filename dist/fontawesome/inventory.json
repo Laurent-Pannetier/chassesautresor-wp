@@ -4,6 +4,7 @@
     "solid": [
       "arrow-down",
       "arrow-left",
+      "arrow-right",
       "arrow-rotate-left",
       "arrow-rotate-right",
       "arrow-up",
@@ -14,6 +15,8 @@
       "cart-shopping",
       "chart-column",
       "check",
+      "chevron-left",
+      "chevron-right",
       "circle-check",
       "circle-info",
       "circle-plus",
@@ -72,6 +75,7 @@
   "classes": [
     "arrow-down",
     "arrow-left",
+    "arrow-right",
     "arrow-rotate-right",
     "arrow-up",
     "arrows-rotate",
@@ -81,6 +85,8 @@
     "cart-shopping",
     "chart-column",
     "check",
+    "chevron-left",
+    "chevron-right",
     "circle",
     "circle-check",
     "circle-info",

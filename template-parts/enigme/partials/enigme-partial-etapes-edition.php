@@ -17,6 +17,9 @@ if ($riddleId > 0) {
             ->hasProgressForRiddle($id)
     );
 }
+$widgetDefinitions = (new ChassesAuTresor\Core\Progress\AnswerWidgetEditorViewService())->widgets();
+$widgetLabels = array_column($widgetDefinitions, 'label', 'type');
+$widgetReadonly = $structureLocked ? 'disabled' : '';
 ?>
 <section
   class="riddle-steps-editor"
@@ -29,14 +32,13 @@ if ($riddleId > 0) {
       <h3><?= esc_html__('Étapes intermédiaires', 'chassesautresor-com'); ?></h3>
       <p class="txt-small">
         <?= esc_html__(
-            'Les étapes sont affichées dans cet ordre. Leurs pages rejoignent la BD après une bonne réponse, '
-            . 'puis débloquent la suite.',
+            'Dans l’ordre du parcours. Une bonne réponse révèle les pages de l’étape, puis ouvre la suivante.',
             'chassesautresor-com'
         ); ?>
       </p>
     </div>
     <?php if ($editable && !$structureLocked) : ?>
-      <button type="button" class="bouton-secondaire riddle-step-add">
+      <button type="button" class="bouton-cta riddle-step-add">
         <i class="fa-solid fa-plus" aria-hidden="true"></i>
         <?= esc_html__('Ajouter une étape', 'chassesautresor-com'); ?>
       </button>
@@ -59,6 +61,18 @@ if ($riddleId > 0) {
   >
     <?php foreach ($stepIds as $index => $stepId) : ?>
       <?php
+      $stepWidget = (string) (get_field('etape_reponse_widget', $stepId) ?: 'click');
+      $stepPages = count(ChassesAuTresor\Core\Content\RiddleStepGallery::idsForStep((int) $stepId));
+      $stepMeta = [
+          $widgetLabels[$stepWidget] ?? $stepWidget,
+          $stepPages > 0
+              ? sprintf(
+                  /* translators: %d: number of comic pages of the step */
+                  _n('%d page', '%d pages', $stepPages, 'chassesautresor-com'),
+                  $stepPages
+              )
+              : __('aucune page', 'chassesautresor-com'),
+      ];
       $label = html_entity_decode((string) get_the_title($stepId), ENT_QUOTES, 'UTF-8');
       $stepIssue = (new ChassesAuTresor\Core\Content\RiddleStepCompletenessService())->issueMessage(
           (int) $stepId,
@@ -79,6 +93,7 @@ if ($riddleId > 0) {
         <span class="riddle-step-card__rank"><?= esc_html((string) ($index + 1)); ?></span>
         <span class="riddle-step-card__content">
           <strong><?= esc_html($label); ?></strong>
+          <span class="riddle-step-card__meta"><?= esc_html(implode(' · ', $stepMeta)); ?></span>
           <?php if ($stepIssue !== '') : ?>
             <?php
             get_template_part(
@@ -113,53 +128,31 @@ if ($riddleId > 0) {
   <?php if ($editable) : ?>
     <form class="riddle-step-form" hidden>
       <div class="riddle-step-form__header">
-        <button type="button" class="bouton-texte riddle-step-cancel">
+        <button type="button" class="riddle-step-form__pill riddle-step-back">
           <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
           <?= esc_html__('Retour aux étapes', 'chassesautresor-com'); ?>
         </button>
-        <h3 class="riddle-step-form__heading"><?= esc_html__('Nouvelle étape', 'chassesautresor-com'); ?></h3>
-      </div>
-      <input type="hidden" name="etape_id" value="">
-      <div class="riddle-step-form__field">
-        <label for="riddle-step-title"><?= esc_html__('Nom interne de l’étape', 'chassesautresor-com'); ?></label>
-        <input id="riddle-step-title" name="titre" type="text" maxlength="120" required>
-        <p class="txt-small"><?= esc_html__('Ce nom n’est jamais affiché aux joueurs.', 'chassesautresor-com'); ?></p>
-      </div>
-      <div class="riddle-step-form__field">
-        <label id="riddle-step-content-label" for="riddle-step-content">
-          <?= esc_html__('Texte de l’étape', 'chassesautresor-com'); ?>
-        </label>
-        <div
-          class="riddle-step-form__content-editor"
-          contenteditable="true"
-          role="textbox"
-          aria-labelledby="riddle-step-content-label"
-          aria-multiline="true"
-        ></div>
-        <textarea id="riddle-step-content" name="contenu" hidden></textarea>
-      </div>
-      <div class="riddle-step-form__field">
-        <label><?= esc_html__('Pages révélées après la bonne réponse', 'chassesautresor-com'); ?></label>
-        <div class="riddle-step-form__image-preview"></div>
-        <div class="riddle-step-form__image-actions">
-          <button type="button" class="bouton-secondaire riddle-step-image-select">
-            <?= esc_html__('Ajouter des pages', 'chassesautresor-com'); ?>
+        <h3 class="riddle-step-form__heading" tabindex="-1"><?= esc_html__('Nouvelle étape', 'chassesautresor-com'); ?></h3>
+        <div class="riddle-step-form__nav">
+          <button type="button" class="riddle-step-form__pill riddle-step-previous">
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            <?= esc_html__('Précédente', 'chassesautresor-com'); ?>
+          </button>
+          <button type="button" class="riddle-step-form__pill riddle-step-next">
+            <?= esc_html__('Suivante', 'chassesautresor-com'); ?>
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
           </button>
         </div>
-        <p class="txt-small">
-          <?= esc_html__(
-              'Ces images prolongent la première bande, sans joint. Largeur 1380 px, hauteur libre. '
-              . 'La vue descend à la première, puis la lecture continue en défilement. '
-              . 'Un texte ou une page est obligatoire pour Simple clic et Réponse texte.',
-              'chassesautresor-com'
-          ); ?>
-        </p>
       </div>
-      <?php
-      $widgetDefinitions = (new ChassesAuTresor\Core\Progress\AnswerWidgetEditorViewService())->widgets();
-      $widgetReadonly = $structureLocked ? 'disabled' : '';
-      ?>
-      <fieldset class="riddle-step-form__field" data-widget-readonly="<?= $structureLocked ? '1' : '0'; ?>">
+      <input type="hidden" name="etape_id" value="">
+      <div class="riddle-step-form__block riddle-step-form__row">
+        <label for="riddle-step-title"><?= esc_html__('Nom interne', 'chassesautresor-com'); ?></label>
+        <div class="riddle-step-form__control">
+          <input id="riddle-step-title" name="titre" type="text" maxlength="120" required>
+          <p class="txt-small"><?= esc_html__('Ce nom n’est jamais affiché aux joueurs.', 'chassesautresor-com'); ?></p>
+        </div>
+      </div>
+      <fieldset class="riddle-step-form__block riddle-step-form__answer" data-widget-readonly="<?= $structureLocked ? '1' : '0'; ?>">
         <legend>
           <?= esc_html__('Réponse de l’étape', 'chassesautresor-com'); ?>
           <?php
@@ -183,7 +176,9 @@ if ($riddleId > 0) {
             ); ?>
           </p>
         <?php endif; ?>
+        <div class="riddle-step-form__row">
         <label for="riddle-step-widget"><?= esc_html__('Mode de réponse', 'chassesautresor-com'); ?></label>
+        <div class="riddle-step-form__control">
         <select id="riddle-step-widget" name="widget" <?= esc_attr($widgetReadonly); ?>>
           <?php foreach ($widgetDefinitions as $widgetDefinition) : ?>
             <option value="<?= esc_attr($widgetDefinition['type']); ?>">
@@ -191,6 +186,8 @@ if ($riddleId > 0) {
             </option>
           <?php endforeach; ?>
         </select>
+        </div>
+        </div>
         <?php foreach ($widgetDefinitions as $widgetIndex => $widgetDefinition) : ?>
           <div
             class="riddle-step-widget-config"
@@ -199,8 +196,10 @@ if ($riddleId > 0) {
           >
             <?php foreach ($widgetDefinition['fields'] as $field) : ?>
               <?php $fieldId = 'riddle-step-' . str_replace('_', '-', $field['name']); ?>
+              <div class="riddle-step-form__row">
               <?php if ($field['control'] === 'checkbox') : ?>
-                <label>
+                <div class="riddle-step-form__control">
+                <label class="riddle-step-form__check">
                   <input
                     type="checkbox"
                     name="<?= esc_attr($field['name']); ?>"
@@ -212,6 +211,7 @@ if ($riddleId > 0) {
                 </label>
               <?php else : ?>
                 <label for="<?= esc_attr($fieldId); ?>"><?= esc_html($field['label']); ?></label>
+                <div class="riddle-step-form__control">
                 <?php if ($field['control'] === 'textarea') : ?>
                   <textarea
                     id="<?= esc_attr($fieldId); ?>"
@@ -233,14 +233,55 @@ if ($riddleId > 0) {
               <?php if (!empty($field['help'])) : ?>
                 <p class="txt-small"><?= esc_html($field['help']); ?></p>
               <?php endif; ?>
+                </div>
+              </div>
             <?php endforeach; ?>
           </div>
         <?php endforeach; ?>
       </fieldset>
+      <div class="riddle-step-form__block">
+        <h4><?= esc_html__('Pages révélées après la bonne réponse', 'chassesautresor-com'); ?></h4>
+        <p class="txt-small">
+          <?= esc_html__(
+              'Elles prolongent la BD, sans joint. Largeur 1380 px, hauteur libre.',
+              'chassesautresor-com'
+          ); ?>
+        </p>
+        <div class="riddle-step-form__pages">
+          <div class="riddle-step-form__image-preview"></div>
+          <button type="button" class="riddle-step-image-select">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            <?= esc_html__('Ajouter des pages', 'chassesautresor-com'); ?>
+          </button>
+        </div>
+      </div>
+      <details class="riddle-step-form__block riddle-step-form__text edition-optional">
+        <summary class="edition-optional__summary">
+          <span class="edition-optional__title" id="riddle-step-content-label">
+            <?= esc_html__('Texte de l’étape', 'chassesautresor-com'); ?>
+          </span>
+          <span class="edition-optional__hint"><?= esc_html__('optionnel', 'chassesautresor-com'); ?></span>
+        </summary>
+        <p class="txt-small">
+          <?= esc_html__(
+              'Affiché avec la question. Un texte ou une page est obligatoire pour Simple clic et Réponse texte.',
+              'chassesautresor-com'
+          ); ?>
+        </p>
+        <div
+          class="riddle-step-form__content-editor"
+          contenteditable="true"
+          role="textbox"
+          aria-labelledby="riddle-step-content-label"
+          aria-multiline="true"
+        ></div>
+        <textarea id="riddle-step-content" name="contenu" hidden></textarea>
+      </details>
       <p class="riddle-step-form__feedback" role="alert" aria-live="assertive"></p>
       <div class="riddle-step-form__actions">
-        <button type="button" class="bouton-secondaire riddle-step-cancel">
-          <?= esc_html__('Annuler', 'chassesautresor-com'); ?>
+        <button type="button" class="riddle-step-form__pill riddle-step-back">
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+          <?= esc_html__('Retour aux étapes', 'chassesautresor-com'); ?>
         </button>
         <button type="submit" class="bouton-principal">
           <?= esc_html__('Enregistrer l’étape', 'chassesautresor-com'); ?>

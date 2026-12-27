@@ -81,6 +81,13 @@ function enqueue_script_enigme_edit()
       'newTitle' => __('Nouvelle étape', 'chassesautresor-com'),
       'editTitle' => __('Modifier l’étape', 'chassesautresor-com'),
       'imageTitle' => __('Ajouter des pages à l’étape', 'chassesautresor-com'),
+      /* translators: 1: rank of the step, 2: number of steps */
+      'stepOf' => __('Étape %1$d sur %2$d', 'chassesautresor-com'),
+      'optional' => __('optionnel', 'chassesautresor-com'),
+      'noPage' => __('aucune page', 'chassesautresor-com'),
+      'onePage' => __('1 page', 'chassesautresor-com'),
+      /* translators: %d: number of comic pages of the step */
+      'manyPages' => __('%d pages', 'chassesautresor-com'),
       'moveUp' => __('Monter', 'chassesautresor-com'),
       'moveDown' => __('Descendre', 'chassesautresor-com'),
       'removePage' => __('Retirer', 'chassesautresor-com'),

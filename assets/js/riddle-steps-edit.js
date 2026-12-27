@@ -11,6 +11,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const contentInput = form?.querySelector('[name="contenu"]');
   const contentEditor = form?.querySelector('.riddle-step-form__content-editor');
   const imagePreview = editor.querySelector('.riddle-step-form__image-preview');
+  const textFold = form?.querySelector('.riddle-step-form__text');
+  const textHint = textFold?.querySelector('.edition-optional__hint');
   const structureLocked = editor.dataset.structureLocked === '1';
   let dragged = null;
   let savedScroll = 0;
@@ -45,6 +47,24 @@ document.addEventListener('DOMContentLoaded', () => {
     form.querySelectorAll('.riddle-step-widget-config').forEach(config => {
       config.hidden = config.dataset.widget !== widget;
     });
+  };
+
+  const plainContent = () => contentEditor.textContent.replace(/\s+/g, ' ').trim();
+
+  // Hardly any step has a text: it stays folded, but never hides an existing one.
+  const refreshTextHint = () => {
+    if (!textHint) return;
+    const text = plainContent();
+    textHint.textContent = text === ''
+      ? (RiddleStepsEdit.texts.optional || '')
+      : text.slice(0, 60) + (text.length > 60 ? '…' : '');
+  };
+
+  const refreshTextFold = () => {
+    refreshTextHint();
+    if (textFold) {
+      textFold.open = plainContent() !== '' || contentEditor.querySelector('img, iframe, video, audio') !== null;
+    }
   };
 
   const request = async (action, values = {}) => {
@@ -101,6 +121,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const renderImages = (silent = false) => {
     if (!imagePreview) return;
     imagePreview.replaceChildren();
+    const pageButton = (name, label, icon, rank) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `riddle-step-image-${name}`;
+      button.title = label;
+      button.setAttribute('aria-label', `${label} (${rank})`);
+      button.innerHTML = `<i class="fa-solid ${icon}" aria-hidden="true"></i>`;
+      return button;
+    };
     const moveUp = RiddleStepsEdit.texts.moveUp || 'Monter';
     const moveDown = RiddleStepsEdit.texts.moveDown || 'Descendre';
     const removePage = RiddleStepsEdit.texts.removePage || 'Retirer';
@@ -121,25 +150,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const actions = document.createElement('div');
       actions.className = 'riddle-step-form__image-item-actions';
 
-      const up = document.createElement('button');
-      up.type = 'button';
-      up.className = 'bouton-texte riddle-step-image-up';
-      up.textContent = moveUp;
+      const up = pageButton('up', moveUp, 'fa-arrow-left', index + 1);
       up.hidden = index === 0;
       actions.append(up);
 
-      const down = document.createElement('button');
-      down.type = 'button';
-      down.className = 'bouton-texte riddle-step-image-down';
-      down.textContent = moveDown;
+      const down = pageButton('down', moveDown, 'fa-arrow-right', index + 1);
       down.hidden = index === stepImages.length - 1;
       actions.append(down);
 
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.className = 'bouton-texte riddle-step-image-remove';
-      remove.textContent = removePage;
-      actions.append(remove);
+      actions.append(pageButton('remove', removePage, 'fa-xmark', index + 1));
 
       const input = document.createElement('input');
       input.type = 'hidden';
@@ -177,6 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
     contentEditor.innerHTML = values.contenu || '';
     contentInput.value = contentEditor.innerHTML;
     setImages(stepImageBaseline, true);
+    refreshTextFold();
     updateWidgetConfig();
   };
 
@@ -218,15 +238,40 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const neighbourId = offset => {
+    const ids = [...list.querySelectorAll('.riddle-step-card')].map(card => card.dataset.stepId);
+    const index = ids.indexOf(form.querySelector('[name="etape_id"]').value);
+    return index < 0 ? '' : ids[index + offset] || '';
+  };
+
+  const refreshHeader = stepId => {
+    const ids = [...list.querySelectorAll('.riddle-step-card')].map(card => card.dataset.stepId);
+    const rank = ids.indexOf(String(stepId)) + 1;
+    const pattern = RiddleStepsEdit.texts.stepOf;
+    if (rank > 0) {
+      heading.textContent = pattern
+        ? pattern.replace('%1$d', rank).replace('%2$d', ids.length)
+        : RiddleStepsEdit.texts.editTitle;
+    } else {
+      heading.textContent = RiddleStepsEdit.texts.newTitle;
+    }
+    [['.riddle-step-previous', -1], ['.riddle-step-next', 1]].forEach(([selector, offset]) => {
+      const button = form.querySelector(selector);
+      if (!button) return;
+      button.hidden = ids.length < 2 || rank === 0;
+      button.disabled = neighbourId(offset) === '';
+    });
+  };
+
   const openForm = async stepId => {
-    savedScroll = window.scrollY;
+    if (form.hidden) savedScroll = window.scrollY;
     form.reset();
     contentEditor.innerHTML = '';
     formFeedback.textContent = '';
     setImages([], true);
     updateWidgetConfig();
     form.querySelector('[name="etape_id"]').value = stepId || '';
-    heading.textContent = stepId ? RiddleStepsEdit.texts.editTitle : RiddleStepsEdit.texts.newTitle;
+    refreshHeader(stepId);
     const card = stepId ? list.querySelector(`[data-step-id="${stepId}"]`) : null;
     const storedIssue = card?.querySelector('.answer-gap-marker')?.dataset.message || '';
     if (stepId) {
@@ -264,18 +309,23 @@ document.addEventListener('DOMContentLoaded', () => {
           updateWidgetConfig();
         }
       } catch (error) {
+        closeForm();
         feedback.textContent = error.message;
         return;
       }
     }
+    refreshTextFold();
     overview.hidden = true;
     form.hidden = false;
     showLegendIssue(storedIssue);
     captureStepBaseline();
-    form.querySelector('[name="titre"]').focus();
+    editor.closest('.edition-panel')?.scrollIntoView?.({ block: 'start' });
+    if (stepId) heading.focus({ preventScroll: true });
+    else form.querySelector('[name="titre"]').focus({ preventScroll: true });
   };
 
   const closeForm = () => {
+    if (form.hidden) return;
     form.hidden = true;
     overview.hidden = false;
     window.scrollTo({ top: savedScroll });
@@ -284,6 +334,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const renumber = () => [...list.children].forEach((item, index) => {
     item.querySelector('.riddle-step-card__rank').textContent = index + 1;
   });
+
+  // What the list says about a step: how it is answered, how many pages it reveals.
+  const stepMeta = () => {
+    const texts = RiddleStepsEdit.texts;
+    const mode = form.querySelector('[name="widget"]')?.selectedOptions?.[0]?.textContent.trim() || '';
+    const count = stepImages.length;
+    let pages = texts.noPage || '';
+    if (count === 1) pages = texts.onePage || '';
+    if (count > 1) pages = (texts.manyPages || '').replace('%d', count);
+    return [mode, pages].filter(Boolean).join(' · ');
+  };
 
   const updateCard = step => {
     let card = list.querySelector(`[data-step-id="${step.step_id}"]`);
@@ -295,7 +356,8 @@ document.addEventListener('DOMContentLoaded', () => {
       card.innerHTML = '<span class="riddle-step-card__handle" aria-hidden="true">' +
         '<i class="fa-solid fa-grip-vertical"></i></span>' +
         '<span class="riddle-step-card__rank"></span>' +
-        '<span class="riddle-step-card__content"><strong></strong></span>' +
+        '<span class="riddle-step-card__content"><strong></strong>' +
+        '<span class="riddle-step-card__meta"></span></span>' +
         '<span class="riddle-step-card__actions"><button type="button" ' +
         'class="bouton-tertiaire riddle-step-edit"></button><button type="button" ' +
         'class="bouton-texte secondaire riddle-step-delete"></button></span>';
@@ -304,6 +366,8 @@ document.addEventListener('DOMContentLoaded', () => {
       list.append(card);
     }
     card.querySelector('.riddle-step-card__content strong').textContent = step.title;
+    const meta = card.querySelector('.riddle-step-card__meta');
+    if (meta) meta.textContent = stepMeta();
     card.classList.remove('is-incomplete');
     card.querySelector('.answer-gap-marker')?.remove();
     renumber();
@@ -314,17 +378,23 @@ document.addEventListener('DOMContentLoaded', () => {
     openForm(0);
   });
   form?.querySelector('[name="widget"]')?.addEventListener('change', updateWidgetConfig);
-  editor.querySelectorAll('.riddle-step-cancel').forEach(button => button.addEventListener('click', () => {
-    if (shellMode && window.ctaShellEditionSave?.hasExtra('etape')) {
-      window.ctaShellEditionSave.restoreExtra('etape');
-    }
-    closeForm();
+  contentEditor?.addEventListener('input', refreshTextHint);
+  editor.querySelectorAll('.riddle-step-back').forEach(button => button.addEventListener('click', () => {
+    if (abandonStepDraft()) closeForm();
   }));
+  [['.riddle-step-previous', -1], ['.riddle-step-next', 1]].forEach(([selector, offset]) => {
+    form?.querySelector(selector)?.addEventListener('click', () => {
+      const target = neighbourId(offset);
+      if (target && abandonStepDraft()) openForm(target);
+    });
+  });
 
   list?.addEventListener('click', async event => {
     const card = event.target.closest('.riddle-step-card');
     if (!card) return;
-    if (event.target.closest('.riddle-step-edit')) {
+    // The whole line opens the step, except its own buttons and its handle.
+    const elsewhere = !event.target.closest('button, a, .riddle-step-card__handle, .answer-gap-marker');
+    if (event.target.closest('.riddle-step-edit') || (form && elsewhere)) {
       if (!abandonStepDraft()) return;
       openForm(card.dataset.stepId);
       return;

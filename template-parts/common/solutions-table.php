@@ -27,10 +27,10 @@ if (empty($solutions)) {
 <table class="stats-table solutions-table">
     <thead>
         <tr>
-            <th><?= esc_html__('Date', 'chassesautresor-com'); ?></th>
-            <th><?= esc_html__('Solution', 'chassesautresor-com'); ?></th>
-            <th><?= esc_html__('Disponibilité', 'chassesautresor-com'); ?></th>
-            <th><?= esc_html__('Solution pour', 'chassesautresor-com'); ?></th>
+            <th class="solution-title"><?= esc_html__('Solution', 'chassesautresor-com'); ?></th>
+            <th class="solution-target"><?= esc_html__('Solution pour', 'chassesautresor-com'); ?></th>
+            <th class="solution-state"><?= esc_html__('Disponibilité', 'chassesautresor-com'); ?></th>
+            <th class="solution-date"><?= esc_html__('Date', 'chassesautresor-com'); ?></th>
             <th class="solution-actions"><?= esc_html__('Action', 'chassesautresor-com'); ?></th>
         </tr>
     </thead>
@@ -111,22 +111,20 @@ if (empty($solutions)) {
             $edit_title = $linked_id ? $linked_title : get_the_title($objet_id);
         ?>
         <tr>
-            <td>
-                <div><?= esc_html($date_value); ?></div>
-                <div><?= esc_html(sprintf(__('à %s', 'chassesautresor-com'), $time_value)); ?></div>
-            </td>
-            <td>
+            <td class="solution-title">
                 <a href="<?= esc_url($target_url); ?>"><?= esc_html($solution_title); ?></a>
-                <div>
-                    <?php if ($fichier_url) : ?>
-                        <span class="etiquette"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> <?= esc_html__('PDF', 'chassesautresor-com'); ?></span>
-                    <?php endif; ?>
-                    <?php if ($explication !== '') : ?>
-                        <span class="etiquette"><?= esc_html__('Texte', 'chassesautresor-com'); ?></span>
-                    <?php endif; ?>
-                </div>
+                <?php if ($fichier_url) : ?>
+                    <span class="etiquette"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> <?= esc_html__('PDF', 'chassesautresor-com'); ?></span>
+                <?php endif; ?>
+                <?php if ($explication !== '') : ?>
+                    <span class="etiquette"><?= esc_html__('Texte', 'chassesautresor-com'); ?></span>
+                <?php endif; ?>
             </td>
-            <td>
+            <td class="solution-target">
+                <span class="etiquette"><?= esc_html($cible_label); ?></span>
+                <?= $linked_html; ?>
+            </td>
+            <td class="solution-state">
                 <div>
                     <span class="etiquette <?= esc_attr($etat_class); ?>"><?= esc_html($etat_label); ?></span>
                 </div>
@@ -136,9 +134,8 @@ if (empty($solutions)) {
                     <div class="txt-small"><?= esc_html($date_label); ?></div>
                 <?php endif; ?>
             </td>
-            <td>
-                <div><span class="etiquette"><?= esc_html($cible_label); ?></span></div>
-                <div><?= $linked_html; ?></div>
+            <td class="solution-date" title="<?= esc_attr($date_value . ' ' . sprintf(__('à %s', 'chassesautresor-com'), $time_value)); ?>">
+                <?= esc_html($date_value); ?>
             </td>
             <td class="solution-actions">
                 <div class="solution-action-buttons">
@@ -155,14 +152,16 @@ if (empty($solutions)) {
                         data-solution-disponibilite="<?= esc_attr($dispo); ?>"
                         data-solution-delai="<?= esc_attr($delai); ?>"
                         data-solution-heure="<?= esc_attr($heure); ?>"
-                        title="<?= esc_attr__('Éditer', 'chassesautresor-com'); ?>">
+                        title="<?= esc_attr__('Éditer', 'chassesautresor-com'); ?>"
+                        aria-label="<?= esc_attr(sprintf(__('Éditer %s', 'chassesautresor-com'), $solution_title)); ?>">
                         <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
                     </button>
                     <button type="button"
                         class="badge-action delete"
                         data-solution-id="<?= esc_attr($solution->ID); ?>"
                         data-confirm="<?= esc_attr__('Supprimer cette solution ?', 'chassesautresor-com'); ?>"
-                        title="<?= esc_attr__('Supprimer', 'chassesautresor-com'); ?>">
+                        title="<?= esc_attr__('Supprimer', 'chassesautresor-com'); ?>"
+                        aria-label="<?= esc_attr(sprintf(__('Supprimer %s', 'chassesautresor-com'), $solution_title)); ?>">
                         <i class="fa-solid fa-trash" aria-hidden="true"></i>
                     </button>
                 </div>

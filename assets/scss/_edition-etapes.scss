@@ -1,0 +1,423 @@
+/* Steps of a riddle: the list, then one step alone on the screen. */
+
+body.shell-edition .edition-panel {
+  scroll-margin-top: calc(var(--shell-topbar-height) + 0.75rem);
+}
+
+/* ---- List: the whole line opens the step. ---- */
+body.shell-edition .riddle-steps-editor__overview {
+  .riddle-steps-editor__header {
+    margin-bottom: 0.75rem;
+
+    p {
+      margin: 0;
+      color: var(--shell-muted);
+    }
+  }
+
+  .riddle-steps-editor__lock-notice {
+    margin-bottom: 0.75rem;
+    padding: 0.55rem 0.85rem;
+    border-radius: 0.75rem;
+    font-size: 0.92rem;
+  }
+
+  .riddle-step-card {
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.75rem;
+
+    &:has(.riddle-step-edit) {
+      cursor: pointer;
+    }
+
+    &:has(.riddle-step-edit):hover {
+      border-color: var(--shell-accent);
+    }
+  }
+
+  .riddle-step-card__meta {
+    color: var(--shell-muted);
+    font-size: 0.85rem;
+  }
+
+  .riddle-step-card__actions {
+    flex-wrap: nowrap;
+  }
+
+  .riddle-step-add {
+    align-self: flex-start;
+    min-height: 2.75rem;
+    padding: 0.35rem 1.1rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .riddle-step-delete {
+    color: var(--shell-muted);
+  }
+
+  .riddle-steps-editor__list:not(:empty, :has(li))::after {
+    content: attr(data-empty);
+    color: var(--shell-muted);
+  }
+
+  .riddle-steps-editor__feedback:empty {
+    display: none;
+  }
+}
+
+/* ---- One step open: the settings of the riddle step aside. ---- */
+body.shell-edition .edition-panel:has(.riddle-step-form:not([hidden])) {
+  .edition-tab-content.active :is(.resume-blocs-grid, .edition-lock-notice) {
+    display: none;
+  }
+
+  .riddle-steps-editor {
+    margin-top: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+}
+
+body.shell-edition .riddle-step-form {
+  gap: 1rem;
+
+  .riddle-step-form__header {
+    flex-flow: row wrap;
+    gap: 0.6rem 1rem;
+    align-items: center;
+  }
+
+  .riddle-step-form__heading {
+    margin: 0;
+    color: var(--shell-text);
+    font-family: var(--font-main);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  .riddle-step-form__nav {
+    display: flex;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+
+  .riddle-step-form__pill,
+  .riddle-step-image-select {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.35rem 1.1rem;
+    border: 1px solid var(--shell-border);
+    border-radius: 999px;
+    background: var(--shell-surface);
+    color: var(--shell-text);
+    font-family: var(--font-main);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+
+    &[hidden] {
+      display: none;
+    }
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--shell-accent);
+      background: var(--shell-accent-soft);
+    }
+
+    &:disabled {
+      border-color: var(--shell-border);
+      background: none;
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+
+  .riddle-step-form__header .riddle-step-back {
+    border-color: var(--shell-accent);
+  }
+
+  .riddle-step-form__actions {
+    justify-content: space-between;
+  }
+
+  .riddle-step-form__feedback:empty {
+    display: none;
+  }
+}
+
+/* ---- Cards of the step. ---- */
+body.shell-edition .riddle-step-form__block {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--shell-border);
+  border-radius: 1.15rem;
+  background: var(--shell-surface);
+
+  > h4,
+  > legend {
+    margin: 0 0 0.35rem;
+    padding: 0;
+    color: var(--shell-text);
+    font-family: var(--font-main);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* A floated legend sits inside its card, like the other titles. */
+  > legend {
+    float: left;
+    width: 100%;
+
+    + * {
+      clear: both;
+    }
+  }
+
+  .txt-small {
+    margin: 0;
+    color: var(--shell-muted);
+    font-size: 0.85rem;
+  }
+
+  :is(input[type='text'], select, textarea) {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+  }
+
+  /* As tall as its text; browsers that cannot do it keep the rows of the field. */
+  textarea {
+    field-sizing: content;
+    min-height: 4.75rem;
+  }
+
+  :is(input, select, textarea):disabled {
+    opacity: 0.75;
+    cursor: not-allowed;
+  }
+}
+
+body.shell-edition .riddle-step-form__row {
+  display: grid;
+  gap: 0.35rem 1rem;
+  align-items: start;
+
+  > label {
+    color: var(--shell-text);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .riddle-step-form__control {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  .riddle-step-form__check {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--shell-text);
+    font-size: 0.95rem;
+  }
+}
+
+body.shell-edition .riddle-step-form__answer {
+  > .riddle-step-form__row,
+  .riddle-step-form__row + .riddle-step-form__row {
+    margin-top: 0.75rem;
+  }
+
+  .riddle-step-widget-config {
+    display: block;
+    margin-top: 0.75rem;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+}
+
+@media (--bp-tablet) {
+  body.shell-edition .riddle-step-form__row {
+    grid-template-columns: minmax(10rem, 30%) minmax(0, 1fr);
+
+    > label {
+      padding-top: 0.6rem;
+    }
+
+    > .riddle-step-form__control:only-child {
+      grid-column: 2;
+    }
+  }
+}
+
+/* ---- Pages: thumbnails in reading order. ---- */
+body.shell-edition .riddle-step-form__pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+
+  .riddle-step-form__image-preview {
+    display: contents;
+  }
+
+  .riddle-step-form__image-item {
+    position: relative;
+    display: block;
+    width: 8.5rem;
+    overflow: hidden;
+    border: 1px solid var(--shell-border);
+    border-radius: 0.75rem;
+    background: var(--shell-bg);
+
+    img {
+      display: block;
+      width: 100%;
+      height: 9rem;
+      border-radius: 0;
+      object-fit: cover;
+      object-position: top;
+    }
+  }
+
+  .riddle-step-form__image-rank {
+    position: absolute;
+    top: 0.4rem;
+    left: 0.4rem;
+    display: grid;
+    width: 1.75rem;
+    height: 1.75rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--shell-surface);
+    color: var(--shell-text);
+    font-size: 0.85rem;
+  }
+
+  .riddle-step-form__image-item-actions {
+    display: flex;
+    gap: 0;
+
+    button {
+      display: grid;
+      flex: 1 1 0;
+      min-width: 0;
+      height: 2.75rem;
+      padding: 0;
+      place-items: center;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      color: var(--shell-muted);
+      cursor: pointer;
+
+      &[hidden] {
+        display: none;
+      }
+
+      &:hover,
+      &:focus-visible {
+        background: var(--shell-accent-soft);
+        color: var(--shell-text);
+      }
+    }
+
+    .riddle-step-image-remove:is(:hover, :focus-visible) {
+      background: var(--shell-danger-button-bg);
+      color: var(--shell-danger-button-text);
+    }
+  }
+
+  .riddle-step-image-select {
+    flex-direction: column;
+    width: 8.5rem;
+    min-height: 11.75rem;
+    border-style: dashed;
+    border-radius: 0.75rem;
+  }
+
+  .riddle-step-form__image-preview:empty + .riddle-step-image-select {
+    flex-direction: row;
+    width: auto;
+    min-height: 2.75rem;
+    border-radius: 999px;
+  }
+}
+
+/* ---- Text: folded while it is empty. ---- */
+body.shell-edition .riddle-step-form__text {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+
+  .edition-optional__title {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .edition-optional__hint {
+    overflow: hidden;
+    min-width: 0;
+    font-size: 0.85rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .riddle-step-form__content-editor {
+    box-sizing: border-box;
+    min-height: 6rem;
+    margin: 0.6rem 0;
+  }
+}
+
+@media not all and (--bp-mobile) {
+  /* Two buttons do not fit beside the name: they go under it. */
+  body.shell-edition .riddle-steps-editor__overview .riddle-step-card:has(.riddle-step-delete) {
+    flex-wrap: wrap;
+
+    .riddle-step-card__content {
+      flex-basis: 50%;
+    }
+
+    .riddle-step-card__actions {
+      flex: 1 0 100%;
+      justify-content: flex-end;
+    }
+  }
+
+  body.shell-edition .riddle-step-form .riddle-step-form__nav {
+    flex: 1 0 100%;
+
+    button {
+      flex: 1 1 0;
+    }
+  }
+
+  body.shell-edition .riddle-step-form__pages .riddle-step-form__image-item,
+  body.shell-edition .riddle-step-form__pages .riddle-step-form__image-preview:not(:empty) + .riddle-step-image-select {
+    width: calc(50% - 0.375rem);
+  }
+}

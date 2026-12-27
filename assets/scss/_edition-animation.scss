@@ -1,0 +1,331 @@
+/* Hints and solutions of a hunt or a riddle: one line each, quiet buttons. */
+
+body.shell-edition .edition-animation {
+  gap: 1rem;
+
+  .edition-animation-section.edition-animation-table {
+    margin-top: 0;
+    padding: 0.85rem 1.15rem;
+    border-radius: 1.15rem;
+    box-shadow: none;
+  }
+
+  .edition-animation-section__header {
+    margin-bottom: 0.5rem;
+    padding: 0;
+
+    h3 {
+      padding: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+  }
+
+  .edition-animation-add > .bouton-cta {
+    padding: 0.35rem 1.1rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+  }
+
+  .edition-animation-table .liste-indices > p,
+  .edition-animation-table .liste-solutions > p {
+    padding: 0.25rem 0;
+  }
+
+  .edition-animation-table .indice-order-status:empty {
+    display: none;
+  }
+}
+
+/* ---- A line. ---- */
+body.shell-edition .edition-animation :is(.indices-table, .solutions-table) {
+  margin: 0;
+
+  :is(th, td) {
+    padding: 0.3rem 0.5rem;
+    vertical-align: middle;
+  }
+
+  :is(th, td):first-child {
+    padding-left: 0;
+  }
+
+  :is(th, td):last-child {
+    padding-right: 0;
+  }
+
+  tbody tr:last-child > td {
+    border-bottom: 0;
+  }
+
+  .indice-group-row > th {
+    padding: 0.9rem 0 0.3rem;
+    background: none;
+    color: var(--shell-muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .indice-step,
+  td:is(.indice-date, .solution-date) {
+    color: var(--shell-muted);
+    font-size: 0.85rem;
+    font-weight: 400;
+  }
+
+  .solution-target a {
+    font-size: inherit;
+  }
+
+  .etiquette {
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+  }
+}
+
+/* ---- Text of a hint: a short extract, the rest on demand. ---- */
+body.shell-edition .edition-animation .indices-table .proposition-cell {
+  .proposition-content {
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  .proposition-excerpt {
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .proposition-full {
+    white-space: pre-line;
+  }
+
+  .toggle-proposition {
+    flex: 0 0 auto;
+    border: 0;
+    color: var(--shell-muted);
+
+    &:hover,
+    &:focus-visible {
+      color: var(--shell-text);
+    }
+  }
+}
+
+/* ---- Buttons. ---- */
+body.shell-edition .edition-animation :is(.indice-action-buttons, .solution-action-buttons) {
+  gap: 0.15rem;
+  justify-content: flex-end;
+
+  button,
+  .badge-action:is(.edit, .delete) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: none;
+    color: var(--shell-muted);
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--shell-accent);
+      background: var(--shell-accent-soft);
+      color: var(--shell-text);
+    }
+
+    &:disabled {
+      border-color: transparent;
+      background: none;
+      opacity: 0.3;
+    }
+  }
+
+  .badge-action.edit {
+    color: var(--shell-text);
+  }
+
+  .badge-action.delete:is(:hover, :focus-visible) {
+    border-color: var(--shell-danger-button-bg);
+    background: var(--shell-danger-button-bg);
+    color: var(--shell-danger-button-text);
+  }
+}
+
+/* ---- Computer: a real table, aligned columns. ---- */
+@media (--bp-desktop) {
+  body.shell-edition .edition-animation :is(.indices-table, .solutions-table) {
+    .indice-title {
+      width: 22%;
+    }
+
+    .indice-text {
+      width: auto;
+    }
+
+    .indice-state {
+      width: 7rem;
+    }
+
+    .solution-title {
+      width: auto;
+    }
+
+    .solution-target {
+      width: 28%;
+    }
+
+    .solution-state {
+      width: 11rem;
+    }
+
+    :is(.indice-date, .solution-date) {
+      width: 5rem;
+    }
+
+    td:is(.indice-date, .solution-date) {
+      white-space: nowrap;
+    }
+
+    .indice-actions {
+      width: 12rem;
+      min-width: 0;
+      text-align: right;
+    }
+
+    .solution-actions {
+      width: 6rem;
+      text-align: right;
+    }
+
+    :is(.indice-action-buttons, .solution-action-buttons) button,
+    .toggle-proposition {
+      width: 2.25rem;
+      min-width: 2.25rem;
+      height: 2.25rem;
+      min-height: 2.25rem;
+    }
+  }
+}
+
+/* ---- Phone and tablet: name and state, then the text, then date and buttons. ---- */
+@media not all and (--bp-desktop) {
+  body.shell-edition .edition-animation :is(.indices-table, .solutions-table) {
+    &,
+    tbody {
+      display: block;
+      width: 100%;
+    }
+
+    thead {
+      display: none;
+    }
+
+    tr.indice-group-row,
+    tr.indice-group-row > th {
+      display: block;
+      width: 100%;
+    }
+
+    tbody tr:not(.indice-group-row) {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 0.15rem 0.75rem;
+      align-items: center;
+      margin: 0;
+      padding: 0.5rem 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      border-bottom: 1px solid var(--shell-border);
+    }
+
+    tbody tr:last-child {
+      border-bottom: 0;
+    }
+
+    td {
+      display: block;
+      width: auto;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    td:is(.proposition-cell, .indice-text, .solution-target) {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      width: auto;
+    }
+
+    td:is(.indice-state, .solution-state, .indice-actions, .solution-actions) {
+      justify-self: end;
+    }
+
+    /* Name and buttons each take what the state and the date leave them. */
+    td:is(.indice-title, .solution-title) {
+      grid-column: 1 / 3;
+    }
+
+    td:is(.indice-actions, .solution-actions) {
+      grid-column: 2 / -1;
+    }
+
+    /* Dragging needs a mouse: the arrows do the same with a finger. */
+    .indice-reorder-handle {
+      display: none;
+    }
+  }
+}
+
+/* ---- Reviews, links and end of the hunt: same card as the hints. ---- */
+body.shell-edition .edition-animation .edition-animation-section.progression-table-card:not(.edition-animation-table) {
+  margin: 0;
+  padding: 1rem 1.15rem;
+  border-radius: 1.15rem;
+  box-shadow: none;
+
+  > h3,
+  > div > h3 {
+    margin: 0 0 0.35rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--shell-text);
+    font-family: var(--font-main);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  :is(.edition-animation-links, .edition-animation-winner) {
+    padding: 0;
+  }
+
+  .edition-animation-links__row {
+    justify-content: space-between;
+  }
+
+  .ouvrir-panneau-liens {
+    padding: 0.35rem 1rem;
+    border: 1px solid var(--shell-border);
+    border-radius: 999px;
+    background: var(--shell-surface);
+    color: var(--shell-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--shell-accent);
+      background: var(--shell-accent-soft);
+    }
+  }
+}

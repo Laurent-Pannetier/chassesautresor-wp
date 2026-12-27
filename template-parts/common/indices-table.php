@@ -54,9 +54,10 @@ if (empty($indices)) {
 <table class="stats-table indices-table" data-order-ids="<?= esc_attr(implode(',', $order_ids)); ?>" data-count-total="<?= esc_attr((string) $count_total); ?>">
     <thead>
         <tr>
-            <th><?= esc_html__('Date', 'chassesautresor-com'); ?></th>
-            <th><?= esc_html__('Indice', 'chassesautresor-com'); ?></th>
+            <th class="indice-title"><?= esc_html__('Indice', 'chassesautresor-com'); ?></th>
             <th class="indice-text"><?= esc_html__('Texte', 'chassesautresor-com'); ?></th>
+            <th class="indice-state"><?= esc_html__('État', 'chassesautresor-com'); ?></th>
+            <th class="indice-date"><?= esc_html__('Date', 'chassesautresor-com'); ?></th>
             <th class="indice-actions"><?= esc_html__('Action', 'chassesautresor-com'); ?></th>
         </tr>
     </thead>
@@ -185,7 +186,7 @@ if (empty($indices)) {
                 if ($cible_type === 'enigme' && $enigme_id > 0) {
                     $group_title = html_entity_decode((string) get_the_title($enigme_id), ENT_QUOTES, 'UTF-8');
                 }
-                echo '<tr class="indice-group-row"><th colspan="4">' . esc_html($group_title) . '</th></tr>';
+                echo '<tr class="indice-group-row"><th colspan="5">' . esc_html($group_title) . '</th></tr>';
                 $previous_group = $order_group;
             }
             $empty_label = '';
@@ -199,22 +200,23 @@ if (empty($indices)) {
                 : '';
         ?>
         <tr data-indice-id="<?= esc_attr((string) $indice->ID); ?>" data-order-group="<?= esc_attr($order_group); ?>">
-            <td>
-                <div><?= esc_html($date_value); ?></div>
-                <div><?= esc_html(sprintf(__('à %s', 'chassesautresor-com'), $time_value)); ?></div>
-            </td>
-            <td>
-                <div><a href="<?= esc_url(get_permalink($indice)); ?>"><?= esc_html($indice_title); ?></a></div>
+            <td class="indice-title">
+                <a href="<?= esc_url(get_permalink($indice)); ?>"><?= esc_html($indice_title); ?></a>
                 <?php if ($step_label !== '') : ?>
-                    <div class="indice-step"><?= esc_html($step_label); ?></div>
+                    <span class="indice-step" title="<?= esc_attr($step_label); ?>"><?= esc_html($step_label); ?></span>
                 <?php endif; ?>
-                <div><span class="etiquette <?= esc_attr($etat_class); ?>"><?= esc_html($etat_label); ?></span></div>
             </td>
             <?php if ($empty_label !== '') : ?>
                 <td class="indice-text"><strong class="indice-empty-label"><?= esc_html($empty_label); ?></strong></td>
             <?php else : ?>
-                <?php echo cta_render_proposition_cell($contenu); ?>
+                <?php echo cta_render_proposition_cell($contenu, false, 90); ?>
             <?php endif; ?>
+            <td class="indice-state">
+                <span class="etiquette <?= esc_attr($etat_class); ?>"><?= esc_html($etat_label); ?></span>
+            </td>
+            <td class="indice-date" title="<?= esc_attr($date_value . ' ' . sprintf(__('à %s', 'chassesautresor-com'), $time_value)); ?>">
+                <?= esc_html($date_value); ?>
+            </td>
             <td class="indice-actions">
                 <div class="indice-action-buttons">
                     <button

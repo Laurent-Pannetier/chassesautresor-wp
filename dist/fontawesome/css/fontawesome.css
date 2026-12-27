@@ -557,7 +557,7 @@
   font-style: normal;
   font-weight: 900;
   font-display: block;
-  src: url("../webfonts/fa-solid-900.a193c20432be.woff2") format("woff2"); }
+  src: url("../webfonts/fa-solid-900.86c402732bd2.woff2") format("woff2"); }
 
 .fas,
 .fa-solid {
@@ -573,7 +573,7 @@
   font-family: 'Font Awesome 5 Free';
   font-display: block;
   font-weight: 900;
-  src: url("../webfonts/fa-solid-900.a193c20432be.woff2") format("woff2"); }
+  src: url("../webfonts/fa-solid-900.86c402732bd2.woff2") format("woff2"); }
 
 @font-face {
   font-family: 'Font Awesome 5 Free';
@@ -584,7 +584,7 @@
 @font-face {
   font-family: 'FontAwesome';
   font-display: block;
-  src: url("../webfonts/fa-solid-900.a193c20432be.woff2") format("woff2"); }
+  src: url("../webfonts/fa-solid-900.86c402732bd2.woff2") format("woff2"); }
 
 @font-face {
   font-family: 'FontAwesome';
@@ -644,6 +644,9 @@
 
 .fa-up-down-left-right::before {
   content: "\f0b2"; }
+
+.fa-arrow-right::before {
+  content: "\f061"; }
 
 .fa-circle::before {
   content: "\f111"; }
@@ -743,6 +746,12 @@
 
 .fa-map::before {
   content: "\f279"; }
+
+.fa-chevron-left::before {
+  content: "\f053"; }
+
+.fa-chevron-right::before {
+  content: "\f054"; }
 
 .fa-trophy::before {
   content: "\f091"; }
