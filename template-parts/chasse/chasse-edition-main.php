@@ -160,6 +160,7 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
             ?>
         </div>
     </div>
+        <div class="edition-tabs-bar">
         <div class="edition-tabs" role="tablist" aria-label="<?= esc_attr__('Onglets de la chasse', 'chassesautresor-com'); ?>">
           <button <?= cta_shell_edition_tab_button_attr('chasse', 'chasse-tab-param'); ?>>
             <?= esc_html__('Paramètres', 'chassesautresor-com'); ?>
@@ -178,6 +179,7 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
             }
             ?>
           </button>
+        </div>
         </div>
     </div>
 
@@ -870,6 +872,7 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                             'data-champ' => 'chasse_avis_joueurs',
                             'data-cpt' => 'chasse',
                             'data-post-id' => $chasse_id,
+                            'data-no-edit' => '1',
                         ],
                         'no_icon' => true,
                         'label' => function () {

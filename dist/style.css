@@ -6428,6 +6428,60 @@ body.shell-edition .edition-panel .champ-img .champ-ajout-image {
   font-weight: 600;
 }
 
+/* "Modifier": a real button, always at the right end of its row. */
+body.shell-edition .edition-panel .edition-row:not(.champ-desactive) .champ-affichage:has(> .champ-modifier),
+body.shell-edition .edition-panel .edition-row:not(.champ-desactive) .champ-texte:has(> .champ-modifier) {
+  display: flex;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  width: 100%;
+}
+body.shell-edition .edition-panel .edition-row:not(.champ-desactive) .champ-texte > .champ-texte-contenu {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+body.shell-edition .edition-panel .edition-row:not(.champ-desactive) .champ-modifier:is([data-cpt], .txt-small):not(:has(img), .ouvrir-panneau-images) {
+  display: block;
+  flex: 0 0 auto;
+  width: auto;
+  height: auto;
+  min-height: 2.75rem;
+  margin: 0 0 0 auto;
+  padding: 0.35rem 1rem;
+  border: 1px solid var(--shell-border);
+  border-radius: 999px;
+  background: var(--shell-surface);
+  color: var(--shell-text);
+  font-family: var(--font-main);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  transform: none;
+}
+body.shell-edition .edition-panel .edition-row:not(.champ-desactive) .champ-modifier:is([data-cpt], .txt-small):not(:has(img), .ouvrir-panneau-images)::first-letter {
+  text-transform: uppercase;
+}
+body.shell-edition .edition-panel .edition-row:not(.champ-desactive) .champ-modifier:is([data-cpt], .txt-small):not(:has(img), .ouvrir-panneau-images):hover, body.shell-edition .edition-panel .edition-row:not(.champ-desactive) .champ-modifier:is([data-cpt], .txt-small):not(:has(img), .ouvrir-panneau-images):focus-visible {
+  border-color: var(--shell-accent);
+  background: var(--shell-accent-soft);
+  color: var(--shell-text);
+}
+
+/* Phone: the button goes next to the label, the content keeps the full width. */
+@media not all and (min-width: 600px) {
+  body.shell-edition .edition-panel .edition-row:not(.champ-desactive):has(.champ-modifier:is([data-cpt], .txt-small):not(.ouvrir-panneau-images)) {
+    position: relative;
+  }
+  body.shell-edition .edition-panel .edition-row:not(.champ-desactive):has(.champ-modifier:is([data-cpt], .txt-small):not(.ouvrir-panneau-images)) > .edition-row-label {
+    min-height: 2.75rem;
+    padding-right: 6.5rem;
+  }
+  body.shell-edition .edition-panel .edition-row:not(.champ-desactive):has(.champ-modifier:is([data-cpt], .txt-small):not(.ouvrir-panneau-images)) .champ-modifier:is([data-cpt], .txt-small):not(:has(img), .ouvrir-panneau-images) {
+    position: absolute;
+    top: 0.5rem;
+    right: 0;
+  }
+}
 body.shell-edition .champ-mode-options .switch-slider {
   background: var(--shell-track);
 }
@@ -6735,6 +6789,7 @@ body.shell-edition [data-champ=chasse_principale_accroche] .champ-texte-editeur 
 
 body.shell-edition .edition-row.champ-img {
   align-items: flex-start;
+  padding-block: 0.6rem;
 }
 
 body.shell-edition .champ-images-editeur {
@@ -6756,6 +6811,10 @@ body.shell-edition .champ-recompense-editeur {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+}
+
+body.shell-edition .champ-recompense-editeur[hidden] {
+  display: none;
 }
 
 body.shell-edition .champ-recompense-editeur input,
@@ -7200,6 +7259,23 @@ li.ligne-email .champ-affichage {
 
 .edition-tab.active {
   border-bottom: 3px solid var(--color-primary);
+}
+
+/* The bar alone follows the scroll: the title and the hunt status stay at the top of the page. */
+body.shell-edition .edition-panel > .edition-panel-chrome {
+  display: contents;
+}
+
+body.shell-edition .edition-tabs-bar {
+  position: sticky;
+  z-index: 12;
+  top: var(--shell-topbar-height);
+  padding: 0.35rem 0;
+  background: var(--shell-surface);
+}
+
+body.shell-edition .edition-tabs-bar > .edition-tabs {
+  margin: 0;
 }
 
 body.shell-edition .edition-tabs {
@@ -8357,15 +8433,28 @@ body.shell-edition .edition-tab.active:focus-visible {
   .edition-panel > .edition-panel-chrome {
     position: static;
   }
-  body.shell-edition .edition-panel-chrome > .edition-tabs {
-    position: sticky;
-    top: var(--shell-topbar-height);
-    z-index: 12;
+  body.shell-edition .edition-tabs-bar > .edition-tabs {
     flex-wrap: nowrap;
     width: 100%;
-    max-width: 100%;
     overflow-x: auto;
-    background: var(--shell-surface, var(--color-editor-background));
+    scrollbar-width: none;
+  }
+  body.shell-edition .edition-tabs-bar > .edition-tabs .edition-tab {
+    flex: 1 0 auto;
+    padding-right: 0.35rem;
+    padding-left: 0.35rem;
+    white-space: nowrap;
+  }
+}
+/* Four tabs (riddle) on a phone: every name stays readable without scrolling. */
+@media not all and (min-width: 600px) {
+  body.shell-edition .edition-tabs-bar > .edition-tabs:has(> :nth-child(4)) {
+    gap: 0;
+  }
+  body.shell-edition .edition-tabs-bar > .edition-tabs:has(> :nth-child(4)) .edition-tab {
+    padding-right: 0.25rem;
+    padding-left: 0.25rem;
+    font-size: 0.8rem;
   }
 }
 @media (max-width: 375px) {

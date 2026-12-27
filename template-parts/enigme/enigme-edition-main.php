@@ -97,6 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
           </h1>
         </div>
       </div>
+      <div class="edition-tabs-bar">
       <div class="edition-tabs" role="tablist" aria-label="<?= esc_attr__('Onglets de l’énigme', 'chassesautresor-com'); ?>">
         <button <?= cta_shell_edition_tab_button_attr('enigme', 'enigme-tab-param'); ?>>
           <?= esc_html__('Paramètres', 'chassesautresor-com'); ?>
@@ -113,6 +114,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
         >
           <?= esc_html__('Tentatives', 'chassesautresor-com'); ?>
         </button>
+      </div>
       </div>
     </div>
 
