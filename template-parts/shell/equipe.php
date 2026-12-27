@@ -74,6 +74,7 @@ $imageUrl = static function (int $id): string {
 };
 
 $view = cat_team_service()->describe(cat_team_actor());
+$view['open'] = isset($_GET['equipe']) ? absint(wp_unslash((string) $_GET['equipe'])) : 0;
 $team = is_array($view['team'] ?? null) ? $view['team'] : null;
 $userId = (int) get_current_user_id();
 $hunts = function_exists('cta_shell_player_hunts') ? cta_shell_player_hunts($userId) : [];
@@ -178,6 +179,26 @@ $closeGuest();
             picker.removeAttribute('title');
         });
     });
+    var search = document.querySelector('[data-equipe-recherche]');
+    if (search) {
+        var plain = function (text) {
+            return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        };
+        var none = document.querySelector('[data-equipe-aucune]');
+        var rows = Array.prototype.map.call(document.querySelectorAll('.equipe-ligne'), function (row) {
+            return [row, plain(row.querySelector('.equipe-ligne__noms').textContent)];
+        });
+        search.hidden = false;
+        search.addEventListener('input', function () {
+            var wanted = plain(search.value);
+            var found = 0;
+            rows.forEach(function (row) {
+                row[0].hidden = row[1].indexOf(wanted) === -1;
+                found += row[0].hidden ? 0 : 1;
+            });
+            none.hidden = found > 0;
+        });
+    }
     document.querySelectorAll('form[data-equipe-confirm]').forEach(function (form) {
         form.addEventListener('submit', function (event) {
             var message = form.getAttribute('data-equipe-confirm') || '';

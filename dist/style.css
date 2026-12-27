@@ -23988,6 +23988,7 @@ body.admin-bar.shell-edition .app-sidebar {
 
 .equipe-grid--split,
 .equipe-hero,
+.equipe-manage,
 .equipe-performance {
   max-width: 74rem;
 }
@@ -24018,14 +24019,198 @@ body.admin-bar.shell-edition .app-sidebar {
   flex-direction: column;
   gap: 1rem;
   width: 100%;
-  max-width: 96rem;
   margin-top: 1rem;
   color: var(--shell-text);
 }
 
-.equipe-manage__settings,
-.equipe-manage .equipe-grid {
-  margin-top: 0;
+.equipe-manage [hidden] {
+  display: none;
+}
+
+/* Le titre et la roue crantée partagent une ligne ; le réglage s'ouvre dessous, sur toute la largeur. */
+.equipe-manage__head {
+  position: relative;
+  min-height: 2.75rem;
+}
+
+.equipe-manage .equipe-manage__head h2 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  line-height: 2.75rem;
+}
+
+.equipe-manage summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.equipe-manage summary::-webkit-details-marker {
+  display: none;
+}
+
+.equipe-manage summary:focus-visible {
+  outline: 2px solid var(--shell-accent);
+  outline-offset: 2px;
+}
+
+.equipe-reglage > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: -moz-max-content;
+  width: max-content;
+  min-height: 2.75rem;
+  margin-left: auto;
+  color: var(--shell-muted);
+  font-size: 0.95rem;
+}
+
+.equipe-reglage > summary:hover,
+.equipe-reglage[open] > summary {
+  color: var(--shell-text);
+}
+
+.equipe-reglage svg,
+.equipe-ligne__fleche {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.equipe-manage__settings {
+  margin-top: 0.5rem;
+}
+
+.equipe-reglage__ligne {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.equipe-reglage__ligne input[type=number] {
+  width: 5.5rem;
+}
+
+.equipe-recherche {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 24rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--shell-border);
+  border-radius: 999px;
+  background: var(--shell-surface-2);
+  color: var(--shell-text);
+}
+
+.equipe-liste {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.equipe-ligne {
+  min-width: 0;
+  border: 1px solid var(--shell-border);
+  border-radius: 1.15rem;
+  background: var(--shell-card-background);
+  scroll-margin-top: 6rem;
+}
+
+.equipe-ligne > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.7rem 1rem;
+  border-radius: 1.15rem;
+}
+
+.equipe-ligne .equipe-portrait {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.7rem;
+}
+
+.equipe-ligne .equipe-portrait--empty svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.equipe-ligne__noms {
+  flex: 1;
+  min-width: 0;
+}
+
+.equipe-ligne__noms strong,
+.equipe-ligne__joueurs {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.equipe-ligne__joueurs,
+.equipe-ligne__fleche {
+  color: var(--shell-muted);
+}
+
+.equipe-ligne__joueurs {
+  font-size: 0.9rem;
+}
+
+/* Dépliée, la liste des joueurs est juste dessous. */
+.equipe-ligne[open] .equipe-ligne__joueurs {
+  display: none;
+}
+
+.equipe-ligne__nombre {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.equipe-ligne[open] > summary .equipe-ligne__fleche {
+  transform: rotate(180deg);
+}
+
+.equipe-ligne__corps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0 1rem 1rem;
+}
+
+.equipe-ligne__corps .equipe-notice {
+  margin: 0;
+}
+
+.equipe-modifier > summary {
+  width: -moz-max-content;
+  width: max-content;
+  min-height: 2.75rem;
+  color: var(--shell-muted);
+  font-weight: 700;
+  line-height: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.equipe-modifier > summary:hover {
+  color: var(--shell-text);
+}
+
+.equipe-modifier .equipe-form + .equipe-form {
+  margin-top: 0.9rem;
+}
+
+.equipe-modifier .equipe-identity {
+  max-width: 28rem;
 }
 
 .equipe-grid .equipe-card {
@@ -24230,6 +24415,11 @@ body.admin-bar.shell-edition .app-sidebar {
   text-underline-offset: 0.18em;
   transform: none;
   filter: none;
+}
+
+/* « Exclure » ne crie plus sur chaque ligne : le rouge vient au survol. */
+.app-equipe .equipe-ligne .btn-danger:not(:hover, :focus-visible) {
+  color: var(--shell-muted);
 }
 
 .app-equipe .bouton-tertiaire,
