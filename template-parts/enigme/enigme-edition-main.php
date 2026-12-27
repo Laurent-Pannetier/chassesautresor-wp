@@ -493,7 +493,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
 
             <?php
             $est_dedale = (string) get_post_meta($enigme_id, 'enigme_livre', true) === 'dedale';
-            if ($peut_editer || $est_dedale) {
+            $univers_antre = class_exists(\ChassesAuTresor\Core\Content\HuntUniverse::class)
+                && (new \ChassesAuTresor\Core\Content\HuntUniverse())->of((int) $chasse_id)
+                    === \ChassesAuTresor\Core\Content\HuntUniverse::ANTRE_DE_FEU;
+            if (($peut_editer && $univers_antre) || $est_dedale) :
+            ?>
+            <li class="univers-fold">
+              <details class="edition-optional" <?= $est_dedale ? 'open' : ''; ?>>
+                <summary class="edition-optional__summary">
+                  <span class="edition-optional__title">
+                    <?= esc_html__('Univers Antre de feu', 'chassesautresor-com'); ?>
+                  </span>
+                </summary>
+                <ul class="resume-infos edition-optional__fields">
+            <?php
             get_template_part(
                 'template-parts/common/edition-row',
                 null,
@@ -520,10 +533,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
                     },
                 ]
             );
-            }
-            ?>
 
-            <?php
             $deathDelay = max(0, (int) get_post_meta($enigme_id, 'enigme_dedale_delai_mort', true));
             get_template_part(
                 'template-parts/common/edition-row',
@@ -562,6 +572,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['uid'], $_POST['action
                 ]
             );
             ?>
+                </ul>
+              </details>
+            </li>
+            <?php endif; ?>
 
             <?php
             get_template_part(

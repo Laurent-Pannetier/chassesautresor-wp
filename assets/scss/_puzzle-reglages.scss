@@ -1,3 +1,38 @@
+/* Universe of a hunt: the choice, then its special settings, folded. */
+.univers {
+  &__choix {
+    display: grid;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+
+    select {
+      width: 100%;
+      max-width: 20rem;
+      min-height: 2.75rem;
+      padding: 0.35rem 0.5rem;
+      border: 1px solid var(--shell-border);
+      border-radius: 0.4rem;
+      background: var(--shell-surface-2);
+      color: var(--shell-text);
+      font-size: 1rem;
+    }
+  }
+
+  &__etat {
+    margin: 0;
+    color: var(--shell-danger);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .edition-optional__title {
+    color: var(--shell-text);
+    font-weight: 600;
+  }
+}
+
 /* Puzzle settings in the hunt edition panel. */
 .puzzle-reglages {
   &__actif {

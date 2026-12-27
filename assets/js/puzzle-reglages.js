@@ -8,6 +8,7 @@
     const list = box.querySelector('.puzzle-reglages__liste');
     const count = box.querySelector('.puzzle-reglages__total');
     const state = box.querySelector('.puzzle-reglages__etat');
+    const summary = box.closest('details')?.querySelector('[data-puzzle-resume]');
     const rows = [...box.querySelectorAll('[data-source]')];
     let timer = 0;
     let sending = false;
@@ -21,6 +22,9 @@
       count.textContent = format(text, sum, total, Math.abs(total - sum));
       count.classList.toggle('est-complet', sum === total);
       list.hidden = !active.checked;
+      if (summary) {
+        summary.textContent = active.checked ? format(summary.dataset.actif, sum, total) : summary.dataset.eteint;
+      }
     };
 
     // Equal parts; what is left goes one by one to the highest ranks, then to the last ones.

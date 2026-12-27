@@ -4637,7 +4637,8 @@ li.edition-row[data-no-icon="1"] > .edition-row-label {
   flex: 1;
 }
 
-ul.resume-infos > li.edition-optional-fold {
+ul.resume-infos > li.edition-optional-fold,
+ul.resume-infos > li.univers-fold {
   display: block;
   width: 100%;
   border-top: 1px solid var(--color-editor-border);
@@ -14296,6 +14297,35 @@ html[data-theme=day] .sommaire-bd__glyphe {
   font-size: clamp(0.95rem, 2.4vw, 1.45rem);
   line-height: 1.1;
   text-wrap: balance;
+}
+
+/* Universe of a hunt: the choice, then its special settings, folded. */
+.univers__choix {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.univers__choix select {
+  width: 100%;
+  max-width: 20rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--shell-border);
+  border-radius: 0.4rem;
+  background: var(--shell-surface-2);
+  color: var(--shell-text);
+  font-size: 1rem;
+}
+.univers__etat {
+  margin: 0;
+  color: var(--shell-danger);
+}
+.univers__etat:empty {
+  display: none;
+}
+.univers .edition-optional__title {
+  color: var(--shell-text);
+  font-weight: 600;
 }
 
 /* Puzzle settings in the hunt edition panel. */

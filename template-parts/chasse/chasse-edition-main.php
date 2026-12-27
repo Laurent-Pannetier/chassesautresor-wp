@@ -1412,10 +1412,10 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
               </ul>
             </div>
 
-            <!-- SECTION 3 : Puzzle -->
+            <!-- SECTION 3 : Univers -->
             <?php
             get_template_part(
-                'template-parts/chasse/partials/chasse-partial-puzzle',
+                'template-parts/chasse/partials/chasse-partial-univers',
                 null,
                 ['chasse_id' => $chasse_id]
             );
