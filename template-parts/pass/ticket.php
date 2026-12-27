@@ -3,6 +3,7 @@
  * The pass, drawn as a ticket. Used before and after the purchase.
  *
  * Args: hunt_id, holder, price, stamp (empty before the purchase),
+ * saving (price per player of a captain pass, when it is cheaper),
  * seats (more than 1 for a captain pass), team (its name, once known).
  */
 
@@ -15,6 +16,7 @@ if ($hunt_id <= 0) {
 
 $holder  = trim((string) ($args['holder'] ?? ''));
 $price   = trim((string) ($args['price'] ?? ''));
+$saving  = trim((string) ($args['saving'] ?? ''));
 $stamp   = trim((string) ($args['stamp'] ?? ''));
 $seats   = max(1, (int) ($args['seats'] ?? 1));
 $team    = trim((string) ($args['team'] ?? ''));
@@ -89,6 +91,12 @@ $art     = $image > 0 ? (string) wp_get_attachment_image_url($image, 'large') : 
             <div class="pass-ticket__price">
                 <dt><?php esc_html_e('Prix total', 'chassesautresor-com'); ?></dt>
                 <dd><?php echo esc_html($price); ?></dd>
+            </div>
+        <?php endif; ?>
+        <?php if ($price !== '' && $saving !== '') : ?>
+            <div class="pass-ticket__saving">
+                <dt class="screen-reader-text"><?php esc_html_e('Prix par joueur', 'chassesautresor-com'); ?></dt>
+                <dd><?php echo esc_html($saving); ?></dd>
             </div>
         <?php endif; ?>
     </dl>

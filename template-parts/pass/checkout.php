@@ -19,6 +19,15 @@ $pass_offers  = cat_team_pass_is_sold() ? array_filter([
     PassProduct::find(PassSettings::get()['product_id']),
     PassProduct::find(PassSettings::get()['team_product_id']),
 ]) : [];
+$pass_simple  = PassProduct::find(PassSettings::get()['product_id']);
+$pass_per_seat = $pass_is_team ? PassProduct::seatPriceLabel($pass_product, $pass_simple) : '';
+$pass_saving  = $pass_per_seat === '' ? '' : sprintf(
+    /* translators: 1: price per player in a full team, 2: number of players, 3: price of a simple pass. */
+    __('%1$s par joueur à %2$d, au lieu de %3$s', 'chassesautresor-com'),
+    $pass_per_seat,
+    $pass_seats,
+    PassProduct::priceLabel($pass_simple)
+);
 $pass_opening = cat_hunt_opening_label($pass_hunt_id);
 ?>
 <div class="pass-page">
@@ -63,6 +72,7 @@ $pass_opening = cat_hunt_opening_label($pass_hunt_id);
                 'hunt_id' => $pass_hunt_id,
                 'holder'  => wp_get_current_user()->display_name,
                 'price'   => $pass_product ? PassProduct::priceLabel($pass_product) : '',
+                'saving'  => $pass_saving,
                 'seats'   => $pass_seats,
                 'team'    => $pass_is_team ? PassTeamBridge::ledTeamName((int) get_current_user_id()) : '',
             ]);

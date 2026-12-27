@@ -2317,7 +2317,8 @@ body.shell-edition .edition-panel .champ-chasse.champ-img {
 .pass-ticket__stub {
   position: relative;
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
   align-items: flex-end;
   justify-content: space-between;
   margin: 0;
@@ -2358,6 +2359,10 @@ body.shell-edition .edition-panel .champ-chasse.champ-img {
   font-family: var(--font-titre);
   font-size: 2rem;
   line-height: 1;
+}
+.pass-ticket__stub .pass-ticket__saving {
+  flex: 1 0 100%;
+  text-align: right;
 }
 
 .pass-page__trust {
@@ -2753,8 +2758,15 @@ html[data-theme=day] .pass-screen {
 
 .pass-team-offer {
   margin: 0.75rem 0 0;
+  color: var(--shell-text);
 }
-.pass-team-offer a {
+.bandeau-hero .pass-team-offer {
+  color: #f7f4ea;
+}
+.pass-team-offer a,
+.pass-team-offer a:hover,
+.pass-team-offer a:focus-visible {
+  color: inherit;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.2em;
