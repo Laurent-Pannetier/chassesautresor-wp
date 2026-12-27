@@ -1559,6 +1559,16 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
               $visitor_notes
           );
           ?>
+          <?php
+          $sales_report = function_exists('cat_sales_report') ? cat_sales_report((int) $chasse_id) : null;
+          if ($sales_report !== null) :
+              get_template_part('template-parts/chasse/partials/ventes-tuiles', null, [
+                  'tiles'  => cat_sales_tiles($sales_report),
+                  'period' => $periode,
+              ]);
+              ?>
+            <h3 class="ventes-titre"><?php esc_html_e('Visites et joueurs', 'chassesautresor-com'); ?></h3>
+          <?php endif; ?>
           <div
             class="dashboard-grid stats-cards"
             id="chasse-stats"
@@ -1630,6 +1640,10 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                 <?php esc_html_e('Remettre les compteurs à zéro', 'chassesautresor-com'); ?>
               </button>
             </p>
+          <?php endif; ?>
+          <?php if ($sales_report !== null) : ?>
+            <p class="ventes-message" id="chasse-ventes-message" role="status"></p>
+            <div id="chasse-ventes-comptes"><?php echo cat_sales_accounts_html($sales_report); ?></div>
           <?php endif; ?>
           <?php if ($stats_locked) : ?>
             <p class="edition-placeholder" style="text-align:center;">

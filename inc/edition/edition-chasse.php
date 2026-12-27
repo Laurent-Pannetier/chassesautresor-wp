@@ -34,6 +34,7 @@ function enqueue_script_chasse_edit()
         'chasse-univers',
         'puzzle-reglages',
         'chasse-stats',
+        'chasse-ventes',
         'table-etiquette',
         'tentatives-toggle',
         'solutions-pager',
@@ -55,6 +56,23 @@ function enqueue_script_chasse_edit()
             ),
         ]
     );
+    if (class_exists(\ChassesAuTresor\Core\Sales\SalesAccess::class)
+        && \ChassesAuTresor\Core\Sales\SalesAccess::canView($chasse_id)
+    ) {
+        wp_localize_script(
+            'chasse-ventes',
+            'ChasseVentes',
+            [
+                'ajaxUrl' => admin_url('admin-ajax.php'),
+                'action' => \ChassesAuTresor\Core\Sales\SalesAjaxHandler::ACTION,
+                'nonce' => wp_create_nonce(\ChassesAuTresor\Core\Sales\SalesAjaxHandler::ACTION),
+                'chasseId' => $chasse_id,
+                'enCours' => __('Enregistrement…', 'chassesautresor-com'),
+                'enregistre' => __('C’est enregistré.', 'chassesautresor-com'),
+                'erreur' => __('L’action n’a pas abouti. Rechargez la page et réessayez.', 'chassesautresor-com'),
+            ]
+        );
+    }
     wp_localize_script(
         'chasse-edit',
         'ChasseIndices',
