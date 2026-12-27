@@ -450,7 +450,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const selected = frame.state().get('selection').toJSON();
       setImages(stepImages.concat(selected.map(image => ({
         id: image.id,
-        url: image.sizes?.medium?.url || image.url
+        url: image.sizes?.thumbnail?.url || image.sizes?.medium?.url || image.url
       }))));
     });
     frame.open();
