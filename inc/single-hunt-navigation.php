@@ -305,6 +305,13 @@ function cta_get_primary_hunt_cta(int $huntId, ?int $userId = null): array
         ];
     }
 
+    if ($singleHunt && ($cta['type'] ?? '') !== 'engage' && function_exists('cat_hunt_pass_cta')) {
+        $passCta = cat_hunt_pass_cta($huntId, (int) $userId);
+        if ($passCta !== null) {
+            return $passCta;
+        }
+    }
+
     if ($singleHunt && ($cta['type'] ?? '') !== 'engage') {
         $participateHtml = (int) $userId <= 0
             ? cta_render_single_hunt_participate_link()

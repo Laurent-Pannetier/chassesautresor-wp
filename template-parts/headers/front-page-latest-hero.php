@@ -93,6 +93,9 @@ $reward_value = (string) ($reward_copy['value'] ?? '');
           if (function_exists('cat_render_showcase_countdown')) {
               cat_render_showcase_countdown('hero');
           }
+          if (function_exists('cat_render_showcase_pass')) {
+              cat_render_showcase_pass();
+          }
           ?>
         <?php else : ?>
           <?php if (!empty($cta_html)) : ?>

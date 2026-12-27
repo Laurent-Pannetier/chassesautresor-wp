@@ -19,3 +19,28 @@
     display: inline-block;
     margin-left: 1px;
 }
+
+// Checkout fields stay white in both themes: their floating labels need a dark text.
+.wc-block-checkout {
+    .wc-block-components-text-input label,
+    .wc-blocks-components-select .wc-blocks-components-select__label {
+        color: #4a5058;
+    }
+
+    .wc-blocks-components-select .wc-blocks-components-select__container {
+        background: #fff;
+    }
+
+    .wc-block-components-radio-control__input {
+        background: #fff;
+        accent-color: #1f7a1f;
+    }
+
+    // The generic button hover removes the background: keep the order button visible.
+    .wc-block-components-checkout-place-order-button:hover,
+    .wc-block-components-checkout-place-order-button:focus {
+        color: #fff;
+        background-color: #1a681a;
+        border-color: #1a681a;
+    }
+}
