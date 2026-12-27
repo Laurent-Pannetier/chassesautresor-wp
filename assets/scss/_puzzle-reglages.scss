@@ -74,6 +74,7 @@
   }
 
   tbody th {
+    font-size: 0.875rem;
     font-weight: 600;
     overflow-wrap: anywhere;
     hyphens: auto;
@@ -108,16 +109,20 @@
   }
 
   td:nth-child(2) {
-    width: 4.25rem;
+    width: 3.75rem;
   }
 
   td:nth-child(3) {
-    width: 9rem;
+    width: 7.75rem;
   }
 }
 
 @media (--bp-tablet) {
   .puzzle-reglages {
+    tbody th {
+      font-size: 1rem;
+    }
+
     td:nth-child(2) {
       width: 6rem;
     }

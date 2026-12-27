@@ -3035,12 +3035,13 @@ body.shell-edition .edition-tab.active:focus-visible {
 
 .champ-mode-options {
   display: flex;
-  flex-direction: row;
+  flex-flow: row wrap;
   gap: var(--space-md);
   align-items: center;
 }
 
 .champ-mode-options.segmented-control {
+  flex-wrap: nowrap;
   gap: 0;
   border: 1px solid var(--color-editor-border);
   border-radius: var(--space-xs);

@@ -7058,12 +7058,13 @@ body.shell-edition .edition-tab.active:focus-visible {
 
 .champ-mode-options {
   display: flex;
-  flex-direction: row;
+  flex-flow: row wrap;
   gap: var(--space-md);
   align-items: center;
 }
 
 .champ-mode-options.segmented-control {
+  flex-wrap: nowrap;
   gap: 0;
   border: 1px solid var(--color-editor-border);
   border-radius: var(--space-xs);
@@ -14327,6 +14328,7 @@ html[data-theme=day] .sommaire-bd__glyphe {
   font-weight: 600;
 }
 .puzzle-reglages tbody th {
+  font-size: 0.875rem;
   font-weight: 600;
   overflow-wrap: anywhere;
   hyphens: auto;
@@ -14356,13 +14358,16 @@ html[data-theme=day] .sommaire-bd__glyphe {
   transform: translateX(16px);
 }
 .puzzle-reglages td:nth-child(2) {
-  width: 4.25rem;
+  width: 3.75rem;
 }
 .puzzle-reglages td:nth-child(3) {
-  width: 9rem;
+  width: 7.75rem;
 }
 
 @media (min-width: 768px) {
+  .puzzle-reglages tbody th {
+    font-size: 1rem;
+  }
   .puzzle-reglages td:nth-child(2) {
     width: 6rem;
   }
