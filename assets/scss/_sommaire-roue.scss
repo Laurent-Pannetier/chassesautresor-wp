@@ -138,7 +138,7 @@ html[data-theme="day"] .sommaire-bd__glyphe {
 }
 
 .roue {
-  --voie: #2f5597;
+  --voie: #17439c;
 
   position: relative;
   max-width: 44rem;
@@ -198,6 +198,21 @@ html[data-theme="day"] .sommaire-bd__glyphe {
 
 .roue__email.roue__case--verrouillee {
   fill-opacity: 0.12;
+}
+
+/* Engagée : couleur profonde et braise. L'or reste réservé aux énigmes trouvées. */
+.roue__email.roue__case--engagee {
+  fill: color-mix(in srgb, var(--voie) 62%, #06040c);
+  fill-opacity: 1;
+}
+
+.roue__volet {
+  display: none;
+  fill: #17191d;
+}
+
+.roue__volet--glisse {
+  display: inline;
 }
 
 /* Pas encore ouverte : volet de fer riveté. La couleur vient en l'ouvrant. */

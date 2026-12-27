@@ -194,13 +194,31 @@ function cat_roue_html(array $cells, array $rows): string
 
         // Organizers keep the colours, they are checking the settings.
         $isNew = !$isSolved && empty($row['commencee']) && empty($row['verrouillee']) && $sign === null;
+        $isStarted = !$isSolved && !empty($row['commencee']) && empty($row['verrouillee']) && $sign === null;
         $state = 'roue__case--' . $cell['state'] . ($isNew ? ' roue__case--neuve' : '')
+            . ($isStarted ? ' roue__case--engagee' : '')
             . ' roue__case--voie-' . (int) $cell['path']
             . (!empty($row['verrouillee']) ? ' roue__case--verrouillee' : '');
-        $grounds .= '<path class="roue__email ' . esc_attr($state) . '" d="'
-            . cat_roue_sector(257, 393, $from, $to) . '"/>';
+        $ring = cat_roue_sector(257, 393, $from, $to);
+        $grounds .= '<path class="roue__email ' . esc_attr($state) . '" d="' . $ring . '"/>';
         if ($isNew) {
             $grounds .= '<use href="#roue-volet" transform="rotate(' . round($angle, 2) . ')"/>';
+        }
+
+        if ($isStarted) {
+            // An ember behind the drawing. The shutter only shows while the script slides it away, once.
+            $riddleId = (int) $cell['id'];
+            [$x, $y] = explode(' ', cat_roue_point(325, $angle));
+            $defs .= '<radialGradient id="roue-braise-' . $riddleId . '" gradientUnits="userSpaceOnUse" cx="' . $x
+                . '" cy="' . $y . '" r="78"><stop offset="0" stop-color="#ffd07a"/>'
+                . '<stop offset=".3" stop-color="#ff9a35" stop-opacity=".9"/>'
+                . '<stop offset=".62" stop-color="#d9480f" stop-opacity=".4"/>'
+                . '<stop offset="1" stop-color="#a02a08" stop-opacity="0"/></radialGradient>'
+                . '<clipPath id="roue-cadre-' . $riddleId . '"><path d="' . $ring . '"/></clipPath>';
+            $grounds .= '<path class="roue__braise" data-roue-braise="' . $riddleId
+                . '" fill="url(#roue-braise-' . $riddleId . ')" d="' . $ring . '"/>'
+                . '<g clip-path="url(#roue-cadre-' . $riddleId . ')"><g class="roue__volet" data-roue-volet="'
+                . $riddleId . '"><path d="' . $ring . '"/><use href="#roue-volet" transform="rotate(' . round($angle, 2) . ')"/></g></g>';
         }
 
         $drawings .= '<g class="' . esc_attr($state) . '">';
@@ -225,6 +243,7 @@ function cat_roue_html(array $cells, array $rows): string
         $drawings .= '</g>';
 
         $links .= '<a class="roue__case" href="' . esc_url($row['url']) . '"'
+            . ($isNew ? ' data-roue-neuve="' . (int) $cell['id'] . '"' : '')
             . ' data-titre="' . esc_attr($row['titre']) . '" data-etat="' . esc_attr($status) . '"'
             . ' data-voie="' . esc_attr($path) . '" data-teinte="' . (int) $cell['path'] . '"'
             . ' aria-label="' . esc_attr($label) . '">'
@@ -266,7 +285,7 @@ function cat_roue_html(array $cells, array $rows): string
         . '<linearGradient id="roue-fer" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#c6ccd3"/>'
         . '<stop offset=".55" stop-color="#a0a7b0"/><stop offset="1" stop-color="#7d858e"/></linearGradient>';
 
-    return '<div class="roue" data-roue>'
+    return '<div class="roue" data-roue="' . (int) get_current_user_id() . '">'
         . '<svg viewBox="-500 -500 1000 1000" role="group" aria-label="'
         . esc_attr__('Roue des énigmes', 'chassesautresor-com') . '">'
         . '<defs>' . $defs . '</defs>'
