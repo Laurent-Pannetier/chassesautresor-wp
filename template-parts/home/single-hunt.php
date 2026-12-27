@@ -14,7 +14,7 @@ get_header();
 
 if ($huntId <= 0 || get_post_type($huntId) !== 'chasse') {
     ?>
-    <main id="home-page" class="single-hunt-home single-hunt-home--empty">
+    <main id="home-page" class="site-home site-home--empty single-hunt-home single-hunt-home--empty">
         <section class="single-hunt-home__empty conteneur" aria-labelledby="single-hunt-empty-title">
             <p class="single-hunt-home__eyebrow"><?php esc_html_e('Prochainement', 'chassesautresor-com'); ?></p>
             <h1 id="single-hunt-empty-title">
@@ -55,7 +55,7 @@ $editorialContent = $frontPage instanceof WP_Post
     : '';
 ?>
 
-<main id="home-page" class="single-hunt-home">
+<main id="home-page" class="site-home single-hunt-home">
     <?php
     if (function_exists('cat_hunt_winner_notice_html')) {
         echo cat_hunt_winner_notice_html((int) $huntId, 'single-hunt-home__winner-notice');
