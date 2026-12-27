@@ -1,13 +1,14 @@
 <?php
 
 /**
- * Hunt puzzle under the summary: shown to a player from the first won piece on.
+ * Hunt puzzle under the summary: a sealed shield, opened by the first won piece.
  * Whoever runs the hunt also gets a simulator.
  * Args : chasse_id.
  */
 
 defined('ABSPATH') || exit;
 
+use ChassesAuTresor\Core\Content\HuntPuzzleLibrary;
 use ChassesAuTresor\Core\Progress\PuzzleGame;
 use ChassesAuTresor\Core\Progress\PuzzleSaveAjaxHandler;
 
@@ -20,16 +21,25 @@ global $wpdb;
 $puzzle_jeu = new PuzzleGame($wpdb);
 $puzzle_vue = $puzzle_jeu->view(get_current_user_id(), $chasse_id);
 if ($puzzle_vue === null) {
-    if ($puzzle_jeu->isActive($chasse_id) && $puzzle_jeu->canSimulate($chasse_id)) {
+    if (!$puzzle_jeu->isActive($chasse_id)) {
+        return;
+    }
+    if ($puzzle_jeu->canSimulate($chasse_id)) {
         echo '<p class="puzzle__attente">' . esc_html__(
             'Puzzle : attribue les 80 pièces dans les Paramètres de la chasse pour pouvoir l’essayer ici.',
             'chassesautresor-com'
         ) . '</p>';
+        return;
     }
-    return;
+    if ((new HuntPuzzleLibrary())->pieces() === []) {
+        return;
+    }
+    // Nothing won yet: the browser only learns that a shield is waiting.
+    $puzzle_vue = ['pieces' => [], 'token' => '0:0', 'state' => [], 'sources' => [], 'places' => []];
 }
 
 $sources = $puzzle_vue['sources'];
+$volet = '/assets/images/roue-volet.webp';
 $donnees = [
     'hunt' => $chasse_id,
     'user' => get_current_user_id(),
@@ -39,6 +49,7 @@ $donnees = [
     'token' => $puzzle_vue['token'],
     'state' => $puzzle_vue['state'],
     'pieces' => $puzzle_vue['pieces'],
+    'iron' => get_stylesheet_directory_uri() . $volet . '?v=' . filemtime(get_stylesheet_directory() . $volet),
     'emblem' => $puzzle_vue['emblem'] ?? '',
     'places' => $puzzle_vue['places'],
     'sources' => array_map(static fn (array $source): array => ['pieces' => $source['pieces']], $sources),
@@ -67,8 +78,12 @@ wp_enqueue_script(
     <script type="application/json" data-puzzle-donnees><?php
         echo wp_json_encode($donnees, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE);
     ?></script>
-    <div class="puzzle__jeu" data-puzzle-jeu>
+    <div class="puzzle__jeu<?= $puzzle_vue['pieces'] === [] ? ' puzzle__jeu--scelle' : ''; ?>" data-puzzle-jeu>
         <canvas aria-label="<?php esc_attr_e('Puzzle à assembler', 'chassesautresor-com'); ?>"></canvas>
+        <button type="button" class="puzzle__sceau" data-puzzle-sceau
+            <?= $puzzle_vue['pieces'] === [] ? '' : 'hidden'; ?>>
+            <span><?php esc_html_e('Trouve une énigme pour l’ouvrir', 'chassesautresor-com'); ?></span>
+        </button>
         <div class="puzzle__outils">
             <button type="button" class="puzzle__sauver" data-puzzle-sauver aria-disabled="true">
                 <svg viewBox="0 0 24 24" aria-hidden="true">

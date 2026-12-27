@@ -3,6 +3,8 @@
  * anywhere there is room once the tip is full. Players drag the pieces they won, turn them by a
  * quarter and neighbors snap together. Every move is kept in the browser; the account only receives
  * the puzzle when the player asks for it, and once when the page is left with unsaved changes.
+ *
+ * Until the first piece is won, two iron leaves close a smaller shield. Each won piece lights a rivet.
  */
 (function () {
   'use strict';
@@ -29,6 +31,39 @@
   const SNAP = 8;
   const NO_SAVE = '0:0';
   const FRESH_GLOW_MS = 9000;
+  const OPENING_MS = 1700;
+  const RIVETS_MS = 1200;
+
+  /**
+   * One rivet per piece, evenly spaced in the middle of the frame. They come in pairs, from the tip to
+   * the top, so that the light climbs both sides together.
+   */
+  const placeRivets = (rim) => {
+    const out = rim / 2;
+    const side = Array.from({ length: 41 }, (_, i) => {
+      const k = 1 - i / 40;
+      const [a, b, c] = [(1 - k) ** 2, 2 * k * (1 - k), k * k];
+      return [
+        a * (HALF + out) + b * (BEND[0] + out * 0.95),
+        a * (SHOULDER + out * 0.4) + b * (BEND[1] + out * 0.95) + c * (TIP + out * 1.4),
+      ];
+    });
+    side.push([HALF + out, TOP - out], [0, TOP - out]);
+    const parts = side.slice(1).map(([x, y], i) => Math.hypot(x - side[i][0], y - side[i][1]));
+    const gap = parts.reduce((sum, part) => sum + part, 0) / (TOTAL / 2);
+    const rivets = [];
+    let left = gap / 2;
+    parts.forEach((part, i) => {
+      for (; left < part; left += gap) {
+        const k = left / part;
+        const x = side[i][0] + (side[i + 1][0] - side[i][0]) * k;
+        const y = side[i][1] + (side[i + 1][1] - side[i][1]) * k;
+        rivets.push([MIDDLE - x, y], [MIDDLE + x, y]);
+      }
+      left -= part;
+    });
+    return rivets;
+  };
 
   /** Quarter turns around the origin. */
   const rotate = (x, y, turns) => {
@@ -521,51 +556,148 @@
 
       metal(outline(rim - 5), 11, [[1, '#6b421a'], [0.72, '#a06c2e'], [0.42, '#c8924a'], [0.14, '#efc988']]);
       metal(outline(3), 7, [[1, '#7d5420'], [0.7, '#c8983e'], [0.3, '#f4d583']]);
-
-      // Evenly spaced rivets: walk along the outline.
-      const out = rim / 2;
-      const corners = [
-        [MIDDLE - HALF - out, TOP - out], [MIDDLE + HALF + out, TOP - out],
-        [MIDDLE + HALF + out, SHOULDER + out * 0.4],
-      ];
-      const curve = Array.from({ length: 41 }, (_, i) => {
-        const k = i / 40;
-        const [a, b, c] = [(1 - k) ** 2, 2 * k * (1 - k), k * k];
-        return [
-          a * (HALF + out) + b * (BEND[0] + out * 0.95),
-          a * (SHOULDER + out * 0.4) + b * (BEND[1] + out * 0.95) + c * (TIP + out * 1.4),
-        ];
-      });
-      const walk = [
-        ...corners,
-        ...curve.slice(1).map(([x, y]) => [MIDDLE + x, y]),
-        ...curve.slice(0, -1).reverse().map(([x, y]) => [MIDDLE - x, y]),
-        corners[0],
-      ];
-      const parts = walk.slice(1).map((point, i) => Math.hypot(point[0] - walk[i][0], point[1] - walk[i][1]));
-      const gap = parts.reduce((sum, part) => sum + part, 0) / 44;
-      const size = Math.max(4.5, rim * 0.115);
-      let left = 0;
-      parts.forEach((part, i) => {
-        for (; left < part - 0.01; left += gap) {
-          const x = walk[i][0] + ((walk[i + 1][0] - walk[i][0]) * left) / part;
-          const y = walk[i][1] + ((walk[i + 1][1] - walk[i][1]) * left) / part;
-          q.fillStyle = '#0009';
-          q.beginPath();
-          q.arc(x + 0.8, y + 1.5, size * 1.12, 0, 7);
-          q.fill();
-          const shine = q.createRadialGradient(x - size * 0.35, y - size * 0.4, 0.3, x, y, size * 1.05);
-          shine.addColorStop(0, '#ffe6ab');
-          shine.addColorStop(0.45, '#c08a40');
-          shine.addColorStop(1, '#5a3714');
-          q.fillStyle = shine;
-          q.beginPath();
-          q.arc(x, y, size, 0, 7);
-          q.fill();
-        }
-        left -= part;
-      });
       return layer;
+    };
+
+    /* ---------- the two iron leaves, and the rivets ---------- */
+    let iron = null;
+    let ironAsked = false;
+    let hammered = null;
+    let doors = null;
+    let rivets = [];
+    let rivetOff = null;
+    let rivetOn = null;
+    const forgeRivet = (colors, halo) => paint(96, (q) => {
+      const disc = (x, y, r, fill) => {
+        q.fillStyle = fill;
+        q.beginPath();
+        q.arc(x, y, r, 0, 7);
+        q.fill();
+      };
+      if (halo) {
+        const light = q.createRadialGradient(48, 48, 0, 48, 48, 48);
+        light.addColorStop(0, '#ffc95c88');
+        light.addColorStop(0.4, '#ffab3338');
+        light.addColorStop(1, '#ffab3300');
+        disc(48, 48, 48, light);
+      }
+      disc(49.5, 51.5, 21, '#000a');
+      const shine = q.createRadialGradient(41, 40, 0.5, 48, 48, 19.5);
+      colors.forEach((color, i) => shine.addColorStop([0, 0.45, 1][i], color));
+      disc(48, 48, 18.5, shine);
+    });
+
+    /** Iron of the closed cells of the wheel: scattered patches of it, so that no pattern repeats. */
+    const hammer = () => {
+      const layer = document.createElement('canvas');
+      [layer.width, layer.height] = [600, 740];
+      const q = layer.getContext('2d');
+      q.fillStyle = '#5f6467';
+      q.fillRect(0, 0, 600, 740);
+      if (!iron) return layer;
+      const patch = paint(200, (p) => {
+        p.drawImage(iron, 112, 135, 200, 140, 0, 0, 200, 200);
+        p.globalCompositeOperation = 'destination-in';
+        const soft = p.createRadialGradient(100, 100, 35, 100, 100, 100);
+        soft.addColorStop(0, '#000');
+        soft.addColorStop(1, '#0000');
+        p.fillStyle = soft;
+        p.fillRect(0, 0, 200, 200);
+      });
+      for (let i = 0; i < 380; i += 1) {
+        q.save();
+        q.translate(noise(i, 3) * 600, noise(i, 5) * 740);
+        q.rotate((noise(i, 7) - 0.5) * 0.7);
+        q.scale(noise(i, 9) < 0.5 ? 0.9 : -0.9, 0.63);
+        q.drawImage(patch, -100, -100);
+        q.restore();
+      }
+      return layer;
+    };
+    const forgeDoors = (sharpness) => {
+      hammered = hammered || hammer();
+      const layer = document.createElement('canvas');
+      layer.width = Math.round(outerW() * sharpness);
+      layer.height = Math.round(outerH() * sharpness);
+      const q = layer.getContext('2d');
+      q.scale(sharpness, sharpness);
+      q.translate(outerW() / 2 - MIDDLE, outerH() / 2 - centerY());
+      const spread = [hammered, MIDDLE - HALF, TOP, 2 * HALF, TIP - TOP];
+      q.save();
+      q.clip(outline(0));
+      q.drawImage(...spread);
+      const shade = q.createLinearGradient(0, TOP, 900, TIP);
+      shade.addColorStop(0, '#ffffff1c');
+      shade.addColorStop(0.5, '#00000010');
+      shade.addColorStop(1, '#00000070');
+      q.fillStyle = shade;
+      q.fillRect(MIDDLE - HALF, TOP, 2 * HALF, TIP - TOP);
+      const band = 52;
+      const edges = new Path2D(outline(0));
+      edges.moveTo(MIDDLE, TOP);
+      edges.lineTo(MIDDLE, TIP);
+      [[8, '#0b0d1099'], [3, '#93979a'], [0, '#454749']].forEach(([more, color]) => {
+        q.lineWidth = 2 * band + more;
+        q.strokeStyle = color;
+        q.stroke(edges);
+      });
+      // The leaves meet here.
+      q.lineWidth = 15;
+      q.strokeStyle = '#aab0b855';
+      const seam = new Path2D();
+      seam.moveTo(MIDDLE, TOP);
+      seam.lineTo(MIDDLE, TIP);
+      q.stroke(seam);
+      q.lineWidth = 9;
+      q.strokeStyle = '#050608';
+      q.stroke(seam);
+      if (iron) {
+        const nails = Array.from({ length: 9 }, (_, i) => [band / 2 + 5, TOP + 33 + i * 139]);
+        for (let i = 0; i < 6; i += 1) nails.push([HALF - band / 2 - 2, TOP + 100 + i * 127]);
+        [160, 288, 416].forEach((x) => nails.push([x, TOP + 28]));
+        [0.13, 0.34, 0.54, 0.73].forEach((k) => {
+          const y = SHOULDER + 30 + (TIP - SHOULDER - 90) * k;
+          nails.push([halfWidth(y) - band * 0.62, y]);
+        });
+        nails.forEach(([x, y]) => [-1, 1].forEach((sign) => {
+          q.drawImage(iron, 194, 68, 31, 31, MIDDLE + sign * x - 19, y - 19, 38, 38);
+        }));
+      }
+      // The frame casts its shadow on the leaves too.
+      q.shadowColor = '#000d';
+      q.shadowBlur = 22 * sharpness;
+      q.lineWidth = 8;
+      q.strokeStyle = '#7d5420';
+      q.stroke(outline(3));
+      q.restore();
+      return layer;
+    };
+    const drawDoors = (gap, s, ox, oy) => {
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.scale(s, s);
+      ctx.clip(outline(-1));
+      const [w, h] = [outerW() / 2, outerH()];
+      const half = doors.width / 2;
+      [-1, 1].forEach((sign) => ctx.drawImage(
+        doors, sign < 0 ? 0 : half, 0, half, doors.height,
+        MIDDLE + (sign < 0 ? -w : 0) + sign * gap * (HALF + 20), centerY() - h / 2, w, h,
+      ));
+      ctx.restore();
+    };
+    const drawRivets = (count, s, ox, oy) => {
+      rivetOff = rivetOff || forgeRivet(['#6e6257', '#3a322b', '#17120e']);
+      rivetOn = rivetOn || forgeRivet(['#fff2cc', '#f0bd52', '#a5661a'], true);
+      const size = 5.2 * Math.max(9, rim * 0.22) * s;
+      rivets.forEach(([x, y], i) => {
+        const place = [ox + x * s - size / 2, oy + y * s - size / 2, size, size];
+        const light = Math.max(0, Math.min(1, count - i));
+        if (light < 1) ctx.drawImage(rivetOff, ...place);
+        if (!light) return;
+        ctx.globalAlpha = light;
+        ctx.drawImage(rivetOn, ...place);
+        ctx.globalAlpha = 1;
+      });
     };
 
     /** On the page, the whole shield fits in the window: a piece goes from the tip to the top in one move. */
@@ -577,7 +709,8 @@
       density = Math.min(window.devicePixelRatio || 1, 2);
       width = game.clientWidth;
       if (!width) return;
-      rim = width < 520 ? 30 : 52;
+      // Sealed, the frame already has the thickness of the open shield.
+      rim = (sealed ? game.parentElement.clientWidth : width) < 520 ? 30 : 52;
       if (full) {
         height = game.clientHeight || window.innerHeight;
         // The buttons stand at the bottom of an upright screen, in a corner of a wide one.
@@ -595,7 +728,10 @@
       const margin = Math.max(0, (width - outerW() * (scale() / camera.zoom)) / 2);
       game.style.setProperty('--puzzle-marge', `${Math.round(margin)}px`);
       clampView();
-      table2d = forgeTable(Math.min(2, (scale() / camera.zoom) * density * 1.25));
+      const sharpness = Math.min(2, (scale() / camera.zoom) * density * 1.25);
+      table2d = forgeTable(sharpness);
+      doors = sealed || reveal ? forgeDoors(sharpness) : null;
+      rivets = placeRivets(rim);
       refresh();
     };
 
@@ -617,6 +753,10 @@
     let sparks = null;
     let finale = 0;
     let glowUntil = 0;
+    // What the shield shows: number of lit rivets, closed leaves, and the change under way.
+    let lit = 0;
+    let sealed = false;
+    let reveal = null;
 
     function refresh() {
       if (!frameRequest && table2d) frameRequest = window.requestAnimationFrame(draw);
@@ -814,6 +954,20 @@
         ox + (MIDDLE - outerW() / 2) * s, oy + (centerY() - outerH() / 2) * s, outerW() * s, outerH() * s,
       );
       drawEmblem(now, s, ox, oy);
+      let count = lit;
+      let gap = sealed ? 0 : 1;
+      if (reveal) {
+        const time = now - reveal.at;
+        const wait = reveal.opening ? OPENING_MS * 0.7 : 0;
+        if (reveal.opening) gap = smooth((time - 250) / (OPENING_MS - 250));
+        count = reveal.from + (lit - reveal.from) * smooth((time - wait) / RIVETS_MS);
+        if (time >= wait + RIVETS_MS) {
+          reveal = null;
+          doors = null;
+        }
+        again = true;
+      }
+      drawRivets(count, s, ox, oy);
 
       const turnPart = turning ? Math.min(1, (now - turning.at) / 150) : 1;
       const flightPart = flight ? 1 - (1 - Math.min(1, (now - flight.at) / 420)) ** 3 : 1;
@@ -860,6 +1014,7 @@
         const angle = (shown.piece.turns * Math.PI) / 2 + shown.angle;
         drawPiece(shown.piece, shown.x, shown.y, 100 * s, angle, shown.lifted, false, now);
       }
+      if (doors && gap < 1) drawDoors(gap, s, ox, oy);
       if (turning && turnPart >= 1) endTurn();
       if (flight && flightPart >= 1) flight = null;
       if (again || turning) refresh();
@@ -880,7 +1035,7 @@
     };
 
     function demonstrate(now, s, ox, oy) {
-      const idle = !gesture && !held && !turning && help.hidden && !conflict;
+      const idle = !gesture && !held && !turning && help.hidden && !conflict && !sealed && !reveal;
       const loose = learned || !onScreen || !idle || now < demoAfter ? [] : table.loose();
       if (!loose.length) {
         hand.style.opacity = 0;
@@ -1313,6 +1468,50 @@
       element.hidden = (element.dataset.puzzleTactile === '1') !== touchScreen;
     });
 
+    /* ---------- opening of the shield, light of the rivets ---------- */
+    const rivetKey = `${storeKey}-rivets`;
+    const seal = find('sceau');
+    const setSealed = (value) => {
+      sealed = value;
+      seal.hidden = !value;
+      game.classList.toggle('puzzle__jeu--scelle', value);
+      if (!value || ironAsked) return;
+      ironAsked = true;
+      fetchImage(data.iron, (image) => {
+        iron = image;
+        hammered = null;
+        if (table2d) fit();
+      });
+    };
+    /** Light one rivet per owned piece. The first ones open the shield, once. */
+    const showProgress = (animated) => {
+      const from = lit;
+      const opening = sealed && owned.size > 0;
+      lit = owned.size;
+      if (!simulator) writeStore(rivetKey, lit);
+      reveal = null;
+      if (!lit) {
+        if (!sealed) setSealed(true);
+        if (table2d) fit();
+        return;
+      }
+      if (animated && !calm && lit > from) reveal = { at: performance.now(), from, opening };
+      if (!opening) {
+        refresh();
+        return;
+      }
+      const before = scale();
+      setSealed(false);
+      fit();
+      glowUntil = performance.now() + OPENING_MS + FRESH_GLOW_MS;
+      if (reveal && canvas.animate) {
+        canvas.animate(
+          [{ transform: `scale(${before / scale()})` }, { transform: 'none' }],
+          { duration: 900, easing: 'cubic-bezier(.3, .8, .3, 1)' },
+        );
+      }
+    };
+
     /* ---------- simulator, for whoever runs the hunt ---------- */
     const setUpSimulator = () => {
       const simKey = `${storeKey}-simulateur`;
@@ -1332,6 +1531,7 @@
         glowUntil = performance.now() + FRESH_GLOW_MS;
         loadImages();
         changed();
+        showProgress(true);
       }
       const all = (value) => {
         boxes.forEach((box) => {
@@ -1364,7 +1564,14 @@
     };
 
     if (simulator) setUpSimulator();
-    const puzzle = choosePuzzle(readStore(storeKey), { state: data.state, token: data.token });
+    const local = readStore(storeKey);
+    const puzzle = choosePuzzle(local, { state: data.state, token: data.token });
+    // Rivets this player has already seen. A puzzle played before they existed starts with all of them.
+    const seen = readStore(rivetKey);
+    if (simulator || (seen === null && (local || data.token !== NO_SAVE))) lit = owned.size;
+    else lit = Math.min(Number(seen) || 0, owned.size);
+    if (!simulator) writeStore(rivetKey, lit);
+    setSealed(!lit);
     open(puzzle);
     // Rounding must not look like a change made by the player.
     if (!puzzle.conflict && JSON.stringify(puzzle.state) === puzzle.synced) {
@@ -1374,9 +1581,10 @@
     showSave();
     fit();
     new IntersectionObserver(([entry]) => {
-      onScreen = entry.isIntersecting;
+      onScreen = entry.intersectionRatio >= 0.35;
+      if (entry.intersectionRatio >= 0.5 && lit !== owned.size) showProgress(true);
       refresh();
-    }, { threshold: 0.35 }).observe(game);
+    }, { threshold: [0.35, 0.5] }).observe(game);
     const approach = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       approach.disconnect();
@@ -1393,7 +1601,7 @@
   };
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { choosePuzzle, createTable };
+    module.exports = { choosePuzzle, createTable, placeRivets };
   } else {
     document.querySelectorAll('[data-puzzle]').forEach(start);
   }

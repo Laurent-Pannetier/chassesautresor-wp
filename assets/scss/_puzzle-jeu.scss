@@ -27,6 +27,7 @@
       display: block;
       width: 100%;
       aspect-ratio: 1208 / 1511;
+      transform-origin: top;
       touch-action: pan-y;
     }
 
@@ -49,6 +50,44 @@
         outline: 2px solid #f3cf7f;
         outline-offset: 2px;
       }
+    }
+  }
+
+  /* Nothing won yet: a small shield behind two iron leaves. */
+  &__jeu--scelle {
+    width: min(100%, 21rem);
+    margin-inline: auto;
+  }
+
+  &__jeu--scelle &__outils {
+    display: none;
+  }
+
+  &__jeu &__sceau {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    padding: 0 1rem;
+    border: 0;
+    background: none;
+
+    span {
+      padding: 0.55rem 1rem;
+      border: 1px solid #a06c2e;
+      border-radius: 1.4rem;
+      background: #141009f0;
+      color: #fbe9c4;
+      line-height: 1.3;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    &:hover span,
+    &:focus span {
+      opacity: 1;
     }
   }
 
