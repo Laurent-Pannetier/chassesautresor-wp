@@ -268,8 +268,13 @@ if ($peut_ajouter && !$has_incomplete) {
     }
 }
 
+// Organizers reach the settings through the side menu.
 $edition_chasse_url = '';
-if ($peut_editer_chasse && function_exists('cta_shell_edition_url')) {
+if (
+    $peut_editer_chasse
+    && user_can($utilisateur_id, 'manage_options')
+    && function_exists('cta_shell_edition_url')
+) {
     $edition_chasse_url = cta_shell_edition_url('chasse', (int) $chasse_id, 'parametres');
 }
 
