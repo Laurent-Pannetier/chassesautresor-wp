@@ -166,6 +166,25 @@
   });
 })();
 
+// Test accounts list ("Vision joueur"): a click outside or Escape closes it.
+(function () {
+  var list = document.querySelector('[data-vision-joueur]');
+  if (!list) {
+    return;
+  }
+  document.addEventListener('click', function (event) {
+    if (list.open && !list.contains(event.target)) {
+      list.open = false;
+    }
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && list.open) {
+      list.open = false;
+      list.querySelector('summary').focus();
+    }
+  });
+})();
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {};
 }

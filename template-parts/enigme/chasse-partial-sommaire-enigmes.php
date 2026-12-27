@@ -326,25 +326,44 @@ $joueurs_test = $est_privilegie
                     <span><?php esc_html_e('Éditer la chasse', 'chassesautresor-com'); ?></span>
                 </a>
             <?php endif; ?>
-            <?php foreach ($joueurs_test as $joueur_test) : ?>
+            <?php if (count($joueurs_test) === 1) : ?>
                 <form class="sommaire-bd__test" method="post" action="<?php echo esc_url(home_url('/')); ?>">
                     <?php
                     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-                    echo cat_test_player_form_fields('play', $joueur_test['id'], (int) $chasse_id);
+                    echo cat_test_player_form_fields('play', $joueurs_test[0]['id'], (int) $chasse_id);
                     ?>
                     <button type="submit" class="sommaire-bd__outil">
-                        <i class="fa-solid fa-user-check" aria-hidden="true"></i>
-                        <span>
-                            <?php
-                            echo esc_html(count($joueurs_test) === 1
-                                ? __('Tester comme un joueur', 'chassesautresor-com')
-                                /* translators: %s: test player name. */
-                                : sprintf(__('Tester en tant que %s', 'chassesautresor-com'), $joueur_test['name']));
-                            ?>
-                        </span>
+                        <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                        <span><?php esc_html_e('Vision joueur', 'chassesautresor-com'); ?></span>
                     </button>
                 </form>
-            <?php endforeach; ?>
+            <?php elseif ($joueurs_test !== []) : ?>
+                <details class="sommaire-bd__vision" data-vision-joueur>
+                    <summary class="sommaire-bd__outil">
+                        <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                        <span><?php esc_html_e('Vision joueur', 'chassesautresor-com'); ?></span>
+                    </summary>
+                    <ul class="sommaire-bd__comptes">
+                        <?php foreach ($joueurs_test as $joueur_test) : ?>
+                            <li>
+                                <form
+                                    class="sommaire-bd__test"
+                                    method="post"
+                                    action="<?php echo esc_url(home_url('/')); ?>"
+                                >
+                                    <?php
+                                    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                                    echo cat_test_player_form_fields('play', $joueur_test['id'], (int) $chasse_id);
+                                    ?>
+                                    <button type="submit" class="sommaire-bd__compte">
+                                        <?php echo esc_html($joueur_test['name']); ?>
+                                    </button>
+                                </form>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </details>
+            <?php endif; ?>
         </div>
     <?php endif; ?>
     <h3 class="screen-reader-text"><?php esc_html_e('Sommaire', 'chassesautresor-com'); ?></h3>

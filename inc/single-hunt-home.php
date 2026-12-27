@@ -808,7 +808,7 @@ function cat_render_single_hunt_home_enigmas(): void
         && function_exists('chasse_has_validatable_enigme')
         && !chasse_has_validatable_enigme($huntId);
 
-    // Night keeps the paper sommaire on the previous canvas. Day follows the shell background.
+    // Decorative old map behind the wheel and the puzzle, one image per theme.
     echo '<div class="home-enigmas-preserve">';
     echo '<section id="enigmes" class="home-enigmas" aria-labelledby="home-enigmas-title">';
     echo '<h2 id="home-enigmas-title" class="screen-reader-text">';

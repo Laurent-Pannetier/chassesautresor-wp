@@ -1,5 +1,5 @@
 /* Shell: top bar, left menu, day and night surfaces.
-   Night keeps the enigmas loop on its previous canvas via .home-enigmas-preserve.
+   The enigmas zone lies on an old map, by day and by night, via .home-enigmas-preserve.
    Day uses the same light page background as the rest of the shell. */
 
 html {
@@ -1152,19 +1152,56 @@ h2.hunt-edition-notice__title {
   text-align: center;
 }
 
+/* Old map behind the wheel and the puzzle. Pure decoration: no name, mark or path on it,
+   players would read them as clues. Only the image of the current theme is downloaded. */
 .home-enigmas-preserve {
-  background-color: #0b132b;
-  background-image: url("../assets/svg/pattern-typographique.svg");
-  background-position: center;
-  background-repeat: repeat;
-  background-size: 600px 600px;
+  --carte-papier: #1d150e;
+  --shell-muted: #c9b48e;
+
+  border-radius: 1.15rem;
+  background-color: var(--carte-papier);
+  background-image: url("../assets/images/fond-carte-nuit.webp");
+  background-position: 8% 0;
+  background-repeat: no-repeat;
+  background-size: cover;
   color: #f5f5dc;
 }
 
 html[data-theme="day"] .home-enigmas-preserve {
-  background-color: var(--shell-bg);
-  background-image: none;
+  --carte-papier: #ecd9ae;
+  --shell-muted: #5f4327;
+
+  background-image: url("../assets/images/fond-carte-jour.webp");
   color: var(--shell-text);
+}
+
+/* Texts and icons laid on the map keep a plain paper backing. */
+.home-enigmas-preserve .sommaire-bd__outil,
+.home-enigmas-preserve .sommaire-bd__liste,
+.home-enigmas-preserve .puzzle__jeu:not(.puzzle__jeu--plein) .puzzle__outils,
+.home-enigmas-preserve .puzzle__attente,
+.home-enigmas-preserve .roue__bilan,
+.home-enigmas-preserve .sommaire-bd__roue-note {
+  background-color: var(--carte-papier);
+}
+
+.home-enigmas-preserve .sommaire-bd__outil:hover,
+.home-enigmas-preserve .sommaire-bd__outil:focus-visible {
+  background: linear-gradient(var(--shell-accent-soft), var(--shell-accent-soft)) var(--carte-papier);
+}
+
+.home-enigmas-preserve .sommaire-bd__liste,
+.home-enigmas-preserve .puzzle__outils {
+  border-radius: 1rem;
+}
+
+.home-enigmas-preserve .roue__bilan,
+.home-enigmas-preserve .sommaire-bd__roue-note {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 0.3rem 0.9rem;
+  border-radius: 1rem;
 }
 
 .team-stats {
