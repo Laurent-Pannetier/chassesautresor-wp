@@ -17043,15 +17043,64 @@ body.shell-edition .riddle-step-form__text .riddle-step-form__content-editor {
   font-size: 1.15rem;
 }
 
+#chasse-tab-stats .ventes-entete {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.75rem;
+}
+#chasse-tab-stats .ventes-entete .ventes-titre {
+  margin: 0;
+}
+
+#chasse-tab-stats .ventes-voir {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  width: auto;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--shell-accent-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  /* A plus drawn with two strokes: the upright one leaves when the details are open. */
+}
+#chasse-tab-stats .ventes-voir:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#chasse-tab-stats .ventes-voir::after {
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  background: linear-gradient(currentcolor, currentcolor) center/0.7rem 2px no-repeat, linear-gradient(currentcolor, currentcolor) center/2px 0.7rem no-repeat;
+  content: "";
+}
+#chasse-tab-stats .ventes-voir[aria-expanded=true]::after {
+  background: linear-gradient(currentcolor, currentcolor) center/0.7rem 2px no-repeat;
+}
+
 #chasse-tab-stats #chasse-ventes .stat-value {
   white-space: nowrap;
 }
 
 .ventes-message {
   min-height: 1.5rem;
-  margin: 1rem 0 0;
+  margin: 1rem 0 0.75rem;
   color: var(--shell-text);
   font-weight: 600;
+}
+.ventes-message:empty {
+  min-height: 0;
+  margin-bottom: 0.25rem;
 }
 .ventes-message.ventes-message--erreur {
   color: var(--shell-danger);
@@ -17321,7 +17370,10 @@ body.shell-edition .riddle-step-form__text .riddle-step-form__content-editor {
 #chasse-ventes-comptes .ventes-form.ventes-form--fichier label {
   position: relative;
   display: inline-flex;
+  margin-right: 0.9rem;
+  color: var(--shell-accent-ink);
   font-size: inherit;
+  font-weight: 700;
 }
 #chasse-ventes-comptes .ventes-form.ventes-form--fichier input[type=file] {
   position: absolute;

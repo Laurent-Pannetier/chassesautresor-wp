@@ -1567,6 +1567,10 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                   'period' => $periode,
               ]);
               ?>
+            <div id="chasse-ventes-detail" hidden>
+              <p class="ventes-message" id="chasse-ventes-message" role="status"></p>
+              <div id="chasse-ventes-comptes"><?php echo cat_sales_accounts_html($sales_report); ?></div>
+            </div>
             <h3 class="ventes-titre"><?php esc_html_e('Visites et joueurs', 'chassesautresor-com'); ?></h3>
           <?php endif; ?>
           <div
@@ -1640,10 +1644,6 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                 <?php esc_html_e('Remettre les compteurs à zéro', 'chassesautresor-com'); ?>
               </button>
             </p>
-          <?php endif; ?>
-          <?php if ($sales_report !== null) : ?>
-            <p class="ventes-message" id="chasse-ventes-message" role="status"></p>
-            <div id="chasse-ventes-comptes"><?php echo cat_sales_accounts_html($sales_report); ?></div>
           <?php endif; ?>
           <?php if ($stats_locked) : ?>
             <p class="edition-placeholder" style="text-align:center;">

@@ -18,7 +18,16 @@ $cards = [
     'net'       => ['fa-solid fa-scale-balanced', __('Net', 'chassesautresor-com')],
 ];
 ?>
-<h3 class="ventes-titre"><?php esc_html_e('Ventes', 'chassesautresor-com'); ?></h3>
+<div class="ventes-entete">
+  <h3 class="ventes-titre"><?php esc_html_e('Ventes', 'chassesautresor-com'); ?></h3>
+  <button
+    type="button"
+    class="ventes-voir"
+    id="chasse-ventes-voir"
+    aria-expanded="false"
+    aria-controls="chasse-ventes-detail"
+  ><?php esc_html_e('Détail financier', 'chassesautresor-com'); ?></button>
+</div>
 <div
   class="dashboard-grid stats-cards"
   id="chasse-ventes"

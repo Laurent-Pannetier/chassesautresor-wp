@@ -73,6 +73,15 @@ function initChasseVentes() {
       });
   }
 
+  const toggle = document.getElementById('chasse-ventes-voir');
+  const detail = document.getElementById('chasse-ventes-detail');
+  if (toggle && detail) {
+    toggle.addEventListener('click', () => {
+      detail.hidden = !detail.hidden;
+      toggle.setAttribute('aria-expanded', String(!detail.hidden));
+    });
+  }
+
   periodNav.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-period]');
     if (button) {
