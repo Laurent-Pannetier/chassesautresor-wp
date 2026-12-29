@@ -13967,6 +13967,17 @@ body.admin-bar.single-chasse.cat-single-hunt.has-hero .hero-overlay {
   font-weight: 700;
 }
 
+.showcase-price {
+  flex: 1 0 100%;
+  margin: 0;
+  font-weight: 600;
+  text-align: center;
+}
+
+html[data-theme=day] .showcase-price {
+  color: var(--shell-text);
+}
+
 .showcase-notify {
   display: flex;
   flex-direction: column;

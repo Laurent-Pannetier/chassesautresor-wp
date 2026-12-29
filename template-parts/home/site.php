@@ -284,6 +284,12 @@ $isShowcaseVisitor = function_exists('cat_is_showcase_visitor') && cat_is_showca
                 <?php if ($isShowcaseVisitor) : ?>
                     <?php
                     $showcasePass = function_exists('cat_render_showcase_pass') && cat_render_showcase_pass();
+                    $priceLine = !$showcasePass && function_exists('cat_pass_upcoming_price_line')
+                        ? cat_pass_upcoming_price_line()
+                        : '';
+                    if ($priceLine !== '') {
+                        printf('<p class="showcase-price">%s</p>', esc_html($priceLine));
+                    }
                     if (!$showcasePass && function_exists('cat_render_registration_notify_form')) {
                         cat_render_registration_notify_form();
                     }

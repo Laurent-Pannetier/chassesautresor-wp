@@ -88,6 +88,11 @@ function cta_get_footer_legal_links(): array
     }
     $links[] = cta_build_footer_link(__('Mentions légales', 'chassesautresor-com'), $mentionsUrl);
 
+    $termsUrl = cta_get_footer_page_url('conditions-generales-de-vente');
+    if ($termsUrl !== '') {
+        $links[] = cta_build_footer_link(__('CGV', 'chassesautresor-com'), $termsUrl);
+    }
+
     $privacyUrl = function_exists('get_privacy_policy_url') ? (string) get_privacy_policy_url() : '';
     if ($privacyUrl !== '') {
         $links[] = cta_build_footer_link(
