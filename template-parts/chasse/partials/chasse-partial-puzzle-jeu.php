@@ -223,6 +223,9 @@ wp_enqueue_script(
             </div>
             <ol class="puzzle__sources">
                 <?php foreach ($sources as $rang => $source) : ?>
+                    <?php if ($source['heading'] !== '') : ?>
+                        <li class="puzzle__source--titre"><?= esc_html($source['heading']); ?></li>
+                    <?php endif; ?>
                     <li class="<?= $source['step'] ? 'puzzle__source--etape' : ''; ?>">
                         <label>
                             <input type="checkbox" data-puzzle-source="<?= esc_attr((string) $rang); ?>"

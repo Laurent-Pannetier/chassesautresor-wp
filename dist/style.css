@@ -15949,6 +15949,14 @@ html[data-theme=day] .sommaire-bd__glyphe {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.puzzle__source--titre {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  border-bottom: 1px solid var(--shell-border);
+  color: var(--shell-text);
+  font-weight: 600;
+}
 .puzzle__source--etape {
   padding-left: 1.5rem;
 }
