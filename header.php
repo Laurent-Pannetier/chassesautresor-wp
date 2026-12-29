@@ -280,7 +280,7 @@ if ( function_exists( 'cta_shell_open' ) ) {
             }
         }
 
-        if ( ! $has_custom_header ) {
+        if ( ! $has_custom_header && cta_current_legal_page() === '' ) {
             $image_id     = get_post_thumbnail_id();
             $fallback_url = function_exists( 'get_theme_file_uri' )
                 ? get_theme_file_uri( 'assets/images/institutionnels.webp' )

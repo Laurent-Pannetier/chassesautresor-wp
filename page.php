@@ -41,6 +41,8 @@ get_header(); ?>
 		the_post();
 		if ( function_exists( 'cat_pass_screen' ) && cat_pass_screen() === 'commande' ) {
 			get_template_part( 'template-parts/pass/checkout' );
+		} elseif ( cta_current_legal_page() !== '' ) {
+			get_template_part( 'template-parts/legal/page' );
 		} else {
 			the_content();
 		}
