@@ -164,7 +164,40 @@ $closeGuest();
             done();
         });
     });
-    document.querySelectorAll('.equipe-image-picker__input').forEach(function (input) {
+    // The team picture: a photo from a phone is reduced first, or it would go over the size limit.
+    var photo = document.querySelector('[data-equipe-photo]');
+    if (photo) {
+        photo.addEventListener('change', function () {
+            var file = photo.files && photo.files[0];
+            if (!file) {
+                return;
+            }
+            photo.form.classList.add('is-sending');
+            var send = function () {
+                photo.form.submit();
+            };
+            if (file.size < 1500000 || !window.createImageBitmap || !window.DataTransfer) {
+                send();
+                return;
+            }
+            window.createImageBitmap(file).then(function (image) {
+                var ratio = Math.min(1, 1024 / Math.max(image.width, image.height));
+                var canvas = document.createElement('canvas');
+                canvas.width = Math.round(image.width * ratio);
+                canvas.height = Math.round(image.height * ratio);
+                canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+                canvas.toBlob(function (blob) {
+                    if (blob) {
+                        var files = new DataTransfer();
+                        files.items.add(new File([blob], 'equipe.jpg', { type: 'image/jpeg' }));
+                        photo.files = files.files;
+                    }
+                    send();
+                }, 'image/jpeg', 0.88);
+            }).catch(send);
+        });
+    }
+    document.querySelectorAll('.equipe-image-picker .equipe-image-picker__input').forEach(function (input) {
         input.addEventListener('change', function () {
             var picker = input.closest('.equipe-image-picker');
             var file = input.files && input.files[0];
