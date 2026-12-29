@@ -32,7 +32,8 @@ get_header(); ?>
 		add_filter('the_content', 'filtrer_content_sans_titre');
 	}
 
-	$wrap_contact_form = is_page( 'contact' );
+	$is_site_contact   = cta_is_site_contact_page();
+	$wrap_contact_form = is_page( 'contact' ) && ! $is_site_contact;
 	if ( $wrap_contact_form ) {
 		echo '<div id="formulaire-contact" class="formulaire-contact-wrapper">';
 	}
@@ -41,6 +42,8 @@ get_header(); ?>
 		the_post();
 		if ( function_exists( 'cat_pass_screen' ) && cat_pass_screen() === 'commande' ) {
 			get_template_part( 'template-parts/pass/checkout' );
+		} elseif ( $is_site_contact ) {
+			get_template_part( 'template-parts/contact/page' );
 		} elseif ( cta_current_legal_page() !== '' ) {
 			get_template_part( 'template-parts/legal/page' );
 		} else {

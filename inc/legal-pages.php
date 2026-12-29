@@ -45,6 +45,12 @@ function cta_current_legal_page(): string
     return array_key_exists($slug, cta_legal_pages()) ? $slug : '';
 }
 
+/** The contact page of the site itself, not the one opened for an organizer. */
+function cta_is_site_contact_page(): bool
+{
+    return function_exists('is_page') && is_page('contact') && empty($_GET['email_organisateur']);
+}
+
 /**
  * Tabs for the legal pages that are published.
  *

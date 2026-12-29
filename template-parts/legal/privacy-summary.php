@@ -22,7 +22,7 @@ $cookies = [
     [__('Session', 'chassesautresor-com'), __('Vous montrer un message au bon moment, par exemple une confirmation.', 'chassesautresor-com'), $session],
     [__('Connexion', 'chassesautresor-com'), __('Vous garder connecté à votre compte. Avec Google ou Discord, un cookie de plus sécurise l’aller-retour pendant 10 minutes.', 'chassesautresor-com'), __('14 jours au plus', 'chassesautresor-com')],
     [__('Lecture', 'chassesautresor-com'), __('Retrouver la case où vous en étiez dans la BD.', 'chassesautresor-com'), $session],
-    [__('Commande', 'chassesautresor-com'), __('Suivre votre achat jusqu’au bout. Sur la page de paiement, Stripe ajoute les siens contre la fraude : ils reconnaissent votre appareil d’un achat à l’autre.', 'chassesautresor-com'), __('2 ans au plus', 'chassesautresor-com')],
+    [__('Commande', 'chassesautresor-com'), __('Suivre votre achat jusqu’au bout. Sur la page de paiement, un contrôle anti-robot en ajoute un pendant 30 minutes.', 'chassesautresor-com'), __('7 jours au plus', 'chassesautresor-com')],
 ];
 ?>
 <section class="legal__intro">
