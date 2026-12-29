@@ -27,6 +27,7 @@ $cookies = [
 ?>
 <section class="legal__intro">
     <p class="legal__claim"><?php esc_html_e('Quelques cookies utiles, et c’est tout.', 'chassesautresor-com'); ?></p>
+    <p class="legal__minimum"><?php esc_html_e('Le strict minimum, donc pas de bandeau à accepter.', 'chassesautresor-com'); ?></p>
     <p class="legal__lead"><?php esc_html_e('Ils font marcher le site. Aucun ne sert à la publicité, ni à vous suivre d’un site à l’autre. Et vos données ne sont pas vendues.', 'chassesautresor-com'); ?></p>
     <div class="legal__cards">
         <?php foreach ($cards as [$title, $body]) : ?>

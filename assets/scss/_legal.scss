@@ -87,6 +87,15 @@
   line-height: 1.25;
 }
 
+.legal__minimum {
+  margin: 0 0 0.6rem;
+  color: #e0b76a;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+html[data-theme="day"] .legal__minimum { color: #8a4b0d; }
+
 .legal__lead {
   max-width: 44rem;
   margin: 0 0 1.75rem;

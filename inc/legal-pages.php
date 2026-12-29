@@ -46,7 +46,7 @@ function cta_current_legal_page(): string
 }
 
 /**
- * Tabs for the legal pages the visitor can really open.
+ * Tabs for the legal pages that are published.
  *
  * @return array<int, array{slug:string, label:string, url:string}>
  */
@@ -54,10 +54,6 @@ function cta_legal_tabs(): array
 {
     $tabs = [];
     foreach (cta_legal_pages() as $slug => $page) {
-        if ($slug === 'conditions-generales-de-vente' && !cta_visitor_reads_sale_terms()) {
-            continue;
-        }
-
         $url = cta_get_footer_page_url($slug);
         if ($url !== '') {
             $tabs[] = ['slug' => $slug, 'label' => $page['label'], 'url' => $url];
@@ -65,17 +61,6 @@ function cta_legal_tabs(): array
     }
 
     return $tabs;
-}
-
-/** While the showcase is closed, the terms of sale open together with the sales. */
-function cta_visitor_reads_sale_terms(): bool
-{
-    if (!function_exists('cat_is_development_mode') || !cat_is_development_mode()) {
-        return true;
-    }
-
-    return (function_exists('cat_user_can_access_workshop') && cat_user_can_access_workshop())
-        || (function_exists('cat_pass_sales_are_open') && cat_pass_sales_are_open());
 }
 
 /**
