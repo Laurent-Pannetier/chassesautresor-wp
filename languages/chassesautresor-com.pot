@@ -968,7 +968,7 @@ msgstr ""
 
 #: inc/enigme/reponses.php:462
 #, php-format
-msgid "[Chasses au Trésor] %1$s — %2$s"
+msgid "[balezes] %1$s — %2$s"
 msgstr ""
 
 #: inc/enigme/reponses.php:491

@@ -969,8 +969,8 @@ msgstr "Réessayer"
 
 #: inc/enigme/reponses.php:462
 #, fuzzy, php-format
-msgid "[Chasses au Trésor] %1$s — %2$s"
-msgstr "Chasses au Trésor"
+msgid "[balezes] %1$s — %2$s"
+msgstr "[balezes] %1$s — %2$s"
 
 #: inc/enigme/reponses.php:491
 #, fuzzy, php-format

@@ -965,8 +965,8 @@ msgstr "Try again"
 
 #: inc/enigme/reponses.php:462
 #, fuzzy, php-format
-msgid "[Chasses au Trésor] %1$s — %2$s"
-msgstr "Treasure hunts"
+msgid "[balezes] %1$s — %2$s"
+msgstr "[balezes] %1$s — %2$s"
 
 #: inc/enigme/reponses.php:491
 #, php-format
