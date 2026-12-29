@@ -1745,7 +1745,7 @@ html[data-theme="day"] .home-enigmas-preserve {
 .equipe-performance__compact {
   display: grid;
   grid-column: 1 / -1;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.65rem;
   margin-top: 0;
 }
@@ -3043,10 +3043,6 @@ html[data-theme="day"] .app-reglement__content :is(h2, h3, h4) {
 
   .player-summary {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .equipe-performance__summary {
-    grid-template-columns: 1.4fr minmax(0, 1fr);
   }
 
   .progression-data-table--player-ranking th:nth-child(3),

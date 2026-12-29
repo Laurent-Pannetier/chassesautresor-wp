@@ -459,11 +459,13 @@ if ($edition_active && !$est_complet) {
       ?>
       <div class="meta-row svg-xsmall meta-row--headline">
         <div class="meta-regular">
+          <?php if (!$compact_experience) : ?>
           <span class="meta-indic meta-indic--static">
             <?php echo get_svg_icon('enigme'); ?>
             <span class="meta-indic__count" aria-hidden="true"><?= esc_html($total_enigmes_formatted); ?></span>
             <span class="screen-reader-text"><?= esc_html($label_total_enigmes); ?></span>
           </span>
+          <?php endif; ?>
           <span class="meta-indic meta-indic--static">
             <?php echo get_svg_icon('participants'); ?>
             <span class="meta-indic__count" aria-hidden="true"><?= esc_html($nb_joueurs_formatted); ?></span>

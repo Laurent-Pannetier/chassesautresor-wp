@@ -148,6 +148,7 @@ $has_reward = !empty($reward_title) && (float) $reward_value > 0;
             </div>
 
             <div class="carte-wide__metas meta-row svg-xsmall">
+                <?php if (!(function_exists('cat_is_single_hunt_mode') && cat_is_single_hunt_mode())) : ?>
                 <div class="meta-regular meta-regular--enigmes">
                     <?php echo get_svg_icon('enigme'); ?>
                     <span class="meta-label">
@@ -161,6 +162,7 @@ $has_reward = !empty($reward_title) && (float) $reward_value > 0;
                         ?>
                     </span>
                 </div>
+                <?php endif; ?>
                 <div class="meta-regular meta-regular--participants">
                     <?php echo get_svg_icon('participants'); ?>
                     <span class="meta-label"><?php echo esc_html($infos['nb_joueurs_label']); ?></span>

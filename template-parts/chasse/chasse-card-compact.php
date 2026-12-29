@@ -6,7 +6,9 @@ if (!isset($args['chasse_id']) || empty($args['chasse_id'])) {
 }
 
 $chasse_id = (int) $args['chasse_id'];
-$show_progression = $args['show_progression'] ?? true;
+// A single hunt keeps its number of riddles to itself.
+$show_progression = ($args['show_progression'] ?? true)
+    && !(function_exists('cat_is_single_hunt_mode') && cat_is_single_hunt_mode());
 $infos     = preparer_infos_affichage_carte_chasse(
     $chasse_id,
     300,

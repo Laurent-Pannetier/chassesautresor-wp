@@ -13,6 +13,9 @@ $use_short_dates = !empty($args['use_short_dates']);
 $tooltip_enigmes = $args['tooltip_enigmes'] ?? __('nombre d\'énigmes', 'chassesautresor-com');
 $tooltip_joueurs = $args['tooltip_joueurs'] ?? __('nombre de joueurs', 'chassesautresor-com');
 
+// A single hunt keeps its number of riddles to itself.
+$montrer_enigmes = !(function_exists('cat_is_single_hunt_mode') && cat_is_single_hunt_mode());
+
 $date_debut_key = $use_short_dates ? 'date_debut_court' : 'date_debut';
 $date_fin_key   = $use_short_dates ? 'date_fin_court' : 'date_fin';
 
@@ -36,12 +39,15 @@ $date_fin   = isset($infos[$date_fin_key]) ? (string) $infos[$date_fin_key] : ''
 <div class="<?php echo esc_attr($wrapper_class); ?>">
     <div class="meta-regular">
         <?php if ($display_mode === 'text') : ?>
+            <?php if ($montrer_enigmes) : ?>
             <?php echo get_svg_icon('enigme'); ?>
             <?php echo esc_html($label_enigmes); ?>
             &mdash;
+            <?php endif; ?>
             <?php echo get_svg_icon('participants'); ?>
             <?php echo esc_html($label_joueurs); ?>
         <?php elseif ($display_mode === 'counts') : ?>
+            <?php if ($montrer_enigmes) : ?>
             <span
                 class="meta-indic meta-indic--static"
                 title="<?php echo esc_attr($label_enigmes); ?>"
@@ -50,6 +56,7 @@ $date_fin   = isset($infos[$date_fin_key]) ? (string) $infos[$date_fin_key] : ''
                 <?php echo get_svg_icon('enigme'); ?>
                 <span class="meta-indic__count"><?php echo esc_html($nombre_enigmes_format); ?></span>
             </span>
+            <?php endif; ?>
             <span
                 class="meta-indic meta-indic--static"
                 title="<?php echo esc_attr($label_joueurs); ?>"
@@ -59,6 +66,7 @@ $date_fin   = isset($infos[$date_fin_key]) ? (string) $infos[$date_fin_key] : ''
                 <span class="meta-indic__count"><?php echo esc_html($nombre_joueurs_format); ?></span>
             </span>
         <?php else : ?>
+            <?php if ($montrer_enigmes) : ?>
             <button
                 type="button"
                 class="meta-indic"
@@ -67,6 +75,7 @@ $date_fin   = isset($infos[$date_fin_key]) ? (string) $infos[$date_fin_key] : ''
                 <?php echo get_svg_icon('enigme'); ?>
                 <span class="meta-indic__count"><?php echo esc_html($nombre_enigmes_format); ?></span>
             </button>
+            <?php endif; ?>
             <button
                 type="button"
                 class="meta-indic"
