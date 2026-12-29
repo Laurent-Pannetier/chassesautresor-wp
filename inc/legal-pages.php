@@ -90,3 +90,18 @@ function cta_legal_sections(string $html): array
 
     return ['html' => $html, 'sections' => $sections];
 }
+
+/**
+ * Write e-mail addresses as HTML codes: same text and link for a reader, harder to collect for a simple robot.
+ */
+function cta_mask_emails(string $html): string
+{
+    return (string) preg_replace_callback(
+        '/[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/i',
+        static fn (array $match): string => implode('', array_map(
+            static fn (string $char): string => '&#' . ord($char) . ';',
+            str_split($match[0])
+        )),
+        $html
+    );
+}

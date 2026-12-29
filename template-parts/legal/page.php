@@ -7,7 +7,7 @@ if ($page === null) {
     return;
 }
 
-$text = cta_legal_sections((string) apply_filters('the_content', get_the_content()));
+$text = cta_legal_sections(cta_mask_emails((string) apply_filters('the_content', get_the_content())));
 ?>
 <div class="legal">
     <nav class="legal__tabs" aria-label="<?php esc_attr_e('Pages légales', 'chassesautresor-com'); ?>">

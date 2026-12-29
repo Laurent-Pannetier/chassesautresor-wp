@@ -1,7 +1,5 @@
 <?php
 defined( 'ABSPATH' ) || exit;
-
-$mail = 'contact@balezes.com';
 ?>
 <div class="legal contact-page">
     <header class="legal__panel contact-page__panel">
@@ -19,13 +17,6 @@ $mail = 'contact@balezes.com';
             <section>
                 <h2><?php esc_html_e('Une piste à vérifier', 'chassesautresor-com'); ?></h2>
                 <p><?php esc_html_e('Bec cousu : nous ne confirmons aucune piste, à personne. C’est la même règle pour tous.', 'chassesautresor-com'); ?></p>
-            </section>
-            <section>
-                <h2><?php esc_html_e('Par e-mail', 'chassesautresor-com'); ?></h2>
-                <p>
-                    <?php esc_html_e('Vous préférez votre messagerie ?', 'chassesautresor-com'); ?>
-                    <a href="<?php echo esc_url('mailto:' . $mail); ?>"><?php echo esc_html($mail); ?></a>
-                </p>
             </section>
         </div>
         <div class="contact-page__form">
