@@ -22,13 +22,13 @@ $cookies = [
     [__('Session', 'chassesautresor-com'), __('Vous montrer un message au bon moment, par exemple une confirmation.', 'chassesautresor-com'), $session],
     [__('Connexion', 'chassesautresor-com'), __('Vous garder connecté à votre compte. Avec Google ou Discord, un cookie de plus sécurise l’aller-retour pendant 10 minutes.', 'chassesautresor-com'), __('14 jours au plus', 'chassesautresor-com')],
     [__('Lecture', 'chassesautresor-com'), __('Retrouver la case où vous en étiez dans la BD.', 'chassesautresor-com'), $session],
-    [__('Commande', 'chassesautresor-com'), __('Suivre votre achat jusqu’au bout. Stripe ajoute les siens contre la fraude, sur la page de paiement.', 'chassesautresor-com'), __('De 30 minutes à 1 an', 'chassesautresor-com')],
+    [__('Commande', 'chassesautresor-com'), __('Suivre votre achat jusqu’au bout. Sur la page de paiement, Stripe ajoute les siens contre la fraude : ils reconnaissent votre appareil d’un achat à l’autre.', 'chassesautresor-com'), __('2 ans au plus', 'chassesautresor-com')],
 ];
 ?>
 <section class="legal__intro">
     <p class="legal__claim"><?php esc_html_e('Quelques cookies utiles, et c’est tout.', 'chassesautresor-com'); ?></p>
     <p class="legal__minimum"><?php esc_html_e('Le strict minimum, donc pas de bandeau à accepter.', 'chassesautresor-com'); ?></p>
-    <p class="legal__lead"><?php esc_html_e('Ils font marcher le site. Aucun ne sert à la publicité, ni à vous suivre d’un site à l’autre. Et vos données ne sont pas vendues.', 'chassesautresor-com'); ?></p>
+    <p class="legal__lead"><?php esc_html_e('Ils font marcher le site. Aucun ne sert à la publicité, ni à étudier vos visites. Et vos données ne sont pas vendues.', 'chassesautresor-com'); ?></p>
     <div class="legal__cards">
         <?php foreach ($cards as [$title, $body]) : ?>
             <div class="legal__card">
