@@ -62,6 +62,14 @@ $button = static function (string $task, string $label, bool $ghost = false) use
             $button('annuler', __('Annuler', 'chassesautresor-com'), true);
             ?>
         </div>
+        <?php if ($panel['robot']) : ?>
+            <p class="account-discord__text">
+                <?php esc_html_e(
+                    'Vous entrerez sur le serveur de la chasse. Ses membres verront votre pseudo Discord.',
+                    'chassesautresor-com'
+                ); ?>
+            </p>
+        <?php endif; ?>
         <p class="account-field__hint">
             <?php esc_html_e(
                 'Pour en choisir un autre, cliquez sur « Ce n’est pas vous ? » dans la fenêtre de Discord.',
@@ -107,12 +115,19 @@ $button = static function (string $task, string $label, bool $ghost = false) use
                     }
                     ?>
                 </p>
+                <?php if ($panel['waiting']) : ?>
+                    <p class="account-field__hint">
+                        <?php esc_html_e('Vos salons s’ouvrent dans quelques minutes.', 'chassesautresor-com'); ?>
+                    </p>
+                <?php endif; ?>
             </div>
             <div class="account-discord__actions">
                 <?php if ($state !== 'linked') : ?>
                     <?php $button('relier', __('Relier', 'chassesautresor-com'), true); ?>
                 <?php else : ?>
-                    <?php if ($panel['server_url'] !== '') : ?>
+                    <?php if ($panel['robot'] && !$panel['present']) : ?>
+                        <?php $button('relier', __('Rejoindre le serveur', 'chassesautresor-com')); ?>
+                    <?php elseif ($panel['server_url'] !== '') : ?>
                         <a
                             class="account-button"
                             href="<?php echo esc_url((string) $panel['server_url']); ?>"
