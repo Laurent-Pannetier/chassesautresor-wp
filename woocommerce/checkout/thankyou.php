@@ -10,6 +10,7 @@
 
 defined('ABSPATH') || exit;
 
+use ChassesAuTresor\Core\Discord\DiscordTeamCard;
 use ChassesAuTresor\Core\Passes\PassOrderHandler;
 use ChassesAuTresor\Core\Passes\PassPurchaseHandler;
 use ChassesAuTresor\Core\Passes\PassTeamBridge;
@@ -118,6 +119,11 @@ do_action('woocommerce_before_thankyou', $order->get_id());
                     });
                 });
                 </script>
+                <?php
+                if (class_exists(DiscordTeamCard::class) && (int) $order->get_user_id() === get_current_user_id()) {
+                    echo DiscordTeamCard::html(get_current_user_id());
+                }
+                ?>
             <?php endif; ?>
             <p class="pass-page__actions">
                 <?php if ($pass_team !== null) : ?>

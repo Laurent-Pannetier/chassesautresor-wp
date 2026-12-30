@@ -4107,6 +4107,88 @@ body.admin-bar.shell-edition .app-sidebar {
   text-transform: none;
 }
 
+.equipe-salon {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid var(--shell-border);
+  border-radius: 0.9rem;
+  color: var(--shell-text);
+  scroll-margin-top: 6rem;
+}
+
+.equipe-hero .equipe-salon {
+  margin: 0;
+}
+
+.equipe-salon h3 {
+  margin: 0;
+  color: var(--shell-text);
+  font-size: 1.05rem;
+  text-transform: none;
+}
+
+.equipe-salon p,
+.equipe-salon form {
+  margin: 0;
+}
+
+.equipe-salon .equipe-salon__note {
+  color: var(--shell-muted);
+  font-size: 0.92rem;
+}
+
+.equipe-salon .equipe-salon__bouton,
+.equipe-salon .equipe-salon__bouton:hover,
+.equipe-salon .equipe-salon__bouton:focus {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.5rem 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--shell-accent);
+  color: #04262b;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  text-transform: none;
+  transform: none;
+  box-shadow: none;
+}
+
+.equipe-salon .equipe-salon__bouton:hover {
+  filter: brightness(1.1);
+}
+
+.equipe-salon .equipe-salon__bouton:focus-visible,
+.equipe-salon .equipe-salon__fermer:focus-visible {
+  outline: 2px solid var(--shell-text);
+  outline-offset: 2px;
+}
+
+.equipe-salon .equipe-salon__fermer,
+.equipe-salon .equipe-salon__fermer:hover,
+.equipe-salon .equipe-salon__fermer:focus {
+  margin: 0;
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  color: var(--shell-muted);
+  font-size: 0.92rem;
+  font-weight: 400;
+  text-decoration: underline;
+  text-transform: none;
+  transform: none;
+  box-shadow: none;
+}
+
 .equipe-invitation__lien {
   display: flex;
   flex-wrap: wrap;

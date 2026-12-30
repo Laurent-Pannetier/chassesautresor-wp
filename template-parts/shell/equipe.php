@@ -95,6 +95,9 @@ if ($teamId > 0 && class_exists($bridge)) {
     $pass = $bridge::view($teamId, $userId);
     $view['pass'] = $pass === null ? null : $pass + ['url' => $bridge::inviteUrl((string) $team['code'])];
 }
+if ($teamId > 0 && class_exists(ChassesAuTresor\Core\Discord\DiscordTeamCard::class)) {
+    $view['salon'] = ChassesAuTresor\Core\Discord\DiscordTeamCard::html($userId, true);
+}
 // Before the opening, the progress table would give away the number of riddles.
 $closed = function_exists('cat_is_showcase_visitor') && cat_is_showcase_visitor();
 if (
