@@ -93,6 +93,11 @@ function cta_get_footer_legal_links(): array
         $links[] = cta_build_footer_link(__('CGV', 'chassesautresor-com'), $termsUrl);
     }
 
+    $rulesUrl = function_exists('cat_hunt_rules_public_url') ? cat_hunt_rules_public_url() : '';
+    if ($rulesUrl !== '') {
+        $links[] = cta_build_footer_link(__('Règlement', 'chassesautresor-com'), $rulesUrl);
+    }
+
     $privacyUrl = function_exists('get_privacy_policy_url') ? (string) get_privacy_policy_url() : '';
     if ($privacyUrl !== '') {
         $links[] = cta_build_footer_link(

@@ -253,6 +253,36 @@ $steps    = [
 
 <section class="ventes-bloc">
     <h3><?php esc_html_e('Frais avancés par Laurent', 'chassesautresor-com'); ?></h3>
+    <?php if ($keeper) : ?>
+        <details class="ventes-ajout">
+            <summary class="ventes-bouton ventes-bouton--ajout"><?php esc_html_e('Ajouter un frais', 'chassesautresor-com'); ?></summary>
+            <form class="ventes-form" data-ventes-tache="frais">
+                <label>
+                    <?php esc_html_e('Date', 'chassesautresor-com'); ?>
+                    <input
+                        type="date"
+                        name="date"
+                        value="<?php echo esc_attr($report->today); ?>"
+                        max="<?php echo esc_attr($report->today); ?>"
+                        required
+                    >
+                </label>
+                <label class="ventes-form__large">
+                    <?php esc_html_e('Frais', 'chassesautresor-com'); ?>
+                    <input type="text" name="libelle" maxlength="80" required>
+                </label>
+                <label>
+                    <?php esc_html_e('Montant en euros', 'chassesautresor-com'); ?>
+                    <input type="text" name="montant" inputmode="decimal" placeholder="64,90" required>
+                </label>
+                <label class="ventes-form__large">
+                    <?php esc_html_e('Facture, PDF ou image (facultatif)', 'chassesautresor-com'); ?>
+                    <input type="file" name="facture" accept=".pdf,.jpg,.jpeg,.png,.webp">
+                </label>
+                <button type="submit" class="ventes-bouton"><?php esc_html_e('Enregistrer le frais', 'chassesautresor-com'); ?></button>
+            </form>
+        </details>
+    <?php endif; ?>
     <?php if ($report->expenses === []) : ?>
         <p class="ventes-note"><?php esc_html_e('Aucun frais pour l’instant.', 'chassesautresor-com'); ?></p>
     <?php else : ?>
@@ -325,36 +355,6 @@ $steps    = [
                 </tfoot>
             </table>
         </div>
-    <?php endif; ?>
-    <?php if ($keeper) : ?>
-        <details class="ventes-ajout">
-            <summary class="ventes-bouton"><?php esc_html_e('Ajouter un frais', 'chassesautresor-com'); ?></summary>
-            <form class="ventes-form" data-ventes-tache="frais">
-                <label>
-                    <?php esc_html_e('Date', 'chassesautresor-com'); ?>
-                    <input
-                        type="date"
-                        name="date"
-                        value="<?php echo esc_attr($report->today); ?>"
-                        max="<?php echo esc_attr($report->today); ?>"
-                        required
-                    >
-                </label>
-                <label class="ventes-form__large">
-                    <?php esc_html_e('Frais', 'chassesautresor-com'); ?>
-                    <input type="text" name="libelle" maxlength="80" required>
-                </label>
-                <label>
-                    <?php esc_html_e('Montant en euros', 'chassesautresor-com'); ?>
-                    <input type="text" name="montant" inputmode="decimal" placeholder="64,90" required>
-                </label>
-                <label class="ventes-form__large">
-                    <?php esc_html_e('Facture, PDF ou image (facultatif)', 'chassesautresor-com'); ?>
-                    <input type="file" name="facture" accept=".pdf,.jpg,.jpeg,.png,.webp">
-                </label>
-                <button type="submit" class="ventes-bouton"><?php esc_html_e('Enregistrer le frais', 'chassesautresor-com'); ?></button>
-            </form>
-        </details>
     <?php endif; ?>
 </section>
 

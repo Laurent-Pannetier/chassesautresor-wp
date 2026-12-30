@@ -280,6 +280,14 @@ $isShowcaseVisitor = function_exists('cat_is_showcase_visitor') && cat_is_showca
             <h2 id="single-hunt-final-title">
                 <?php esc_html_e('Votre prochaine découverte commence ici.', 'chassesautresor-com'); ?>
             </h2>
+            <?php
+            $rulesUrl = function_exists('cat_hunt_rules_public_url') ? cat_hunt_rules_public_url() : '';
+            $rulesLink = $rulesUrl === '' ? '' : sprintf(
+                '<p class="showcase-rules"><a href="%s">%s</a></p>',
+                esc_url($rulesUrl),
+                esc_html__('Lire le règlement', 'chassesautresor-com')
+            );
+            ?>
             <div class="single-hunt-home__actions single-hunt-home__actions--centered">
                 <?php if ($isShowcaseVisitor) : ?>
                     <?php
@@ -290,12 +298,14 @@ $isShowcaseVisitor = function_exists('cat_is_showcase_visitor') && cat_is_showca
                     if ($priceLine !== '') {
                         printf('<p class="showcase-price">%s</p>', esc_html($priceLine));
                     }
+                    echo $rulesLink; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
                     if (!$showcasePass && function_exists('cat_render_registration_notify_form')) {
                         cat_render_registration_notify_form();
                     }
                     ?>
                 <?php else : ?>
                     <?php echo $finalCtaHtml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                    <?php echo $rulesLink; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                 <?php endif; ?>
             </div>
         </div>

@@ -385,8 +385,30 @@
   }
 }
 
+#chasse-ventes-comptes .ventes-bouton--ajout {
+  gap: 0.5rem;
+  border: 2px solid var(--shell-accent-ink);
+  background: var(--shell-accent-soft);
+
+  &::before {
+    content: "+";
+    color: var(--shell-accent-ink);
+    font-size: 1.35rem;
+    line-height: 1;
+  }
+
+  &:hover {
+    background: var(--shell-accent);
+    color: var(--shell-accent-text);
+
+    &::before {
+      color: inherit;
+    }
+  }
+}
+
 .ventes-ajout {
-  margin-top: 0.75rem;
+  margin: 0.75rem 0 1rem;
 
   > summary {
     list-style: none;
