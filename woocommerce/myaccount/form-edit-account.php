@@ -71,6 +71,8 @@ $wants_notice = $show_notify
     && class_exists(\ChassesAuTresor\Core\Site\RegistrationNotifyService::class)
     && (new \ChassesAuTresor\Core\Site\RegistrationNotifyService())->userWantsNotice($user_id);
 
+$discord_panel = function_exists('cat_discord_panel') ? cat_discord_panel($user_id) : null;
+
 $error_notices = [];
 if ($has_save_error && function_exists('wc_get_notices')) {
     foreach ((array) wc_get_notices('error') as $notice) {
@@ -254,6 +256,8 @@ if (function_exists('wc_logout_url')) {
             <?php endif; ?>
         </p>
     </section>
+
+    <?php get_template_part('template-parts/account/discord', null, ['panel' => $discord_panel]); ?>
 
     <div class="account-profile__grid">
         <section class="account-panel account-login-card" aria-labelledby="account-login-title">

@@ -8,7 +8,7 @@ $cards = [
     ],
     [
         __('Vous jouez', 'chassesautresor-com'),
-        __('Votre pseudo, votre e-mail et votre progression. Avec chaque réponse à une énigme, l’adresse IP et le navigateur, gardés 12 mois contre la triche.', 'chassesautresor-com'),
+        __('Votre pseudo, votre e-mail et votre progression. Avec chaque réponse à une énigme, l’adresse IP et le navigateur, gardés 12 mois contre la triche. Si vous reliez Discord, votre identifiant et votre pseudo Discord, jusqu’à ce que vous le déliiez.', 'chassesautresor-com'),
     ],
     [
         __('Vous achetez', 'chassesautresor-com'),

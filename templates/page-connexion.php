@@ -73,6 +73,8 @@ $showSocialConfirm = str_starts_with((string) ($auth['info'] ?? ''), 'social_');
                 <h2><?php esc_html_e('Mot de passe oublié', 'chassesautresor-com'); ?></h2>
             <?php elseif ($view === 'relier') : ?>
                 <h2><?php esc_html_e('Relier ce compte', 'chassesautresor-com'); ?></h2>
+            <?php elseif ($view === 'nouveau') : ?>
+                <h2><?php esc_html_e('Avez-vous déjà un compte ?', 'chassesautresor-com'); ?></h2>
             <?php elseif ($view === 'cgu') : ?>
                 <h2><?php esc_html_e('Avant de continuer', 'chassesautresor-com'); ?></h2>
             <?php else : ?>
@@ -105,6 +107,33 @@ $showSocialConfirm = str_starts_with((string) ($auth['info'] ?? ''), 'social_');
                         <?php esc_html_e('Continuer', 'chassesautresor-com'); ?>
                     </button>
                 </form>
+            <?php elseif ($view === 'nouveau') : ?>
+                <p class="auth-card__lead">
+                    <?php
+                    echo esc_html(sprintf(
+                        /* translators: %s: Discord name. */
+                        __('Aucun compte du site n’est relié au Discord %s.', 'chassesautresor-com'),
+                        (string) ($auth['signup_name'] ?? '')
+                    ));
+                    ?>
+                </p>
+                <form class="auth-form" method="post" action="<?php echo esc_url($pageUrl); ?>">
+                    <?php wp_nonce_field('cat_auth_nouveau'); ?>
+                    <input type="hidden" name="cat_auth_action" value="nouveau">
+                    <input type="hidden" name="redirect_to" value="<?php echo esc_attr($redirect); ?>">
+                    <button class="auth-submit" type="submit" name="choix" value="existant">
+                        <?php esc_html_e('Oui, me connecter à mon compte', 'chassesautresor-com'); ?>
+                    </button>
+                    <button class="auth-email-toggle" type="submit" name="choix" value="creer">
+                        <?php esc_html_e('Non, créer un compte', 'chassesautresor-com'); ?>
+                    </button>
+                </form>
+                <p class="auth-card__lead">
+                    <?php esc_html_e(
+                        'Votre pass et votre progression restent sur le compte où vous jouez déjà.',
+                        'chassesautresor-com'
+                    ); ?>
+                </p>
             <?php elseif ($view === 'relier') : ?>
                 <p class="auth-card__lead">
                     <?php

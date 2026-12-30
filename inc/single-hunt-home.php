@@ -950,6 +950,10 @@ function cat_single_hunt_prefer_home_over_account(string $redirect): string
     if (!function_exists('cat_is_single_hunt_mode') || !cat_is_single_hunt_mode()) {
         return $redirect;
     }
+    // The player comes back to confirm a Discord account waiting on the profile.
+    if ((string) wp_parse_url($redirect, PHP_URL_QUERY) === 'discord=confirmer') {
+        return $redirect;
+    }
     if (!function_exists('wc_get_page_permalink')) {
         return $redirect;
     }

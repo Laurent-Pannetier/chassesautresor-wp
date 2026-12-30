@@ -136,7 +136,7 @@ add_action('wp_enqueue_scripts', 'cta_auth_screen_assets');
 function cta_auth_screen_context(): array
 {
     $view = isset($_GET['vue']) ? sanitize_key((string) wp_unslash($_GET['vue'])) : 'login';
-    $allowed = ['login', 'inscription', 'mot-de-passe', 'relier', 'cgu'];
+    $allowed = ['login', 'inscription', 'mot-de-passe', 'relier', 'cgu', 'nouveau'];
     if (!in_array($view, $allowed, true)) {
         $view = 'login';
     }
@@ -163,6 +163,14 @@ function cta_auth_screen_context(): array
         }
     }
 
+    $signupName = $view === 'nouveau' && class_exists(\ChassesAuTresor\Core\Auth\SocialAuthService::class)
+        ? (new \ChassesAuTresor\Core\Auth\SocialAuthService())->pendingSignup()
+        : '';
+    if ($view === 'nouveau' && $signupName === '') {
+        $view = 'login';
+        $error = $error !== '' ? $error : 'lien_expire';
+    }
+
     $hunt = cta_auth_screen_hunt($redirect);
     $ready = function_exists('cat_social_auth_ready_providers') ? cat_social_auth_ready_providers() : [];
     $emailRequested = isset($_GET['email']) && (string) wp_unslash($_GET['email']) === '1';
@@ -182,6 +190,7 @@ function cta_auth_screen_context(): array
         'registration_open' => get_option('users_can_register') === '1',
         'hunt' => $hunt,
         'logo_html' => cta_auth_screen_logo(),
+        'signup_name' => $signupName,
         'link_provider' => (string) ($pending['provider'] ?? ''),
         'link_valid' => !empty($pending['valid']),
         'site_name' => (string) get_bloginfo('name'),

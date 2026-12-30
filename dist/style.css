@@ -21291,6 +21291,45 @@ html:not([data-theme=day]) .woocommerce-page .account-profile .show-password-inp
   flex: 1 1 12rem;
 }
 
+.account-discord {
+  scroll-margin-top: 6rem;
+}
+
+.account-discord__text,
+.account-discord__notice {
+  margin: 0;
+  color: var(--shell-text);
+  line-height: 1.5;
+}
+
+.account-discord__notice {
+  font-weight: 600;
+}
+.account-discord__notice.is-error {
+  color: #d4534e;
+}
+
+.account-discord__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.account-discord__actions form {
+  margin: 0;
+}
+
+.account-discord__unlink summary {
+  width: -moz-fit-content;
+  width: fit-content;
+  padding: 0.35rem 0;
+  color: var(--shell-muted);
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.account-discord__unlink form {
+  margin: 0.6rem 0 0;
+}
+
 .account-inline-form[hidden],
 .account-player-card__identity[hidden],
 .account-login-row[hidden] {
