@@ -122,6 +122,18 @@ body.auth-gate {
   line-height: 1.25;
 }
 
+/* The picture already shows the title: keep it for screen readers only. */
+.auth-card__caption .auth-card__title-in-image {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .auth-card__caption p {
   margin: 0.4rem 0 0;
   color: var(--auth-muted);

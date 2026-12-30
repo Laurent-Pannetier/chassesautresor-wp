@@ -2224,6 +2224,7 @@ body.shell-edition .edition-panel .champ-chasse.champ-img {
   position: relative;
   aspect-ratio: 16/10;
   background: radial-gradient(circle at 75% 20%, rgba(205, 127, 50, 0.45), transparent 65%), #0b1738;
+  /* The title is drawn in the picture: never crop it. */
 }
 .pass-ticket__art img {
   display: block;
@@ -2234,11 +2235,39 @@ body.shell-edition .edition-panel .champ-chasse.champ-img {
   -o-object-position: 72% 30%;
      object-position: 72% 30%;
 }
+.pass-ticket__art--titled {
+  aspect-ratio: 16/9;
+}
+.pass-ticket__art--titled img {
+  -o-object-position: center;
+     object-position: center;
+}
 .pass-ticket__art::after {
   position: absolute;
   inset: 45% 0 -1px;
   content: "";
   background: linear-gradient(to bottom, transparent, var(--ticket-bg));
+}
+
+/* The picture already shows the title: it stays fully lit, and the text title is kept for screen readers. */
+.pass-ticket__art--titled::after {
+  inset: 88% 0 -1px;
+}
+.pass-ticket__art--titled + .pass-ticket__body {
+  margin-top: 0;
+  padding-top: 0.75rem;
+}
+.pass-ticket__art--titled + .pass-ticket__body .pass-ticket__kind {
+  font-size: 1.35rem;
+}
+.pass-ticket__art--titled + .pass-ticket__body .pass-ticket__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .pass-ticket__stamp {
@@ -27959,6 +27988,18 @@ body.auth-gate {
   color: var(--auth-text);
   font-size: 1.35rem;
   line-height: 1.25;
+}
+
+/* The picture already shows the title: keep it for screen readers only. */
+.auth-card__caption .auth-card__title-in-image {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .auth-card__caption p {

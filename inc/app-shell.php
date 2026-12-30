@@ -649,7 +649,25 @@ function cta_shell_hunt_banner_image_source(int $huntId): array
  */
 function cta_shell_hunt_image_url(int $huntId): string
 {
-    $image = cta_shell_hunt_image_source($huntId)['url'];
+    return cta_shell_prefer_webp_url(cta_shell_hunt_image_source($huntId)['url']);
+}
+
+/**
+ * Hunt image that already carries the title. Empty when the hunt has none.
+ */
+function cta_shell_hunt_titled_image_url(int $huntId): string
+{
+    if (!class_exists(\ChassesAuTresor\Core\Site\HuntTitledImage::class)) {
+        return '';
+    }
+
+    $id = \ChassesAuTresor\Core\Site\HuntTitledImage::id($huntId);
+
+    return $id > 0 ? cta_shell_prefer_webp_url((string) wp_get_attachment_image_url($id, 'full')) : '';
+}
+
+function cta_shell_prefer_webp_url(string $image): string
+{
     if ($image !== '' && function_exists('imagify_get_webp_url')) {
         $webp = imagify_get_webp_url($image);
         if (is_string($webp) && $webp !== '') {

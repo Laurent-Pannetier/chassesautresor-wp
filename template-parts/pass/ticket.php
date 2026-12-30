@@ -21,12 +21,12 @@ $stamp   = trim((string) ($args['stamp'] ?? ''));
 $seats   = max(1, (int) ($args['seats'] ?? 1));
 $team    = trim((string) ($args['team'] ?? ''));
 $opening = function_exists('cat_hunt_opening_label') ? cat_hunt_opening_label($hunt_id) : '';
-$image   = get_field('chasse_principale_image', $hunt_id);
-$image   = (int) (is_array($image) ? ($image['ID'] ?? 0) : $image);
+$titled  = \ChassesAuTresor\Core\Site\HuntTitledImage::id($hunt_id) > 0;
+$image   = \ChassesAuTresor\Core\Site\HuntTitledImage::idOrHuntImage($hunt_id);
 $art     = $image > 0 ? (string) wp_get_attachment_image_url($image, 'large') : '';
 ?>
 <article class="pass-ticket" aria-label="<?php esc_attr_e('Votre pass', 'chassesautresor-com'); ?>">
-    <div class="pass-ticket__art">
+    <div class="pass-ticket__art<?php echo $titled ? ' pass-ticket__art--titled' : ''; ?>">
         <?php if ($art !== '') : ?>
             <img src="<?php echo esc_url($art); ?>" alt="" decoding="async">
         <?php endif; ?>

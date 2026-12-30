@@ -59,7 +59,9 @@ $showSocialConfirm = str_starts_with((string) ($auth['info'] ?? ''), 'social_');
                 </div>
             </figure>
             <div class="auth-card__caption">
-                <h1><?php echo esc_html((string) ($hunt['title'] ?? '')); ?></h1>
+                <h1<?php echo empty($hunt['image_titled']) ? '' : ' class="auth-card__title-in-image"'; ?>><?php
+                    echo esc_html((string) ($hunt['title'] ?? ''));
+                ?></h1>
                 <?php if (!empty($hunt['description'])) : ?>
                     <p><?php echo esc_html((string) $hunt['description']); ?></p>
                 <?php endif; ?>

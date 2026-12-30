@@ -34,6 +34,8 @@ if (class_exists(\ChassesAuTresor\Core\Progress\HuntEngagementRepository::class)
 
 $image_id   = $infos_chasse['image_id'] ?? null;
 $image_url  = $image_id ? wp_get_attachment_image_src($image_id, 'thumbnail')[0] : null;
+$titled_image_id  = \ChassesAuTresor\Core\Site\HuntTitledImage::id((int) $chasse_id);
+$titled_image_url = $titled_image_id > 0 ? (string) wp_get_attachment_image_url($titled_image_id, 'thumbnail') : '';
 $banner_raw = function_exists('get_field') ? get_field('chasse_bandeau_accueil', $chasse_id) : null;
 $banner_id  = 0;
 if (is_array($banner_raw)) {
@@ -624,6 +626,81 @@ $isTitreParDefaut = strtolower(trim($titre)) === strtolower($champTitreParDefaut
                             </div>
                             <input type="hidden" class="champ-input"
                                 value="<?= esc_attr($banner_id > 0 ? (string) $banner_id : ''); ?>">
+                            <div class="champ-feedback"></div>
+                            <?php
+                        },
+                    ]
+                );
+                ?>
+
+                <!-- Image avec le titre -->
+                <?php
+                get_template_part(
+                    'template-parts/common/edition-row',
+                    null,
+                    [
+                        'class'      => 'champ-chasse champ-img '
+                            . ($titled_image_id > 0 ? 'champ-rempli' : 'champ-vide')
+                            . ($peut_editer ? '' : ' champ-desactive'),
+                        'attributes' => [
+                            'data-champ'   => 'chasse_image_titre',
+                            'data-cpt'     => 'chasse',
+                            'data-post-id' => $chasse_id,
+                        ],
+                        'label' => function () {
+                            ?>
+                            <label>
+                                <?= esc_html__('Image avec le titre', 'chassesautresor-com'); ?>
+                                <span class="edition-row-hint">
+                                    <?= esc_html__(
+                                        'Pour la connexion et le pass, où l’image est seule. Le titre doit y être dessiné. '
+                                        . 'Vide : l’image de la chasse est reprise.',
+                                        'chassesautresor-com'
+                                    ); ?>
+                                </span>
+                            </label>
+                            <?php
+                        },
+                        'content' => function () use ($titled_image_url, $titled_image_id, $peut_editer, $chasse_id) {
+                            $transparent = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+                            ?>
+                            <div class="champ-affichage">
+                                <?php if ($titled_image_url !== '') : ?>
+                                    <img
+                                        src="<?= esc_url($titled_image_url); ?>"
+                                        alt="<?= esc_attr__('Image avec le titre', 'chassesautresor-com'); ?>"
+                                    />
+                                    <?php if ($peut_editer) : ?>
+                                        <button type="button"
+                                            class="champ-modifier"
+                                            data-cpt="chasse"
+                                            data-post-id="<?= esc_attr($chasse_id); ?>"
+                                            aria-label="<?= esc_attr__('Modifier l’image avec le titre', 'chassesautresor-com'); ?>">
+                                            <?= esc_html__('modifier', 'chassesautresor-com'); ?>
+                                        </button>
+                                    <?php endif; ?>
+                                <?php elseif ($peut_editer) : ?>
+                                    <button type="button"
+                                        class="champ-modifier"
+                                        data-cpt="chasse"
+                                        data-post-id="<?= esc_attr($chasse_id); ?>"
+                                        aria-label="<?= esc_attr__('Ajouter une image avec le titre', 'chassesautresor-com'); ?>">
+                                        <img
+                                            src="<?= esc_url($transparent); ?>"
+                                            alt="<?= esc_attr__('Image avec le titre', 'chassesautresor-com'); ?>"
+                                        />
+                                        <span class="champ-ajout-image">
+                                            <?= esc_html__('ajouter une image', 'chassesautresor-com'); ?>
+                                        </span>
+                                    </button>
+                                <?php else : ?>
+                                    <span class="champ-ajout-image">
+                                        <?= esc_html__('ajouter une image', 'chassesautresor-com'); ?>
+                                    </span>
+                                <?php endif; ?>
+                            </div>
+                            <input type="hidden" class="champ-input"
+                                value="<?= esc_attr($titled_image_id > 0 ? (string) $titled_image_id : ''); ?>">
                             <div class="champ-feedback"></div>
                             <?php
                         },

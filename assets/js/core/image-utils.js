@@ -132,7 +132,7 @@ function initChampImage(bloc) {
               window.mettreAJourResumeInfos();
             }
             if (
-              champ !== 'chasse_bandeau_accueil' &&
+              !['chasse_bandeau_accueil', 'chasse_image_titre', 'chasse_icone'].includes(champ) &&
               typeof window.mettreAJourVisuelCPT === 'function'
             ) {
               mettreAJourVisuelCPT(cpt, postId, ficheUrl);

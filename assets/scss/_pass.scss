@@ -110,11 +110,46 @@
         object-position: 72% 30%;
     }
 
+    /* The title is drawn in the picture: never crop it. */
+    &--titled {
+        aspect-ratio: 16 / 9;
+
+        img {
+            object-position: center;
+        }
+    }
+
     &::after {
         position: absolute;
         inset: 45% 0 -1px;
         content: "";
         background: linear-gradient(to bottom, transparent, var(--ticket-bg));
+    }
+}
+
+/* The picture already shows the title: it stays fully lit, and the text title is kept for screen readers. */
+.pass-ticket__art--titled {
+    &::after {
+        inset: 88% 0 -1px;
+    }
+
+    + .pass-ticket__body {
+        margin-top: 0;
+        padding-top: 0.75rem;
+
+        .pass-ticket__kind {
+            font-size: 1.35rem;
+        }
+
+        .pass-ticket__title {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
     }
 }
 

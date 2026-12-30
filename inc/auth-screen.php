@@ -211,7 +211,7 @@ function cta_auth_screen_context(): array
 /**
  * Image 16/9 de la chasse demandée, sinon celle de la chasse principale.
  *
- * @return array{title:string,description:string,image:string,alt:string}
+ * @return array{title:string,description:string,image:string,image_titled:bool,alt:string}
  */
 function cta_auth_screen_hunt(string $redirect): array
 {
@@ -228,8 +228,13 @@ function cta_auth_screen_hunt(string $redirect): array
 
     $title = $huntId > 0 ? (string) get_the_title($huntId) : (string) get_bloginfo('name');
     $image = '';
+    $titled = false;
     if ($huntId > 0 && function_exists('cta_shell_hunt_image_url')) {
-        $image = cta_shell_hunt_image_url($huntId);
+        $image = cta_shell_hunt_titled_image_url($huntId);
+        $titled = $image !== '';
+        if (!$titled) {
+            $image = cta_shell_hunt_image_url($huntId);
+        }
     }
 
     $description = '';
@@ -245,6 +250,7 @@ function cta_auth_screen_hunt(string $redirect): array
         'title' => $title !== '' ? $title : (string) get_bloginfo('name'),
         'description' => $description,
         'image' => $image,
+        'image_titled' => $titled,
         'alt' => $title !== '' ? $title : __('Image de la chasse', 'chassesautresor-com'),
     ];
 }
