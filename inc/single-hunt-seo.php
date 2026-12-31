@@ -338,7 +338,7 @@ function cta_render_front_page_metadata(): void
         ? trim((string) get_bloginfo('description'))
         : cta_front_page_description($facts);
     $page_url    = home_url('/');
-    $image       = get_stylesheet_directory_uri() . '/assets/images/balezes/partage-1200x630.png';
+    $image       = get_stylesheet_directory_uri() . '/assets/images/balezes/partage-antre-de-feu-1200x630.jpg';
 
     if ($facts !== null) {
         printf('<link rel="canonical" href="%s">' . "\n", esc_url($page_url));
