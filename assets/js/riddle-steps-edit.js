@@ -298,6 +298,11 @@ document.addEventListener('DOMContentLoaded', () => {
           form.querySelector('[name="piano_sequences"]').value = step.piano_sequences || '';
           form.querySelector('[name="gps_coordinates"]').value = step.gps_coordinates || '';
           form.querySelector('[name="gps_tolerance"]').value = step.gps_tolerance || '25';
+          const gpsVariants = form.querySelector('[name="gps_variants"]');
+          if (gpsVariants) {
+            gpsVariants.value = step.gps_variants || '';
+            gpsVariants.dispatchEvent(new Event('gps-variants:loaded'));
+          }
           const keyLines = form.querySelector('[name="key_lines"]');
           if (keyLines) keyLines.value = step.key_lines || '';
           const freeOrder = form.querySelector('[name="free_order"]');

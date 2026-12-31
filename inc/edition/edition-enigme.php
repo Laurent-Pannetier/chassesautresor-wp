@@ -29,6 +29,7 @@ function enqueue_script_enigme_edit()
   enqueue_core_edit_scripts([
     'edition-animation-options',
     'enigme-edit',
+    'gps-variants-edit',
     'enigme-final-answer-edit',
     'enigme-stats',
     'table-etiquette',
@@ -99,6 +100,17 @@ function enqueue_script_enigme_edit()
         'chassesautresor-com'
       ),
       'error' => __('Une erreur est survenue. Rechargez la page et réessayez.', 'chassesautresor-com'),
+    ],
+  ]);
+
+  wp_localize_script('gps-variants-edit', 'GpsVariantsEdit', [
+    'texts' => [
+      'center' => __('Centre (latitude longitude)', 'chassesautresor-com'),
+      'radius' => __('Rayon en mètres', 'chassesautresor-com'),
+      'message' => __('Message affiché au joueur', 'chassesautresor-com'),
+      'delay' => __('Relancer le délai entre deux essais, comme une mauvaise réponse', 'chassesautresor-com'),
+      'add' => __('Ajouter une variante', 'chassesautresor-com'),
+      'remove' => __('Retirer la variante', 'chassesautresor-com'),
     ],
   ]);
 

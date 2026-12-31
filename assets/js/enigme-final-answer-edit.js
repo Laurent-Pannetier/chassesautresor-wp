@@ -111,6 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
       field.value = Object.prototype.hasOwnProperty.call(values, field.name) ? values[field.name] : '';
+      if (field.name === 'gps_variants') field.dispatchEvent(new Event('gps-variants:loaded'));
     });
   };
 

@@ -86,7 +86,8 @@ const initializeGpsWidgets = root => {
       latitude.value = point.lat.toFixed(6);
       longitude.value = point.lng.toFixed(6);
       answer.value = `${latitude.value} ${longitude.value}`;
-      submit.disabled = false;
+      // Pendant le délai entre deux essais, les champs sont bloqués : le bouton le reste aussi.
+      submit.disabled = latitude.disabled;
       if (pan) map.setView(point, Math.max(map.getZoom(), 12));
     };
 
@@ -104,6 +105,10 @@ const initializeGpsWidgets = root => {
       map.setView([20, 0], 2);
       latitude.focus();
     });
+    // Un form.reset() vide les champs visibles : on les réaligne sur le repère encore posé.
+    form.addEventListener('reset', () => window.setTimeout(() => {
+      if (marker) setCoordinates(marker.getLatLng().lat, marker.getLatLng().lng);
+    }, 0));
     form.dataset.mapReady = '1';
     window.setTimeout(() => map.invalidateSize(), 0);
   });
@@ -434,6 +439,8 @@ document.addEventListener('submit', async event => {
       if (isVariant && typeof window.ctaOpenSuccessOverlay === 'function') {
         window.ctaOpenSuccessOverlay({ kind: 'variant', message });
       }
+      // Zone « pas loin » : la carte, le zoom et le repère restent en place pour chercher autour.
+      if (isVariant && form.classList.contains('riddle-step-gps-form')) return;
       const answerInput = form.querySelector('input[name="reponse"]');
       if (answerInput) answerInput.value = '';
       form.querySelectorAll('.riddle-keys__input').forEach(input => {
