@@ -820,3 +820,24 @@ html[data-theme="day"] .pass-screen {
     padding: 0.45rem 1rem;
     text-decoration: none;
 }
+
+.pass-page .equipe-salon {
+    border-color: var(--shell-accent);
+}
+
+.pass-page .pass-discord {
+    h2 {
+        margin: 0;
+        color: var(--shell-text);
+        font-family: var(--font-titre);
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.3;
+        text-transform: none;
+    }
+
+    h2 i {
+        margin-right: 0.35rem;
+        color: var(--shell-accent);
+    }
+}
