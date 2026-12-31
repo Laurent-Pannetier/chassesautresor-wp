@@ -75,7 +75,7 @@ if ($riddleId <= 0 || $visibleIds === []) {
         (int) get_current_user_id()
     );
     // Une étape terminée sans texte n’a plus rien à montrer hors de la BD,
-    // sauf les indices qui restent relisibles sur leur étape.
+    // sauf ses indices, rendus à la relecture une fois l’énigme terminée.
     if ($completed && !$hasText && $stepHints === '') {
         continue;
     }

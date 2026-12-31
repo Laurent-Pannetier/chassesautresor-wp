@@ -293,6 +293,13 @@ const unlockRiddleStepContent = (form, data) => {
   if (currentArticle?.isConnected) {
     currentArticle.classList.remove('is-current');
     currentArticle.classList.add('is-completed');
+    // Les indices d’une étape réussie passeraient pour ceux de la suivante.
+    // Le serveur ne les renvoie que pour la relecture d’une énigme terminée.
+    const reviewHints = solvedStepId
+      ? parsed.querySelector(`[data-player-step-id="${solvedStepId}"] > .zone-indices`)
+      : null;
+    currentArticle.querySelectorAll('.zone-indices').forEach(zone => zone.remove());
+    if (reviewHints) currentArticle.append(reviewHints);
     if (!hasMeaningfulStepContent(currentArticle) && !currentArticle.querySelector('.zone-indices')) {
       currentArticle.remove();
     }
