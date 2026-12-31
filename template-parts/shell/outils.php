@@ -31,17 +31,6 @@ $organizer_id = function_exists('cta_shell_editable_organizer_id')
 $organizer_edit_url = $organizer_id > 0 && function_exists('cta_shell_edition_url')
     ? cta_shell_edition_url('organisateur', $organizer_id, 'parametres')
     : '';
-$settings = function_exists('cat_get_site_experience_settings')
-    ? cat_get_site_experience_settings()
-    : [];
-$can_reset = $is_development
-    && class_exists(ChassesAuTresor\Core\Site\SiteExperienceService::class)
-    && (new ChassesAuTresor\Core\Site\SiteExperienceService())->canResetStatistics(
-        $is_admin,
-        function_exists('is_user_logged_in') && is_user_logged_in(),
-        is_array($settings) ? $settings : [],
-        $is_organizer
-    );
 $riddle_reset_hunts = [];
 $riddle_reset_catalogs = [];
 $fixture_hunt_ids = [];
@@ -75,7 +64,7 @@ $fixture_total = class_exists(ChassesAuTresor\Core\Admin\StatisticsFixtureServic
 
 $can_test_player = function_exists('cat_user_can_use_test_players') && cat_user_can_use_test_players();
 
-$show_development = $is_development && ($can_reset || $can_reset_riddle || $can_seed || $can_test_player);
+$show_development = $is_development && ($can_reset_riddle || $can_seed || $can_test_player);
 $show_disabled = $is_admin;
 ?>
 <div class="myaccount-layout">
@@ -173,62 +162,6 @@ $show_disabled = $is_admin;
                                     </script>
                             </div>
                         </div>
-                    <?php endif; ?>
-                    <?php if ($can_reset) : ?>
-                        <div class="dashboard-card outils-reset-all" data-reset-stats-card>
-                            <div class="dashboard-card-header">
-                                <i class="fas fa-undo" aria-hidden="true"></i>
-                                <h3><?php esc_html_e('Tout réinitialiser', 'chassesautresor-com'); ?></h3>
-                            </div>
-                            <div class="dashboard-card-content">
-                                <p>
-                                    <?php
-                                    esc_html_e(
-                                        'Efface pour tous les joueurs et toutes les chasses : '
-                                        . 'participations, progression, gagnants, trophées, points, '
-                                        . 'notifications et avis. Cette action est définitive.',
-                                        'chassesautresor-com'
-                                    );
-                                    ?>
-                                </p>
-                                <button type="button" class="btn-danger" data-reset-stats>
-                                    <?php esc_html_e('Tout réinitialiser', 'chassesautresor-com'); ?>
-                                </button>
-                            </div>
-                        </div>
-                        <dialog
-                            class="outils-reset-dialog"
-                            id="outils-reset-dialog"
-                            aria-labelledby="outils-reset-title"
-                        >
-                            <div class="outils-reset-dialog__panel">
-                                <h3 id="outils-reset-title">
-                                    <?php esc_html_e('Tout réinitialiser', 'chassesautresor-com'); ?>
-                                </h3>
-                                <p>
-                                    <?php
-                                    esc_html_e(
-                                        'Efface pour tous les joueurs et toutes les chasses : '
-                                        . 'participations, progression, gagnants, trophées, points, '
-                                        . 'notifications et avis. Cette action est définitive.',
-                                        'chassesautresor-com'
-                                    );
-                                    ?>
-                                </p>
-                                <label for="outils-reset-word">
-                                    <?php esc_html_e('Tapez EFFACER pour confirmer.', 'chassesautresor-com'); ?>
-                                </label>
-                                <input id="outils-reset-word" type="text" data-reset-stats-word autocomplete="off">
-                                <div class="outils-reset-dialog__actions">
-                                    <button type="button" class="btn-danger" data-reset-stats-confirm disabled>
-                                        <?php esc_html_e('Tout réinitialiser', 'chassesautresor-com'); ?>
-                                    </button>
-                                    <button type="button" class="bouton-texte" data-reset-stats-cancel>
-                                        <?php esc_html_e('Annuler', 'chassesautresor-com'); ?>
-                                    </button>
-                                </div>
-                            </div>
-                        </dialog>
                     <?php endif; ?>
                     <?php if ($can_seed) : ?>
                         <?php

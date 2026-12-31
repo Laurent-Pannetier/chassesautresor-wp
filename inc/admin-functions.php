@@ -49,44 +49,6 @@ function charger_script_autocomplete_utilisateurs() {
 }
 add_action('wp_enqueue_scripts', 'charger_script_autocomplete_utilisateurs');
 
-function charger_script_reset_stats_card() {
-    $is_account_area = preg_match('#^/mon-compte(?:/|$|\\?)#', $_SERVER['REQUEST_URI'] ?? '');
-    $on_outils = function_exists('cta_shell_request_slug') && cta_shell_request_slug() === 'outils';
-    $settings = function_exists('cat_get_site_experience_settings')
-        ? cat_get_site_experience_settings()
-        : [];
-    $is_admin = function_exists('current_user_can') && current_user_can('administrator');
-    $is_organizer = function_exists('current_user_can')
-        && (current_user_can('organisateur') || current_user_can('organisateur_creation'));
-    $development = function_exists('cat_is_development_mode') && cat_is_development_mode();
-    $can_reset = $development
-        && class_exists(ChassesAuTresor\Core\Site\SiteExperienceService::class)
-        && (new ChassesAuTresor\Core\Site\SiteExperienceService())->canResetStatistics(
-            $is_admin,
-            function_exists('is_user_logged_in') && is_user_logged_in(),
-            is_array($settings) ? $settings : [],
-            $is_organizer
-        );
-
-    if (($is_account_area || $on_outils) && $can_reset) {
-        wp_enqueue_script(
-            'reset-stats-card',
-            get_stylesheet_directory_uri() . '/assets/js/reset-stats-card.js',
-            [],
-            filemtime(get_stylesheet_directory() . '/assets/js/reset-stats-card.js'),
-            true
-        );
-        wp_localize_script('reset-stats-card', 'resetStatsCard', [
-            'ajax_url' => admin_url('admin-ajax.php'),
-            'nonce'    => wp_create_nonce('cta_reset_stats'),
-            'success'  => __('Réinitialisation terminée.', 'chassesautresor-com'),
-            'error'    => __('La réinitialisation a échoué.', 'chassesautresor-com'),
-            'ajaxError' => __('Impossible de contacter le serveur.', 'chassesautresor-com'),
-        ]);
-    }
-}
-add_action('wp_enqueue_scripts', 'charger_script_reset_stats_card');
-
 function charger_script_riddle_reset_stats_card(): void
 {
     $is_account_area = preg_match('#^/mon-compte(?:/|$|\\?)#', $_SERVER['REQUEST_URI'] ?? '');
@@ -249,14 +211,6 @@ function cta_outils_manageable_hunt_ids(): array
     $user_id = function_exists('get_current_user_id') ? (int) get_current_user_id() : 0;
 
     return (new ChassesAuTresor\Core\Site\SiteHomeCompositionService())->manageableHuntIds($user_id);
-}
-
-/**
- * Floating demo reset pastille removed: reset lives on Mon compte Accueil.
- */
-function cta_render_demo_reset_stats_button(): void
-{
-    // Intentionally empty — kept for backward-compatible hook removal sites.
 }
 
 /**

@@ -65,9 +65,10 @@ $editorialContent = $frontPage instanceof WP_Post
         <div class="single-hunt-home__demo-notice" role="status">
             <div class="conteneur">
                 <?php
-                esc_html_e(
-                    'Mode développement : cette chasse est présentée avant sa publication officielle.',
-                    'chassesautresor-com'
+                echo esc_html(
+                    function_exists('cat_is_presale_mode') && cat_is_presale_mode()
+                        ? __('Prévente : vous voyez la chasse avant son ouverture, les joueurs non.', 'chassesautresor-com')
+                        : __('Site fermé : seule l’équipe voit la chasse.', 'chassesautresor-com')
                 );
                 ?>
             </div>

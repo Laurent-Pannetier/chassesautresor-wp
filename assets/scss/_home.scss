@@ -918,6 +918,57 @@ body.admin-bar.single-chasse.cat-single-hunt.has-hero .hero-overlay {
     color: var(--color-grey-medium);
 }
 
+.home-faq {
+    margin-top: var(--space-lg);
+}
+
+.home-faq__item {
+    border-bottom: 1px solid rgba(255, 215, 0, 0.25);
+
+    summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem 0;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &::after {
+            content: '+';
+            flex: none;
+            color: var(--color-primary);
+            font-size: 1.5rem;
+            line-height: 1;
+        }
+    }
+
+    &[open] summary::after {
+        content: '\2212';
+    }
+
+    p {
+        margin: 0;
+        padding-bottom: 1.1rem;
+        line-height: 1.6;
+    }
+}
+
+html[data-theme="day"] .home-faq__item {
+    border-color: var(--shell-border);
+    color: var(--shell-text);
+
+    summary::after {
+        color: var(--color-accent);
+    }
+}
+
 .single-hunt-home__final-cta,
 .single-hunt-home__empty {
     text-align: center;

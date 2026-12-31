@@ -102,12 +102,7 @@ function cta_render_single_hunt_metadata(): void
     }
 
     $seo      = cta_get_single_hunt_seo_data();
-    $is_demo  = function_exists('cat_is_demo_mode') && cat_is_demo_mode();
     $page_url = $seo['url'] !== '' ? $seo['url'] : home_url('/');
-
-    if ($is_demo) {
-        echo '<meta name="robots" content="noindex,nofollow,noarchive">' . "\n";
-    }
 
     if ($seo['description']) {
         printf('<meta name="description" content="%s">' . "\n", esc_attr($seo['description']));
@@ -151,7 +146,177 @@ function cta_render_single_hunt_metadata(): void
 add_action('wp_head', 'cta_render_single_hunt_metadata', 2);
 
 /**
- * Prints Open Graph tags for the site homepage.
+ * What the homepage says about the featured hunt, from the values edited on the site.
+ *
+ * @return array<string, mixed>|null Null while no hunt is featured.
+ */
+function cta_front_page_hunt_facts(): ?array
+{
+    $hunt_id = function_exists('cat_get_primary_hunt_id') ? (int) cat_get_primary_hunt_id() : 0;
+    if ($hunt_id <= 0 || !function_exists('get_field') || get_post_status($hunt_id) !== 'publish') {
+        return null;
+    }
+
+    $start = function_exists('wp_timezone') ? DateTimeImmutable::createFromFormat(
+        '!Y-m-d H:i:s',
+        (string) get_post_meta($hunt_id, 'chasse_infos_date_debut', true),
+        wp_timezone()
+    ) : false;
+    $prices = ['single' => null, 'team' => null];
+    if (class_exists(ChassesAuTresor\Core\Passes\PassSettings::class)
+        && function_exists('cat_hunt_requires_pass')
+        && cat_hunt_requires_pass($hunt_id)
+    ) {
+        $settings = ChassesAuTresor\Core\Passes\PassSettings::get();
+        $prices['single'] = ChassesAuTresor\Core\Passes\PassProduct::find($settings['product_id']);
+        $prices['team'] = cat_team_pass_is_sold()
+            ? ChassesAuTresor\Core\Passes\PassProduct::find($settings['team_product_id'])
+            : null;
+    }
+
+    return [
+        'id' => $hunt_id,
+        'title' => html_entity_decode((string) get_the_title($hunt_id), ENT_QUOTES, 'UTF-8'),
+        'start' => $start instanceof DateTimeImmutable ? $start : null,
+        'amount' => cat_hunt_reward_amount_label(get_field('chasse_infos_recompense_valeur', $hunt_id)),
+        'reward' => trim((string) get_field('chasse_infos_recompense_titre', $hunt_id)),
+        'reward_detail' => trim((string) get_field('chasse_infos_recompense_detail', $hunt_id)),
+        'single' => $prices['single'],
+        'team' => $prices['team'],
+    ];
+}
+
+/** Gives the site homepage a title that names the hunt. */
+function cta_filter_front_page_document_title(string $title): string
+{
+    $facts = is_front_page() ? cta_front_page_hunt_facts() : null;
+    if ($facts === null) {
+        return $title;
+    }
+
+    return $facts['amount'] === ''
+        ? sprintf(
+            /* translators: 1: hunt title, 2: website name. */
+            __('%1$s : chasse au trésor en BD | %2$s', 'chassesautresor-com'),
+            $facts['title'],
+            get_bloginfo('name')
+        )
+        : sprintf(
+            /* translators: 1: hunt title, 2: value of the treasure, 3: website name. */
+            __('%1$s : chasse au trésor en BD, %2$s à gagner | %3$s', 'chassesautresor-com'),
+            $facts['title'],
+            $facts['amount'],
+            get_bloginfo('name')
+        );
+}
+add_filter('pre_get_document_title', 'cta_filter_front_page_document_title', 21);
+
+/** @param array<string, mixed> $facts */
+function cta_front_page_description(array $facts): string
+{
+    $text = sprintf(
+        /* translators: %s: hunt title. */
+        __('%s, chasse au trésor en ligne dans une BD : énigmes à résoudre de chez vous, coffre enterré en France.', 'chassesautresor-com'),
+        $facts['title']
+    );
+    if ($facts['start'] instanceof DateTimeImmutable) {
+        $text .= ' ' . sprintf(
+            /* translators: %s: opening date. */
+            __('Départ le %s.', 'chassesautresor-com'),
+            wp_date('j F Y', $facts['start']->getTimestamp())
+        );
+    }
+
+    return $text;
+}
+
+/**
+ * Questions shown on the homepage, and repeated word for word in the structured data.
+ *
+ * @return array<int, array{question:string,answer:string}>
+ */
+function cta_front_page_faq(): array
+{
+    $facts = cta_front_page_hunt_facts();
+    if ($facts === null) {
+        return [];
+    }
+
+    $faq = [[
+        'question' => __('Faut-il se déplacer ?', 'chassesautresor-com'),
+        'answer' => __(
+            'Non, pas avant la toute fin : les énigmes se résolvent depuis chez vous. '
+            . 'Un seul déplacement est nécessaire, pour déterrer le coffre, caché quelque part en France métropolitaine.',
+            'chassesautresor-com'
+        ),
+    ]];
+
+    $product = ChassesAuTresor\Core\Passes\PassProduct::class;
+    $team = __('Oui : seul ou en équipe, jusqu’à 6 joueurs.', 'chassesautresor-com');
+    if ($facts['team'] !== null) {
+        $team .= ' ' . sprintf(
+            /* translators: 1: number of passes, 2: price. */
+            __('Le pass capitaine réunit %1$d pass pour %2$s.', 'chassesautresor-com'),
+            $product::seats($facts['team']),
+            $product::priceLabel($facts['team'])
+        );
+    }
+    $faq[] = ['question' => __('Peut-on jouer en équipe ?', 'chassesautresor-com'), 'answer' => $team];
+
+    if ($facts['single'] !== null) {
+        $faq[] = [
+            'question' => __('Combien ça coûte ?', 'chassesautresor-com'),
+            'answer' => sprintf(
+                /* translators: %s: price of the pass. */
+                __(
+                    'Le pass coûte %s par joueur. C’est le seul paiement : ni indice ni essai n’est vendu ensuite.',
+                    'chassesautresor-com'
+                ),
+                $product::priceLabel($facts['single'])
+            ),
+        ];
+    }
+    if ($facts['start'] instanceof DateTimeImmutable) {
+        $faq[] = [
+            'question' => __('Quand la chasse commence-t-elle ?', 'chassesautresor-com'),
+            'answer' => sprintf(
+                /* translators: 1: date, 2: time. */
+                __(
+                    'Le %1$s à %2$s, heure de Paris. Elle dure jusqu’à la découverte du coffre, sans date limite.',
+                    'chassesautresor-com'
+                ),
+                wp_date('j F Y', $facts['start']->getTimestamp()),
+                $facts['start']->format('i') === '00'
+                    ? $facts['start']->format('G') . ' h'
+                    : $facts['start']->format('G \h i')
+            ),
+        ];
+    }
+    if ($facts['amount'] !== '') {
+        $detail = $facts['reward_detail'] === '' ? '' : ' : ' . $facts['reward_detail'];
+        $faq[] = [
+            'question' => __('Que gagne-t-on ?', 'chassesautresor-com'),
+            'answer' => sprintf(
+                /* translators: 1: value of the treasure, 2: what it is made of, starting with a colon, or nothing. */
+                __('Un lot de %1$s%2$s.', 'chassesautresor-com'),
+                $facts['amount'],
+                $detail
+            ),
+        ];
+    }
+    $faq[] = [
+        'question' => __('Les enfants peuvent-ils jouer ?', 'chassesautresor-com'),
+        'answer' => __(
+            'Oui, avec l’accord de leurs parents. Un adulte achète leur pass et les accompagne pour le déplacement final.',
+            'chassesautresor-com'
+        ),
+    ];
+
+    return $faq;
+}
+
+/**
+ * Prints the description, share and structured data of the site homepage.
  *
  * A hunt homepage keeps its own tags, so this returns before printing a second set.
  */
@@ -165,11 +330,20 @@ function cta_render_front_page_metadata(): void
         return;
     }
 
-    $title       = (string) get_bloginfo('name');
-    $description = trim((string) get_bloginfo('description'));
+    $facts       = cta_front_page_hunt_facts();
+    $title       = $facts === null
+        ? (string) get_bloginfo('name')
+        : cta_filter_front_page_document_title((string) get_bloginfo('name'));
+    $description = $facts === null
+        ? trim((string) get_bloginfo('description'))
+        : cta_front_page_description($facts);
     $page_url    = home_url('/');
     $image       = get_stylesheet_directory_uri() . '/assets/images/balezes/partage-1200x630.png';
 
+    if ($facts !== null) {
+        printf('<link rel="canonical" href="%s">' . "\n", esc_url($page_url));
+        printf('<meta name="description" content="%s">' . "\n", esc_attr($description));
+    }
     printf('<meta property="og:type" content="website">' . "\n");
     printf('<meta property="og:title" content="%s">' . "\n", esc_attr($title));
     printf('<meta property="og:url" content="%s">' . "\n", esc_url($page_url));
@@ -182,18 +356,142 @@ function cta_render_front_page_metadata(): void
     printf('<meta property="og:image:width" content="1200">' . "\n");
     printf('<meta property="og:image:height" content="630">' . "\n");
     printf('<meta name="twitter:card" content="summary_large_image">' . "\n");
+
+    if ($facts !== null) {
+        printf(
+            '<script type="application/ld+json">%s</script>' . "\n",
+            wp_json_encode(
+                cta_front_page_structured_data($facts, $description, $image),
+                JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG
+            )
+        );
+    }
 }
 add_action('wp_head', 'cta_render_front_page_metadata', 2);
 
 /**
- * Development mode keeps the whole site out of search indexes.
+ * @param array<string, mixed> $facts
+ * @return array<string, mixed>
+ */
+function cta_front_page_structured_data(array $facts, string $description, string $image): array
+{
+    $url = home_url('/');
+    $organization = [
+        '@type' => 'Organization',
+        '@id' => $url . '#organisateur',
+        'name' => get_bloginfo('name'),
+        'url' => $url,
+        'logo' => get_stylesheet_directory_uri() . '/assets/images/balezes/icon-512.png',
+    ];
+    $graph = [
+        $organization,
+        [
+            '@type' => 'WebSite',
+            '@id' => $url . '#site',
+            'name' => get_bloginfo('name'),
+            'url' => $url,
+            'inLanguage' => 'fr-FR',
+            'publisher' => ['@id' => $organization['@id']],
+        ],
+    ];
+
+    if ($facts['start'] instanceof DateTimeImmutable) {
+        $event = [
+            '@type' => 'Event',
+            'name' => sprintf(
+                /* translators: %s: hunt title. */
+                __('%s, chasse au trésor', 'chassesautresor-com'),
+                $facts['title']
+            ),
+            'description' => $description,
+            'startDate' => $facts['start']->format(DATE_ATOM),
+            'eventStatus' => 'https://schema.org/EventScheduled',
+            'eventAttendanceMode' => 'https://schema.org/OnlineEventAttendanceMode',
+            'location' => ['@type' => 'VirtualLocation', 'url' => $url],
+            'image' => $image,
+            'url' => $url,
+            'inLanguage' => 'fr-FR',
+            'organizer' => ['@id' => $organization['@id']],
+        ];
+        // An offer is announced only while anyone can buy it.
+        $on_sale = function_exists('cat_pass_sales_are_open') && cat_pass_sales_are_open();
+        foreach ($on_sale ? array_filter([$facts['single'], $facts['team']]) : [] as $pass) {
+            $event['offers'][] = [
+                '@type' => 'Offer',
+                'name' => $pass->get_name(),
+                'price' => number_format((float) $pass->get_price(), 2, '.', ''),
+                'priceCurrency' => 'EUR',
+                'availability' => 'https://schema.org/InStock',
+                'url' => $url,
+            ];
+        }
+        $graph[] = $event;
+    }
+
+    $graph[] = [
+        '@type' => 'FAQPage',
+        'mainEntity' => array_map(
+            static fn(array $entry): array => [
+                '@type' => 'Question',
+                'name' => $entry['question'],
+                'acceptedAnswer' => ['@type' => 'Answer', 'text' => $entry['answer']],
+            ],
+            cta_front_page_faq()
+        ),
+    ];
+
+    return ['@context' => 'https://schema.org', '@graph' => $graph];
+}
+
+/** The public rules have no post of their own, so WordPress prints no canonical address. */
+function cta_render_rules_metadata(): void
+{
+    if (!function_exists('cta_shell_location_is_current') || !cta_shell_location_is_current('reglement')) {
+        return;
+    }
+
+    printf('<link rel="canonical" href="%s">' . "\n", esc_url(home_url('/reglement/')));
+    printf(
+        '<meta name="description" content="%s">' . "\n",
+        esc_attr__(
+            'Le règlement de la chasse au trésor : pass, équipes, déroulement, lot et conditions pour gagner.',
+            'chassesautresor-com'
+        )
+    );
+}
+add_action('wp_head', 'cta_render_rules_metadata', 2);
+
+/**
+ * Whether search engines may keep this page.
  *
+ * Only a short list is public. Riddles, steps, hints and accounts are refused by
+ * default, in every mode, so a new kind of page never reaches a search engine by accident.
+ */
+function cta_page_is_indexable(): bool
+{
+    if (!class_exists(ChassesAuTresor\Core\Site\PublicSitemap::class)) {
+        return false;
+    }
+    if (is_404() || is_search() || is_feed() || is_attachment() || is_archive() || is_singular(['enigme', 'indice', 'solution'])) {
+        return false;
+    }
+
+    $path = (string) wp_parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
+    $home = untrailingslashit((string) wp_parse_url(home_url('/'), PHP_URL_PATH));
+    if ($home !== '' && str_starts_with($path, $home)) {
+        $path = substr($path, strlen($home));
+    }
+
+    return ChassesAuTresor\Core\Site\PublicSitemap::isIndexable($path);
+}
+
+/**
  * @param array<string, mixed> $robots
  * @return array<string, mixed>
  */
 function cta_development_robots(array $robots): array
 {
-    if (!function_exists('cat_is_development_mode') || !cat_is_development_mode()) {
+    if (cta_page_is_indexable()) {
         return $robots;
     }
 
@@ -207,13 +505,11 @@ add_filter('wp_robots', 'cta_development_robots');
 
 function cta_development_robots_header(): void
 {
-    if (!function_exists('cat_is_development_mode') || !cat_is_development_mode()) {
-        return;
-    }
-    if (headers_sent()) {
+    if (headers_sent() || is_robots() || (string) get_query_var('sitemap') !== '' || cta_page_is_indexable()) {
         return;
     }
 
     header('X-Robots-Tag: noindex, nofollow, noarchive');
 }
-add_action('template_redirect', 'cta_development_robots_header', 0);
+// Before every redirect, so that even a refused address carries the instruction.
+add_action('template_redirect', 'cta_development_robots_header', -10);
