@@ -82,6 +82,11 @@ function cta_get_footer_legal_links(): array
         $links[] = cta_build_footer_link(__('Contact', 'chassesautresor-com'), $contactUrl);
     }
 
+    $discordUrl = function_exists('cat_discord_public_url') ? cat_discord_public_url() : '';
+    if ($discordUrl !== '') {
+        $links[] = cta_build_footer_link(__('Discord', 'chassesautresor-com'), $discordUrl);
+    }
+
     $mentionsUrl = cta_get_footer_page_url('mentions-legales');
     if ($mentionsUrl === '') {
         $mentionsUrl = home_url('/mentions-legales/');
@@ -116,6 +121,21 @@ function cta_get_footer_legal_links(): array
         'cta_footer_legal_links',
         array_values(array_filter($links)),
         cta_get_footer_experience_mode()
+    );
+}
+
+/**
+ * A sentence whose last word leads to the Discord server, or an empty string while the links are off.
+ *
+ * @param string $sentence Plain text, with %s where the link goes.
+ */
+function cta_discord_sentence_html(string $sentence): string
+{
+    $url = function_exists('cat_discord_public_url') ? cat_discord_public_url() : '';
+
+    return $url === '' ? '' : sprintf(
+        esc_html($sentence),
+        sprintf('<a href="%s">%s</a>', esc_url($url), esc_html__('Discord', 'chassesautresor-com'))
     );
 }
 

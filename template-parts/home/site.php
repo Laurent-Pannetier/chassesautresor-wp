@@ -307,6 +307,24 @@ $isShowcaseVisitor = function_exists('cat_is_showcase_visitor') && cat_is_showca
                     <?php echo $finalCtaHtml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                     <?php echo $rulesLink; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                 <?php endif; ?>
+                <?php
+                $isRegistered = $userId > 0
+                    && function_exists('utilisateur_est_engage_dans_chasse')
+                    && utilisateur_est_engage_dans_chasse($userId, (int) $featuredId);
+                $wantsNotice = $isShowcaseVisitor
+                    && function_exists('cat_registration_notice_is_wanted')
+                    && cat_registration_notice_is_wanted();
+                $discordLine = $isRegistered ? '' : cta_discord_sentence_html(
+                    $wantsNotice
+                        /* translators: %s: link to Discord. */
+                        ? __('En attendant le départ, venez discuter sur %s.', 'chassesautresor-com')
+                        /* translators: %s: link to Discord. */
+                        : __('Envie d’en parler avant de vous lancer ? Rejoignez les joueurs sur %s.', 'chassesautresor-com')
+                );
+                if ($discordLine !== '') {
+                    echo '<p class="showcase-rules">' . $discordLine . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                }
+                ?>
             </div>
         </div>
     </section>

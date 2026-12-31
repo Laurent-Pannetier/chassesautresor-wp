@@ -18477,6 +18477,11 @@ html[data-theme=day] .legal .legal__text h2 {
 .contact-page__notes p {
   margin: 0;
 }
+.contact-page__notes a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 
 html[data-theme=day] .contact-page__notes h2 {
   color: #8a4b0d;

@@ -18,6 +18,16 @@ defined( 'ABSPATH' ) || exit;
                 <h2><?php esc_html_e('Une piste à vérifier', 'chassesautresor-com'); ?></h2>
                 <p><?php esc_html_e('Bec cousu : nous ne confirmons aucune piste, à personne. C’est la même règle pour tous.', 'chassesautresor-com'); ?></p>
             </section>
+            <?php
+            /* translators: %s: link to Discord. */
+            $discord_line = cta_discord_sentence_html(__('Posez-la sur %s : la réponse servira à tout le monde.', 'chassesautresor-com'));
+            if ($discord_line !== '') :
+                ?>
+                <section>
+                    <h2><?php esc_html_e('Une question sur la chasse', 'chassesautresor-com'); ?></h2>
+                    <p><?php echo $discord_line; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
+                </section>
+            <?php endif; ?>
         </div>
         <div class="contact-page__form">
             <?php the_content(); ?>
