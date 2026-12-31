@@ -1055,6 +1055,22 @@ html[data-theme="day"] .showcase-price {
     color: var(--shell-text);
 }
 
+.site-home__social {
+    display: flex;
+    flex: 1 0 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+
+    p {
+        margin: 0;
+    }
+}
+
+html[data-theme="day"] .site-home__social {
+    color: var(--shell-text);
+}
+
 .showcase-notify {
     display: flex;
     flex-direction: column;

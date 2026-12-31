@@ -383,6 +383,10 @@ function cta_front_page_structured_data(array $facts, string $description, strin
         'url' => $url,
         'logo' => get_stylesheet_directory_uri() . '/assets/images/balezes/icon-512.png',
     ];
+    $pages = function_exists('cta_social_links') ? array_column(cta_social_links(false), 'url') : [];
+    if ($pages !== []) {
+        $organization['sameAs'] = $pages;
+    }
     $graph = [
         $organization,
         [

@@ -327,7 +327,14 @@ $isShowcaseVisitor = function_exists('cat_is_showcase_visitor') && cat_is_showca
                 if ($discordLine !== '') {
                     echo '<p class="showcase-rules">' . $discordLine . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
                 }
-                ?>
+                $newsLinks = cta_social_links(false);
+                if ($newsLinks !== []) :
+                    ?>
+                    <div class="site-home__social">
+                        <p><?php esc_html_e('Suivez les nouvelles', 'chassesautresor-com'); ?></p>
+                        <?php get_template_part('template-parts/common/social-icons', null, ['links' => $newsLinks]); ?>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
     </section>

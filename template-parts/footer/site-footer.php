@@ -14,6 +14,7 @@ defined('ABSPATH') || exit;
 $footer = is_array($args['footer'] ?? null) ? $args['footer'] : [];
 $mode = (string) ($footer['mode'] ?? 'single_hunt');
 $legalLinks = is_array($footer['legal_links'] ?? null) ? $footer['legal_links'] : [];
+$socialLinks = is_array($footer['social_links'] ?? null) ? $footer['social_links'] : [];
 $copyright = (string) ($footer['copyright'] ?? '');
 
 $footerClasses = [
@@ -30,6 +31,7 @@ $footerClasses = [
     <div class="cat-site-footer__bar">
         <div class="cat-site-footer__bar-inner conteneur">
             <p class="cat-site-footer__copyright"><?php echo esc_html($copyright); ?></p>
+            <?php get_template_part('template-parts/common/social-icons', null, ['links' => $socialLinks]); ?>
             <?php if (!empty($legalLinks)) : ?>
                 <nav aria-label="<?php echo esc_attr__('Informations légales', 'chassesautresor-com'); ?>">
                     <ul class="cat-site-footer__legal">

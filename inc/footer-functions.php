@@ -82,11 +82,6 @@ function cta_get_footer_legal_links(): array
         $links[] = cta_build_footer_link(__('Contact', 'chassesautresor-com'), $contactUrl);
     }
 
-    $discordUrl = function_exists('cat_discord_public_url') ? cat_discord_public_url() : '';
-    if ($discordUrl !== '') {
-        $links[] = cta_build_footer_link(__('Discord', 'chassesautresor-com'), $discordUrl);
-    }
-
     $mentionsUrl = cta_get_footer_page_url('mentions-legales');
     if ($mentionsUrl === '') {
         $mentionsUrl = home_url('/mentions-legales/');
@@ -125,6 +120,35 @@ function cta_get_footer_legal_links(): array
 }
 
 /**
+ * Social pages to show as icons. Discord, where players talk, can be left out.
+ *
+ * @return array<int, array{label:string,url:string,icon:string}>
+ */
+function cta_social_links(bool $withDiscord = true): array
+{
+    $links = [];
+    $discordUrl = $withDiscord && function_exists('cat_discord_public_url') ? cat_discord_public_url() : '';
+    if ($discordUrl !== '') {
+        $links[] = ['label' => 'Discord', 'url' => $discordUrl, 'icon' => 'fa-brands fa-discord'];
+    }
+
+    $pages = class_exists(ChassesAuTresor\Core\Site\SocialLinks::class)
+        ? ChassesAuTresor\Core\Site\SocialLinks::all()
+        : [];
+    $networks = [
+        'facebook' => ['Facebook', 'fa-brands fa-facebook-f'],
+        'instagram' => ['Instagram', 'fa-brands fa-instagram'],
+    ];
+    foreach ($networks as $network => [$label, $icon]) {
+        if (($pages[$network] ?? '') !== '') {
+            $links[] = ['label' => $label, 'url' => $pages[$network], 'icon' => $icon];
+        }
+    }
+
+    return $links;
+}
+
+/**
  * A sentence whose last word leads to the Discord server, or an empty string while the links are off.
  *
  * @param string $sentence Plain text, with %s where the link goes.
@@ -145,6 +169,7 @@ function cta_discord_sentence_html(string $sentence): string
  * @return array{
  *     mode:string,
  *     legal_links:array<int, array{label:string,url:string}>,
+ *     social_links:array<int, array{label:string,url:string,icon:string}>,
  *     copyright:string
  * }
  */
@@ -160,6 +185,7 @@ function cta_get_site_footer_data(): array
     $data = [
         'mode'        => $mode,
         'legal_links' => cta_get_footer_legal_links(),
+        'social_links' => cta_social_links(),
         'copyright'   => sprintf(
             /* translators: 1: current year, 2: site name. */
             __('© %1$s %2$s', 'chassesautresor-com'),
