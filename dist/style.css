@@ -5328,6 +5328,11 @@ fieldset.is-invalid {
   gap: 0.75rem;
 }
 
+/* La largeur du bloc compte, pas celle de l'écran : le menu latéral en prend une partie. */
+.gps-variants {
+  container-type: inline-size;
+}
+
 .gps-variants__list:empty {
   display: none;
 }
@@ -5379,7 +5384,7 @@ fieldset.is-invalid {
   line-height: 1;
 }
 
-@media (min-width: 768px) {
+@container (min-width: 30rem) {
   .gps-variants__card {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     padding-top: 0.75rem;
