@@ -137,6 +137,7 @@ $isShowcaseVisitor = function_exists('cat_is_showcase_visitor') && cat_is_showca
         </div>
     <?php endif; ?>
     <?php
+    get_template_part('template-parts/home/test-player-vision');
     if (class_exists(\ChassesAuTresor\Core\Demo\DemoInvitation::class)) {
         get_template_part(
             'template-parts/home/demo-invitation',

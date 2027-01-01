@@ -13888,6 +13888,48 @@ html[data-theme=day] .site-home__demo-button:not(:hover, :focus-visible) {
   gap: var(--space-xl);
 }
 
+.site-home__vision {
+  padding: var(--space-lg) 0;
+  border-bottom: 1px solid color-mix(in srgb, currentcolor 20%, transparent);
+}
+
+.site-home__vision-row,
+.site-home__vision-accounts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.site-home__vision-row {
+  justify-content: space-between;
+}
+
+.site-home.single-hunt-home .site-home__vision h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.15rem;
+}
+
+.site-home__vision p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.site-home__vision form {
+  margin: 0;
+}
+
+.site-home__vision .site-home__vision-button {
+  min-height: 2.75rem;
+  background: transparent;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+html[data-theme=day] .site-home__vision {
+  color: var(--shell-text);
+}
+
 .site-home__demo-image {
   display: block;
   width: 100%;
