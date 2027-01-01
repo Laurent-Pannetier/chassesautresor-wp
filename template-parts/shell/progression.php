@@ -29,6 +29,10 @@ if ($is_player) {
 $hunt_id = function_exists('cat_get_managed_hunt_id_for_user')
     ? (int) cat_get_managed_hunt_id_for_user()
     : 0;
+$main_hunt_id = $hunt_id;
+$demo_hunt_id = class_exists(\ChassesAuTresor\Core\Demo\DemoHunt::class)
+    ? \ChassesAuTresor\Core\Demo\DemoHunt::id()
+    : 0;
 $requested_hunt = 0;
 if (isset($_GET['chasse'])) {
     $requested_hunt = (int) wp_unslash($_GET['chasse']);
@@ -69,7 +73,26 @@ $page_url = function_exists('cta_shell_location_url') ? cta_shell_location_url('
 if ($hunt_id > 0 && function_exists('add_query_arg')) {
     $page_url = (string) add_query_arg('chasse', $hunt_id, $page_url);
 }
+// The free prologue has its own figures, apart from those of the hunt.
+$hunt_choices = [];
+if ($main_hunt_id > 0 && $demo_hunt_id > 0 && $demo_hunt_id !== $main_hunt_id && utilisateur_peut_voir_panneau($demo_hunt_id)) {
+    $hunt_choices = [
+        $main_hunt_id => (string) get_the_title($main_hunt_id),
+        $demo_hunt_id => __('Prologue', 'chassesautresor-com'),
+    ];
+}
 ?>
+<?php if ($hunt_choices !== []) : ?>
+    <nav class="progression-hunts" aria-label="<?php esc_attr_e('Chasse affichée', 'chassesautresor-com'); ?>">
+        <?php foreach ($hunt_choices as $choice_id => $choice_title) : ?>
+            <a
+                class="progression-hunts__link"
+                href="<?php echo esc_url(add_query_arg(['chasse' => $choice_id, 'periode' => $period], $page_url)); ?>"
+                <?php echo $choice_id === $hunt_id ? 'aria-current="page"' : ''; ?>
+            ><?php echo esc_html($choice_title); ?></a>
+        <?php endforeach; ?>
+    </nav>
+<?php endif; ?>
 <p class="progression-intro"><?php echo esc_html($intro); ?></p>
 <?php
 $dashboard_provider = static function (int $hunt_id, string $period): array {

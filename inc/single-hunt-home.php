@@ -502,7 +502,10 @@ function cat_current_public_hunt_id(): int
 
     if (isset($_GET['chasse'])) {
         $requested = (int) $_GET['chasse'];
-        if ($requested > 0) {
+        // The prologue has no home of its own: its figures keep the header of the real hunt.
+        $isDemo = class_exists(ChassesAuTresor\Core\Demo\DemoHunt::class)
+            && ChassesAuTresor\Core\Demo\DemoHunt::isHunt($requested);
+        if ($requested > 0 && !$isDemo) {
             return $requested;
         }
     }
