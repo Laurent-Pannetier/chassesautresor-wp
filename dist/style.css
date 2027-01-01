@@ -13921,9 +13921,12 @@ html[data-theme=day] .site-home__demo-button:not(:hover, :focus-visible) {
 
 .site-home__vision .site-home__vision-button {
   min-height: 2.75rem;
-  background: transparent;
   font-size: 1rem;
   cursor: pointer;
+}
+
+.site-home__vision .site-home__vision-button:not(:hover, :focus-visible) {
+  background: transparent;
 }
 
 html[data-theme=day] .site-home__vision {
