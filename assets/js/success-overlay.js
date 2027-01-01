@@ -134,7 +134,9 @@
       return count;
     }
     var text = String(answer.text || '');
-    text.split(/\s+/).forEach(function (word) {
+    // A no-break space keeps its two sides on one line: the safe arrow and its number.
+    var words = text.split(/[^\S\u00a0]+/);
+    words.forEach(function (word) {
       if (!word) {
         return;
       }
@@ -152,7 +154,7 @@
     });
     box.setAttribute('role', 'img');
     box.setAttribute('aria-label', text);
-    var longest = Math.max.apply(null, text.split(/\s+/).map(function (word) {
+    var longest = Math.max.apply(null, words.map(function (word) {
       return word.length;
     }).concat([1]));
     var wide = Math.min(window.innerWidth - 80, 620);
