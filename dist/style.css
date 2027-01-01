@@ -11215,6 +11215,71 @@ form.is-reply-widget.is-immersive-open:focus-visible {
   grid-column: 2;
 }
 
+.riddle-calc {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  box-sizing: border-box;
+  width: min(100%, 19rem);
+  margin-inline: auto;
+  padding: 0.9rem;
+  border: 2px solid #4b2c17;
+  border-radius: 0.9rem;
+  background: linear-gradient(160deg, #6f4526, #3c2212);
+  box-shadow: 0 0.5rem 1.4rem rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 205, 140, 0.25);
+}
+
+.riddle-calc__screen {
+  display: block;
+  grid-column: 1/-1;
+  box-sizing: border-box;
+  padding: 0.6rem 0.7rem;
+  border-radius: 0.5rem;
+  background: #93ac7d;
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.5);
+}
+.riddle-calc__screen svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: #1d2a1c;
+}
+.riddle-calc__screen .is-off {
+  fill-opacity: 0.07;
+}
+
+.riddle-calc__key {
+  min-height: 2.9rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: #efe6da;
+  color: #231b16;
+  box-shadow: 0 0.22rem 0 #a5937c;
+  font-size: 1.3rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.riddle-calc__key:is(:hover, :focus-visible) {
+  background: #fff8ec;
+  color: #231b16;
+}
+.riddle-calc__key:active {
+  transform: translateY(0.15rem);
+  box-shadow: 0 0.07rem 0 #a5937c;
+}
+.riddle-calc__key:is([data-key=÷], [data-key=×], [data-key=−], [data-key="+"], [data-key="="], [data-key=⌫]) {
+  background: #c98b42;
+  box-shadow: 0 0.22rem 0 #7c5020;
+}
+.riddle-calc__key[data-key=C] {
+  background: #c4492a;
+  color: #fff;
+  box-shadow: 0 0.22rem 0 #7a2511;
+}
+.riddle-calc__key:is([data-key="0"], [data-key="."]) {
+  grid-column: span 2;
+}
+
 .riddle-step-piano-form {
   gap: 0.75rem;
 }
@@ -29838,6 +29903,11 @@ html[data-theme=day] .home-hunt-reviews__foot a {
   color: #ff9a3d;
   text-shadow: 0 0 0.22em rgba(255, 140, 30, 0.55);
   animation: cta-success-rise 0.7s ease-out 1.5s both;
+}
+
+.cta-success-overlay__screen {
+  width: min(74vw, 24rem);
+  padding: 1rem 1.1rem;
 }
 
 .cta-success-overlay__dot {

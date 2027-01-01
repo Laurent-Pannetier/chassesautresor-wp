@@ -317,6 +317,7 @@ const unlockRiddleStepContent = (form, data) => {
     player.append(nextArticle);
     initializeGpsWidgets(nextArticle);
     mountPageDials(nextArticle);
+    mountCalculators();
     return finish(nextArticle);
   }
 
@@ -347,6 +348,7 @@ const focusUnlockedContent = target => {
 document.addEventListener('DOMContentLoaded', async () => {
   initializeGpsWidgets(document);
   mountPageDials(document);
+  mountCalculators();
   document.querySelectorAll('.riddle-step-click-form, .riddle-step-text-form').forEach((form) => {
     const feedback = form.querySelector('.riddle-step-click-form__feedback');
     const storageKey = window.buildRiddleHintStorageKey?.(form);
@@ -462,6 +464,7 @@ document.addEventListener('submit', async event => {
       form.querySelector('.riddle-colors__sequence')?.replaceChildren();
       form.querySelector('.riddle-numbers__sequence')?.replaceChildren();
       form.querySelector('.riddle-safe__sequence')?.replaceChildren();
+      form.querySelector('.riddle-calc__key[data-key="C"]')?.click();
       form.querySelectorAll('[class$="__sequence"]').forEach(output => setWidgetSequenceLabel(output));
       const safeDial = form.querySelector('.riddle-safe');
       if (safeDial) {
@@ -652,6 +655,78 @@ document.addEventListener('click', event => {
   digit.textContent = button.dataset.number;
   output.append(digit);
   setWidgetSequenceLabel(output, input.value.split(''));
+});
+
+/* Calculette : l’écran est la réponse. Ses chiffres à sept segments se lisent aussi la tête en bas. */
+const SEGMENTS = {
+  0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', '-': 'g'
+};
+const SEGMENT_PATHS = {
+  a: 'M6 2h20l-5 6H11z', b: 'M29 4v24l-3 3-4-4V11z', c: 'M29 60V36l-3-3-4 4v16z', d: 'M6 62h20l-5-6H11z',
+  e: 'M3 60V36l3-3 4 4v16z', f: 'M3 4v24l3 3 4-4V11z', g: 'M8 32l4-4h8l4 4-4 4h-8z'
+};
+window.riddleSevenSegments = (value, places = 10) => {
+  let x = 0;
+  const shapes = [...String(value).padStart(places)].map(sign => {
+    if (sign === '.') return `<circle cx="${x - 2}" cy="61" r="4"/>`;
+    const lit = SEGMENTS[sign] || '';
+    const shape = `<g transform="translate(${x + 4})">${Object.entries(SEGMENT_PATHS)
+      .map(([name, path]) => `<path d="${path}"${lit.includes(name) ? '' : ' class="is-off"'}/>`).join('')}</g>`;
+    x += 40;
+    return shape;
+  }).join('');
+  return `<svg viewBox="0 0 ${Math.max(x, 1)} 64" role="img" aria-label="${String(value).trim()}">${shapes}</svg>`;
+};
+
+const calculators = new WeakMap();
+const calculatorOf = calc => {
+  if (!calculators.has(calc)) calculators.set(calc, { shown: '0', memory: null, operator: null, fresh: true });
+  return calculators.get(calc);
+};
+const showCalculator = calc => {
+  const { shown } = calculatorOf(calc);
+  calc.querySelector('.riddle-calc__screen').innerHTML = window.riddleSevenSegments(shown);
+  const input = calc.closest('form')?.querySelector('input[name="reponse"]');
+  if (input) input.value = shown === '0' ? '' : shown;
+};
+const pressCalculator = (state, key) => {
+  const compute = () => {
+    if (state.operator === null) return;
+    const [left, right] = [state.memory, Number(state.shown)];
+    const result = { '+': left + right, '−': left - right, '×': left * right, '÷': left / right }[state.operator];
+    const text = Number.isFinite(result) ? String(Number(result.toPrecision(9))) : '0';
+    state.shown = text.includes('e') || text.replace(/[.-]/g, '').length > 10 ? '0' : text;
+    state.operator = null;
+  };
+  if (/^\d$/.test(key)) {
+    if (state.fresh || state.shown === '0') state.shown = key;
+    else if (state.shown.length < 10) state.shown += key;
+    state.fresh = false;
+  } else if (key === '.') {
+    if (state.fresh) state.shown = '0';
+    if (!state.shown.includes('.')) state.shown += '.';
+    state.fresh = false;
+  } else if (key === 'C') {
+    Object.assign(state, { shown: '0', memory: null, operator: null, fresh: true });
+  } else if (key === '⌫') {
+    state.shown = state.shown.length > 1 ? state.shown.slice(0, -1) : '0';
+  } else if (key === '=') {
+    compute();
+    state.fresh = true;
+  } else {
+    if (!state.fresh) compute();
+    Object.assign(state, { memory: Number(state.shown), operator: key, fresh: true });
+  }
+};
+document.addEventListener('click', event => {
+  const key = event.target.closest('.riddle-calc__key');
+  if (!key) return;
+  const calc = key.closest('.riddle-calc');
+  pressCalculator(calculatorOf(calc), key.dataset.key);
+  showCalculator(calc);
+});
+const mountCalculators = () => document.querySelectorAll('.riddle-calc').forEach(calc => {
+  if (!calc.querySelector('.riddle-calc__screen svg')) showCalculator(calc);
 });
 
 /* La molette dessinée dans la planche et celle du formulaire n’en font qu’une : tout l’état est dans le formulaire. */

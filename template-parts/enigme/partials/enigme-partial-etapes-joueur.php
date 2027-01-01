@@ -159,6 +159,7 @@ if ($riddleId <= 0 || $visibleIds === []) {
               null,
               [
                   'widget_view' => $widgetView,
+                  'calculator' => ChassesAuTresor\Core\Content\RiddleStepLook::usesCalculator((int) $stepId),
                   'field_suffix' => (string) $stepId,
                   'submit_label' => (string) $widgetView['button_label'],
               ]

@@ -166,6 +166,11 @@
   animation: cta-success-rise 0.7s ease-out 1.5s both;
 }
 
+.cta-success-overlay__screen {
+  width: min(74vw, 24rem);
+  padding: 1rem 1.1rem;
+}
+
 .cta-success-overlay__dot {
   width: 1em;
   height: 1em;

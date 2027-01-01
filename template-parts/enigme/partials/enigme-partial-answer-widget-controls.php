@@ -49,6 +49,33 @@ if (($widget_view['type'] ?? '') === '') {
           <?php elseif ($widget_view['type'] === 'numbers') : ?>
             <?php if ($widget_view['limit_reached']) : ?>
               <p class="message-limite"><?= esc_html__('Limite quotidienne atteinte.', 'chassesautresor-com'); ?></p>
+            <?php elseif (!empty($args['calculator'])) : ?>
+              <p class="riddle-numbers__title"><?= esc_html__('À vos calculettes !', 'chassesautresor-com'); ?></p>
+              <input type="hidden" name="reponse" value="">
+              <div class="riddle-calc" role="group" aria-label="<?= esc_attr__('Calculette', 'chassesautresor-com'); ?>">
+                <output class="riddle-calc__screen" aria-live="polite"></output>
+                <?php
+                $calcLabels = [
+                    'C' => __('Remettre à zéro', 'chassesautresor-com'),
+                    '⌫' => __('Effacer le dernier chiffre', 'chassesautresor-com'),
+                    '÷' => __('Divisé par', 'chassesautresor-com'),
+                    '×' => __('Multiplié par', 'chassesautresor-com'),
+                    '−' => __('Moins', 'chassesautresor-com'),
+                    '+' => __('Plus', 'chassesautresor-com'),
+                    '=' => __('Égale', 'chassesautresor-com'),
+                    '.' => __('Virgule', 'chassesautresor-com'),
+                ];
+                ?>
+                <?php foreach (explode(' ', 'C ⌫ ÷ × 7 8 9 − 4 5 6 + 1 2 3 = 0 .') as $key) : ?>
+                  <button type="button" class="riddle-calc__key" data-key="<?= esc_attr($key); ?>"
+                    <?php if (isset($calcLabels[$key])) : ?>
+                      aria-label="<?= esc_attr($calcLabels[$key]); ?>"
+                    <?php endif; ?>><?= esc_html($key); ?></button>
+                <?php endforeach; ?>
+              </div>
+              <div class="riddle-widget-actions">
+                <button type="submit" class="bouton-cta bouton-cta--color"><?= esc_html($submit_label); ?></button>
+              </div>
             <?php else : ?>
               <p class="riddle-numbers__title"><?= esc_html__('Code de déverrouillage', 'chassesautresor-com'); ?></p>
               <output class="riddle-numbers__sequence" aria-live="polite"

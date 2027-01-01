@@ -135,6 +135,14 @@
       box.setAttribute('aria-label', answer.label || answer.parts.join(', '));
       return count;
     }
+    if (answer.widget === 'calculator' && window.riddleSevenSegments) {
+      // The screen stays as it was: it can be turned upside down.
+      var screen = document.createElement('span');
+      screen.className = 'riddle-calc__screen cta-success-overlay__screen';
+      screen.innerHTML = window.riddleSevenSegments(answer.text, String(answer.text).length);
+      box.appendChild(screen);
+      return 0;
+    }
     var text = String(answer.text || '');
     // A no-break space keeps its two sides on one line: the safe arrow and its number.
     var words = text.split(/[^\S\u00a0]+/);
@@ -422,6 +430,9 @@
         text: raw.split(',').filter(Boolean)
           .map(item => `${item.startsWith('H') ? '↻' : '↺'}\u00a0${item.slice(1)}`).join('   ')
       };
+    }
+    if (form.querySelector('.riddle-calc')) {
+      return { widget: 'calculator', text: raw };
     }
     if (form.querySelector('.riddle-numbers')) {
       return { widget: 'numbers', text: raw };

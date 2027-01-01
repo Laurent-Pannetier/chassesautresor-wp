@@ -1907,6 +1907,78 @@ form.is-reply-widget.is-immersive-open:focus-visible {
 
 .riddle-number--zero { grid-column: 2; }
 
+.riddle-calc {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  box-sizing: border-box;
+  width: min(100%, 19rem);
+  margin-inline: auto;
+  padding: 0.9rem;
+  border: 2px solid #4b2c17;
+  border-radius: 0.9rem;
+  background: linear-gradient(160deg, #6f4526, #3c2212);
+  box-shadow: 0 0.5rem 1.4rem rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 205, 140, 0.25);
+}
+
+.riddle-calc__screen {
+  display: block;
+  grid-column: 1 / -1;
+  box-sizing: border-box;
+  padding: 0.6rem 0.7rem;
+  border-radius: 0.5rem;
+  background: #93ac7d;
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.5);
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    fill: #1d2a1c;
+  }
+
+  .is-off {
+    fill-opacity: 0.07;
+  }
+}
+
+.riddle-calc__key {
+  min-height: 2.9rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: #efe6da;
+  color: #231b16;
+  box-shadow: 0 0.22rem 0 #a5937c;
+  font-size: 1.3rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:is(:hover, :focus-visible) {
+    background: #fff8ec;
+    color: #231b16;
+  }
+
+  &:active {
+    transform: translateY(0.15rem);
+    box-shadow: 0 0.07rem 0 #a5937c;
+  }
+
+  &:is([data-key="÷"], [data-key="×"], [data-key="−"], [data-key="+"], [data-key="="], [data-key="⌫"]) {
+    background: #c98b42;
+    box-shadow: 0 0.22rem 0 #7c5020;
+  }
+
+  &[data-key="C"] {
+    background: #c4492a;
+    color: #fff;
+    box-shadow: 0 0.22rem 0 #7a2511;
+  }
+
+  &:is([data-key="0"], [data-key="."]) {
+    grid-column: span 2;
+  }
+}
+
 .riddle-step-piano-form {
   gap: 0.75rem;
 }
