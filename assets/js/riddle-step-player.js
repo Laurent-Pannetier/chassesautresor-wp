@@ -524,6 +524,7 @@ document.addEventListener('submit', async event => {
         kind: resolved ? 'riddle' : 'step',
         answer: clickStep ? { widget: 'click', text: '' } : captured,
         subtitle: result.data.success_text || '',
+        sign: result.data.success_sign || '',
         reviewOffer: Boolean(result.data.review_offer),
         onClose: reveal
       });

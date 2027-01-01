@@ -29815,6 +29815,31 @@ html[data-theme=day] .home-hunt-reviews__foot a {
   animation-delay: calc(var(--i) * var(--pas, 90ms) + var(--deb, 180ms));
 }
 
+.cta-success-overlay__letter[hidden] {
+  display: none;
+}
+
+.cta-success-overlay__value.is-closed-up {
+  flex-wrap: wrap;
+  gap: 0;
+}
+.cta-success-overlay__value.is-closed-up .cta-success-overlay__word {
+  margin: 0;
+}
+
+/* A line of its own, under the number. */
+.cta-success-overlay__sign {
+  flex: 0 0 100%;
+  margin-top: 0.1em;
+  font-family: Arial, Roboto, sans-serif; /* an alpha that cannot pass for an « a » */
+  font-size: 1.9em;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  color: #ff9a3d;
+  text-shadow: 0 0 0.22em rgba(255, 140, 30, 0.55);
+  animation: cta-success-rise 0.7s ease-out 1.5s both;
+}
+
 .cta-success-overlay__dot {
   width: 1em;
   height: 1em;

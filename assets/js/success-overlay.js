@@ -115,6 +115,8 @@
     var box = frameBox.querySelector('.cta-success-overlay__value');
     box.replaceChildren();
     box.removeAttribute('aria-label');
+    box.classList.remove('is-closed-up');
+    frameBox.style.minHeight = '';
     if (!answer || answer.widget === 'click' || (!answer.text && !(answer.parts && answer.parts.length))) {
       frameBox.hidden = true;
       return 0;
@@ -160,6 +162,45 @@
     var wide = Math.min(window.innerWidth - 80, 620);
     box.style.setProperty('--corps', Math.max(20, Math.min(count > 24 ? 38 : 64, wide / (longest * 0.82))) + 'px');
     return count;
+  }
+
+  // The digits leave their places and close up into one number, then the sign comes below.
+  function closeUp(frameBox, sign) {
+    var box = frameBox.querySelector('.cta-success-overlay__value');
+    var letters = Array.prototype.slice.call(box.querySelectorAll('.cta-success-overlay__letter'));
+    var digits = letters.filter(function (node) { return /\d/.test(node.textContent); });
+    if (!digits.length) {
+      return;
+    }
+    var before = digits.map(function (node) { return node.getBoundingClientRect(); });
+    frameBox.style.minHeight = frameBox.offsetHeight + 'px';
+    var wide = Math.min(window.innerWidth - 60, 620);
+    box.style.setProperty('--corps', Math.max(18, Math.min(64, wide / (digits.length * 0.64))) + 'px');
+    box.classList.add('is-closed-up');
+    letters.forEach(function (node) { node.hidden = digits.indexOf(node) < 0; });
+    var mark = document.createElement('span');
+    mark.className = 'cta-success-overlay__sign';
+    mark.textContent = sign;
+    box.appendChild(mark);
+    box.setAttribute('aria-label', digits.map(function (node) { return node.textContent; }).join('') + ', ' + sign);
+    if (reduced()) {
+      return;
+    }
+    digits.forEach(function (node, index) {
+      var after = node.getBoundingClientRect();
+      if (!node.animate || !after.width) {
+        return;
+      }
+      var from = before[index];
+      node.animate([
+        {
+          transform: 'translate(' + (from.left + from.width / 2 - after.left - after.width / 2) + 'px,'
+            + (from.top + from.height / 2 - after.top - after.height / 2) + 'px) scale('
+            + from.height / after.height + ')'
+        },
+        { transform: 'none' }
+      ], { duration: 1600, easing: 'cubic-bezier(0.45, 0, 0.3, 1)' });
+    });
   }
 
   function sow(canvas, x, y, amount, force) {
@@ -291,6 +332,9 @@
       live.textContent = title.textContent;
       var step = letters ? Math.min(90, 700 / letters) : 90;
       var start = kind === 'riddle' || kind === 'dedale' ? 850 : 180;
+      if (options.sign && letters) {
+        later(function () { closeUp(frameBox, options.sign); }, reduced() ? 0 : start + letters * step + 1500);
+      }
       overlay.style.setProperty('--pas', step + 'ms');
       overlay.style.setProperty('--deb', start + 'ms');
       overlay.style.setProperty('--fin', (start + letters * step + 350) + 'ms');
