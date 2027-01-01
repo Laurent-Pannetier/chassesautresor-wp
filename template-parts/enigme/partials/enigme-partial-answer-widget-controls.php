@@ -14,8 +14,18 @@ if (($widget_view['type'] ?? '') === '') {
               <p class="message-limite"><?= esc_html__('Limite quotidienne atteinte.', 'chassesautresor-com'); ?></p>
             <?php else : ?>
               <p class="riddle-colors__title"><?= esc_html__('Code de déverrouillage', 'chassesautresor-com'); ?></p>
+              <?php if (!empty($args['slots'])) : ?>
+                <output class="riddle-slots" aria-live="polite"
+                  aria-label="<?= esc_attr__('Séquence saisie : vide', 'chassesautresor-com'); ?>">
+                  <?php foreach (array_values($args['slots']) as $slot => $picture) : ?>
+                    <span class="riddle-slot"><img src="<?= esc_url($picture); ?>" width="128" height="128"
+                      alt="<?= esc_attr(sprintf(__('Case %d', 'chassesautresor-com'), $slot + 1)); ?>"></span>
+                  <?php endforeach; ?>
+                </output>
+              <?php else : ?>
               <output class="riddle-colors__sequence" aria-live="polite"
                 aria-label="<?= esc_attr__('Séquence saisie : vide', 'chassesautresor-com'); ?>"></output>
+              <?php endif; ?>
               <input type="hidden" name="reponse" value="">
               <div class="riddle-colors" role="group" aria-label="<?= esc_attr__('Clavier de couleurs', 'chassesautresor-com'); ?>">
                 <?php

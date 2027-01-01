@@ -192,6 +192,13 @@
     (effects || []).forEach((effect) => playWhenSeen(mountOnRiddle(effect), effect));
   }
 
+  /** Éteint les indices d’une étape réussie, quand la suivante se sert de la même planche. */
+  function putOut(hintIds) {
+    (hintIds || []).forEach((id) => document
+      .querySelectorAll(`.planche-effect[data-effect-id="${Number(id)}"]`)
+      .forEach((image) => image.remove()));
+  }
+
   function riddleFrame(effect) {
     const slide = document.querySelectorAll('[data-enigme-gallery] .galerie-enigme__slide')[effect.page];
     if (!slide) {
@@ -239,7 +246,7 @@
     });
   }
 
-  window.PlancheEffects = { mount, play, playOnRiddle, addStepEffects, restore };
+  window.PlancheEffects = { mount, play, playOnRiddle, addStepEffects, putOut, restore };
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', restore);
   } else {

@@ -39,6 +39,16 @@
   margin: 0.4rem 0 0;
 }
 
+.cta-success-overlay.is-step .cta-success-overlay__name.is-big {
+  margin: 0.5rem 0 0;
+  color: #ffd700;
+  font-size: clamp(3.4rem, 17vw, 8rem);
+  font-weight: 800;
+  line-height: 1.05;
+  text-shadow: 0 0 0.22em rgba(255, 140, 30, 0.55);
+  animation: cta-success-stamp 0.5s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+
 .cta-success-overlay__live {
   position: absolute;
   width: 1px;

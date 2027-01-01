@@ -308,10 +308,11 @@
       var proceed = overlay.querySelector('.cta-success-overlay__continue');
       var review = overlay.querySelector('.cta-success-overlay__review');
       var live = overlay.querySelector('.cta-success-overlay__live');
-      proceed.textContent = config.continueLabel || 'Continuer';
+      proceed.textContent = options.continueLabel || config.continueLabel || 'Continuer';
       review.textContent = config.reviewLabel || 'Donner mon avis sur la chasse';
       review.hidden = !(kind === 'riddle' && options.reviewOffer);
       name.hidden = true;
+      name.classList.toggle('is-big', Boolean(options.bigSubtitle && options.subtitle));
       message.hidden = true;
       medal.hidden = true;
       frameBox.hidden = true;

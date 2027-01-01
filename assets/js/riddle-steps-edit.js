@@ -305,6 +305,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (colorSelect) colorSelect.value = look.fond || '';
         const successLine = form.querySelector('[name="phrase_reussite"]');
         if (successLine) successLine.value = look.phrase_reussite || '';
+        ['phrase_geante', 'renverse'].forEach(name => {
+          const choice = form.querySelector(`[name="${name}"]`);
+          if (choice) choice.value = look[name] || '0';
+        });
         contentEditor.innerHTML = step.content;
         const loadedImages = Array.isArray(step.images) && step.images.length
           ? step.images

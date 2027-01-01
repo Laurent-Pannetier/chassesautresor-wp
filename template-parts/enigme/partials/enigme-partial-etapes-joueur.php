@@ -154,16 +154,26 @@ if ($riddleId <= 0 || $visibleIds === []) {
             value="<?= esc_attr(wp_create_nonce($widgetView['nonce_action'])); ?>"
           >
           <?php
+          // Seules les commandes se renversent : les messages restent lisibles.
+          $flipped = empty($widgetView['limit_reached'])
+              && ChassesAuTresor\Core\Content\RiddleStepLook::isFlipped((int) $stepId);
+          if ($flipped) {
+              echo '<div class="riddle-flip">';
+          }
           get_template_part(
               'template-parts/enigme/partials/enigme-partial-answer-widget-controls',
               null,
               [
                   'widget_view' => $widgetView,
+                  'slots' => ChassesAuTresor\Core\Content\RiddleStepLook::slots((int) $stepId),
                   'calculator' => ChassesAuTresor\Core\Content\RiddleStepLook::usesCalculator((int) $stepId),
                   'field_suffix' => (string) $stepId,
                   'submit_label' => (string) $widgetView['button_label'],
               ]
           );
+          if ($flipped) {
+              echo '</div>';
+          }
           ?>
           <p class="riddle-step-click-form__feedback" role="status" aria-live="polite"></p>
         </form>

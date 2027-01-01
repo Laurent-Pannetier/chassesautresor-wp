@@ -86,6 +86,8 @@ function cat_print_opened_hint_effects(): void
     $step_ids = (new ChassesAuTresor\Core\Content\RiddleStepQueryService())->findOrderedIds($riddle_id);
     $answered = $step_ids === [] ? [] : ChassesAuTresor\Core\Support\CoreServiceFactory::riddleStepProgress($wpdb)
         ->getState((int) get_current_user_id(), $riddle_id, $step_ids)['completed_step_ids'];
+    // Une planche qui sert à deux étapes se présente sans les lumières de la première.
+    $opened = array_diff($opened, ChassesAuTresor\Core\Content\RiddleStepLook::hintsPutOut($answered));
     $service = new ChassesAuTresor\Core\Content\HintEffectService();
     $effects = array_merge($service->forSteps($answered), $service->findMany($opened));
     if ($effects !== []) {

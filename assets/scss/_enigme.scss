@@ -1803,18 +1803,35 @@ form.is-reply-widget.is-immersive-open:focus-visible {
   cursor: pointer;
 }
 
-.riddle-color--red { background: var(--riddle-color-red, #e53935); }
-.riddle-color--orange { background: var(--riddle-color-orange, #fb8c00); }
-.riddle-color--yellow { background: var(--riddle-color-yellow, #fdd835); }
-.riddle-color--green { background: var(--riddle-color-green, #43a047); }
-.riddle-color--blue { background: var(--riddle-color-blue, #1e88e5); }
-.riddle-color--purple { background: var(--riddle-color-purple, #8e24aa); }
-.riddle-color--indigo { background: var(--riddle-color-indigo, #3949ab); }
-.riddle-color--pink { background: var(--riddle-color-pink, #ec5f91); }
-.riddle-color--brown { background: var(--riddle-color-brown, #795548); }
-.riddle-color--grey { background: var(--riddle-color-grey, #808080); }
-.riddle-color--black { background: var(--riddle-color-black, #000); }
-.riddle-color--white { background: var(--riddle-color-white, #fff); color: #68717d; border: 1px solid #ccc; }
+.riddle-color--red,
+.riddle-color.riddle-color--red { background: var(--riddle-color-red, #e53935); }
+.riddle-color--orange,
+.riddle-color.riddle-color--orange { background: var(--riddle-color-orange, #fb8c00); }
+.riddle-color--yellow,
+.riddle-color.riddle-color--yellow { background: var(--riddle-color-yellow, #fdd835); }
+.riddle-color--green,
+.riddle-color.riddle-color--green { background: var(--riddle-color-green, #43a047); }
+.riddle-color--blue,
+.riddle-color.riddle-color--blue { background: var(--riddle-color-blue, #1e88e5); }
+.riddle-color--purple,
+.riddle-color.riddle-color--purple { background: var(--riddle-color-purple, #8e24aa); }
+.riddle-color--indigo,
+.riddle-color.riddle-color--indigo { background: var(--riddle-color-indigo, #3949ab); }
+.riddle-color--pink,
+.riddle-color.riddle-color--pink { background: var(--riddle-color-pink, #ec5f91); }
+.riddle-color--brown,
+.riddle-color.riddle-color--brown { background: var(--riddle-color-brown, #795548); }
+.riddle-color--grey,
+.riddle-color.riddle-color--grey { background: var(--riddle-color-grey, #808080); }
+.riddle-color--black,
+.riddle-color.riddle-color--black { background: var(--riddle-color-black, #000); }
+.riddle-color--white,
+.riddle-color.riddle-color--white { background: var(--riddle-color-white, #fff); color: #68717d; border: 1px solid #ccc; }
+
+/* Sans cela, le style des boutons du thème efface la couleur des touches au survol et au clavier. */
+.riddle-color:not(.riddle-color--white):is(:hover, :focus, :active) { color: var(--color-white); }
+.riddle-number:is(:hover, :focus, :active) { background: var(--number-key-bg); color: var(--number-key-color); }
+.riddle-direction:is(:hover, :focus, :active) { background: var(--direction-key-bg); color: var(--direction-key-color); }
 
 .riddle-colors__title,
 .riddle-colors__sequence {
@@ -1828,6 +1845,95 @@ form.is-reply-widget.is-immersive-open:focus-visible {
 }
 .riddle-color-dot { width: 1.25rem; height: 1.25rem; border-radius: 50%; }
 .riddle-colors__actions { display: flex; justify-content: center; align-items: center; gap: var(--space-md); width: 100%; }
+
+/* Formulaire renversé : la saisie tourne en sens inverse, elle se lit donc toujours à l’endroit. */
+.riddle-flip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  transform: rotate(180deg);
+
+  &,
+  [class$="__sequence"],
+  .riddle-slots,
+  .riddle-slot img {
+    transition: transform 1.2s cubic-bezier(0.6, 0, 0.3, 1);
+  }
+
+  [class$="__sequence"],
+  .riddle-slots {
+    transform: rotate(-180deg);
+  }
+
+  /* Les cases gardent leur ordre ; leur dessin, lui, suit le formulaire et finit à l’envers. */
+  .riddle-slot img {
+    transform: rotate(180deg);
+  }
+
+  &.is-upright,
+  &.is-upright [class$="__sequence"],
+  &.is-upright .riddle-slots,
+  &.is-upright .riddle-slot img {
+    transform: rotate(0deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    [class$="__sequence"],
+    .riddle-slots,
+    .riddle-slot img {
+      transition: none;
+    }
+  }
+}
+
+.riddle-slots {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.3rem;
+  /* Sur téléphone, la rangée déborde des marges : les dessins doivent rester lisibles. */
+  width: min(calc(100vw - 4rem), 21.5rem);
+}
+
+.riddle-player-step:has(.riddle-slots),
+.reponse-launcher:has(.riddle-slots) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.riddle-slot {
+  display: block;
+  aspect-ratio: 1;
+  border: 2px dashed rgba(70, 45, 25, 0.55);
+  border-radius: 0.5rem;
+
+  &:not(.is-filled) {
+    background: #e9dcc3;
+  }
+
+  &.is-filled {
+    border: 2px solid #2b1a10;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.riddle-step-text-form.riddle-step-colors-form:has(.riddle-slots) {
+  width: min(100%, 21.5rem);
+  max-width: 21.5rem;
+}
+
+/* Les coins du formulaire ne doivent pas élargir la page pendant qu’il tourne. */
+.app-main:has(.riddle-flip) {
+  overflow-x: clip;
+}
 
 .zone-reponse form.riddle-step-keys-form,
 .riddle-step-text-form.riddle-step-keys-form {

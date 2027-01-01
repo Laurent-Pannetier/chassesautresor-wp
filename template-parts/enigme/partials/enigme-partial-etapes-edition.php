@@ -275,6 +275,26 @@ $widgetReadonly = $structureLocked ? 'disabled' : '';
           </select>
         </div>
       </div>
+      <div class="riddle-step-form__block riddle-step-form__row">
+        <label for="riddle-step-geante"><?= esc_html__('Taille de la phrase de réussite', 'chassesautresor-com'); ?></label>
+        <div class="riddle-step-form__control">
+          <select id="riddle-step-geante" name="phrase_geante">
+            <option value="0"><?= esc_html__('Normale', 'chassesautresor-com'); ?></option>
+            <option value="1"><?= esc_html__('Très grande', 'chassesautresor-com'); ?></option>
+          </select>
+          <p class="txt-small"><?= esc_html__('Pour un mot ou deux.', 'chassesautresor-com'); ?></p>
+        </div>
+      </div>
+      <div class="riddle-step-form__block riddle-step-form__row">
+        <label for="riddle-step-renverse"><?= esc_html__('Sens du formulaire', 'chassesautresor-com'); ?></label>
+        <div class="riddle-step-form__control">
+          <select id="riddle-step-renverse" name="renverse">
+            <option value="0"><?= esc_html__('À l’endroit', 'chassesautresor-com'); ?></option>
+            <option value="1"><?= esc_html__('À l’envers', 'chassesautresor-com'); ?></option>
+          </select>
+          <p class="txt-small"><?= esc_html__('La réponse déjà saisie et les messages restent à l’endroit. Sans effet sur une calculette.', 'chassesautresor-com'); ?></p>
+        </div>
+      </div>
       <fieldset class="riddle-step-form__block indice-effet" data-step-effect="etape_effet"></fieldset>
       <fieldset class="riddle-step-form__block indice-effet" data-step-effect="etape_effet_second"></fieldset>
       <details class="riddle-step-form__block riddle-step-form__text edition-optional">

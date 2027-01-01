@@ -18,6 +18,14 @@ const setWidgetSequenceLabel = (output, values = []) => {
   output.setAttribute('aria-label', `${RiddleStepPlayer.sequenceLabel}: ${value}`);
 };
 
+/* Chaque case prend la couleur choisie ; son dessin reste visible par-dessus. */
+const paintSlots = form => {
+  const chosen = (form.querySelector('input[name="reponse"]')?.value || '').split(',').filter(Boolean);
+  form.querySelectorAll('.riddle-slot').forEach((slot, index) => {
+    slot.className = `riddle-slot${chosen[index] ? ` is-filled riddle-color--${chosen[index]}` : ''}`;
+  });
+};
+
 const pianoFrequencies = {
   C1: 261.63, 'C#1': 277.18, D1: 293.66, 'D#1': 311.13, E1: 329.63, F1: 349.23,
   'F#1': 369.99, G1: 392, 'G#1': 415.3, A1: 440, 'A#1': 466.16, B1: 493.88,
@@ -339,6 +347,32 @@ const unlockRiddleStepContent = (form, data) => {
   return finish(finalForm);
 };
 
+/* La page raccourcit quand les indices s’en vont : sans cette place gardée en bas, l’image glisserait. */
+const holdScroll = top => {
+  const missing = top + window.innerHeight - document.documentElement.scrollHeight;
+  const player = document.querySelector('.riddle-steps-player');
+  if (!player) return;
+  if (missing > 0) player.style.paddingBottom = `${Math.ceil(missing)}px`;
+  if (Math.abs(window.scrollY - top) > 1) window.scrollTo({ top, behavior: 'instant' });
+};
+
+/* Formulaire renversé : il arrive à l’endroit, puis bascule une fois sous les yeux du joueur. */
+const FLIP_DELAY = 600;
+const prepareFlip = target => {
+  const flip = target?.querySelector?.('.riddle-flip');
+  if (!flip || !window.IntersectionObserver
+    || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return () => {};
+  flip.classList.add('is-upright');
+  return () => {
+    const observer = new window.IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      window.setTimeout(() => flip.classList.remove('is-upright'), FLIP_DELAY);
+    }, { threshold: 0.6 });
+    observer.observe(flip);
+  };
+};
+
 const focusUnlockedContent = target => {
   if (!target) return;
   if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
@@ -462,6 +496,8 @@ document.addEventListener('submit', async event => {
       if (form.classList.contains('riddle-step-piano-form')) form.querySelector('.riddle-widget-reset')?.click();
       form.querySelector('.riddle-directions__sequence')?.replaceChildren();
       form.querySelector('.riddle-colors__sequence')?.replaceChildren();
+      paintSlots(form);
+      setWidgetSequenceLabel(form.querySelector('.riddle-slots'));
       form.querySelector('.riddle-numbers__sequence')?.replaceChildren();
       form.querySelector('.riddle-safe__sequence')?.replaceChildren();
       form.querySelector('.riddle-calc__key[data-key="C"]')?.click();
@@ -478,6 +514,7 @@ document.addEventListener('submit', async event => {
     if (hintStorageKey) {
       window.clearRiddleSessionHint?.(hintStorageKey);
     }
+    window.PlancheEffects?.putOut?.(result.data.hints_off);
     window.PlancheEffects?.addStepEffects?.(result.data.effects);
     if (result.data.won_color) {
       // Le formulaire réussi prend d’abord la couleur gagnée, que le suivant gardera.
@@ -487,12 +524,16 @@ document.addEventListener('submit', async event => {
         await new Promise(resolve => window.setTimeout(resolve, 1100));
       }
     }
+    const scrolled = window.scrollY;
     const unlocked = unlockRiddleStepContent(form, result.data);
+    if (unlocked?.revealedIndex < 0) holdScroll(scrolled);
+    const flipNext = prepareFlip(unlocked?.target);
     const reveal = () => {
       if (!unlocked?.target) {
         window.location.reload();
         return;
       }
+      flipNext();
       const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       const gallery = window.EnigmeGallery?.getGallery?.();
       const showRevealedPage = unlocked.revealedIndex >= 0 && gallery;
@@ -504,11 +545,13 @@ document.addEventListener('submit', async event => {
             `.galerie-enigme__slide[data-gallery-index="${unlocked.revealedIndex}"]`
           )
         : null;
+      // Sans nouvelle planche, l’image ne bouge pas : le formulaire a pris la place du précédent.
+      const stays = !showRevealedPage && unlocked.target.offsetHeight < window.innerHeight;
       const scrollTarget = revealedSlide || (showRevealedPage ? gallery : unlocked.target);
       focusUnlockedContent(scrollTarget);
       scrollTarget.scrollIntoView({
         behavior: reducedMotion ? 'auto' : 'smooth',
-        block: 'start'
+        block: stays ? 'nearest' : 'start'
       });
     };
     const clickStep = form.classList.contains('riddle-step-click-form');
@@ -527,7 +570,9 @@ document.addEventListener('submit', async event => {
         kind: resolved ? 'riddle' : 'step',
         answer: clickStep ? { widget: 'click', text: '' } : captured,
         subtitle: result.data.success_text || '',
+        bigSubtitle: Boolean(result.data.success_big),
         sign: result.data.success_sign || '',
+        continueLabel: result.data.success_button || '',
         reviewOffer: Boolean(result.data.review_offer),
         onClose: reveal
       });
@@ -617,22 +662,29 @@ document.addEventListener('click', event => {
   const form = event.target.closest('.riddle-step-colors-form');
   if (!form) return;
   const input = form.querySelector('input[name="reponse"]');
-  const output = form.querySelector('.riddle-colors__sequence');
+  const slots = form.querySelector('.riddle-slots');
+  const output = slots || form.querySelector('.riddle-colors__sequence');
   if (event.target.closest('.riddle-colors-reset')) {
     input.value = '';
-    output.replaceChildren();
+    if (slots) paintSlots(form);
+    else output.replaceChildren();
     setWidgetSequenceLabel(output);
     return;
   }
   const button = event.target.closest('.riddle-color');
   if (!button) return;
   const sequence = input.value ? input.value.split(',') : [];
+  if (slots && sequence.length >= slots.querySelectorAll('.riddle-slot').length) return;
   sequence.push(button.dataset.color);
   input.value = sequence.join(',');
-  const dot = document.createElement('span');
-  dot.className = `riddle-color-dot riddle-color--${button.dataset.color}`;
-  dot.setAttribute('aria-hidden', 'true');
-  output.append(dot);
+  if (slots) {
+    paintSlots(form);
+  } else {
+    const dot = document.createElement('span');
+    dot.className = `riddle-color-dot riddle-color--${button.dataset.color}`;
+    dot.setAttribute('aria-hidden', 'true');
+    output.append(dot);
+  }
   setWidgetSequenceLabel(output, sequence.map(color => form
     .querySelector(`[data-color="${color}"]`)?.dataset.label || color));
 });
