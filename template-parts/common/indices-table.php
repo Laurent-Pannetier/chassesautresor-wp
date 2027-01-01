@@ -114,6 +114,9 @@ if (empty($indices)) {
                 }
             }
             $prereq_ids = array_values(array_filter($prereq_ids));
+            $effect = class_exists(ChassesAuTresor\Core\Content\HintEffectService::class)
+                ? (new ChassesAuTresor\Core\Content\HintEffectService())->find((int) $indice->ID)
+                : null;
             $delay_minutes = (int) (get_field('indice_delai_minutes', $indice->ID) ?: 0);
             $delay_anchor = (string) (get_field('indice_delai_ancrage', $indice->ID) ?: 'aucun');
             $etat_class = 'etiquette-error';
@@ -260,6 +263,7 @@ if (empty($indices)) {
                         data-indice-prerequis="<?= esc_attr(implode(',', $prereq_ids)); ?>"
                         data-indice-delai="<?= esc_attr((string) $delay_minutes); ?>"
                         data-indice-delai-ancrage="<?= esc_attr($delay_anchor); ?>"
+                        data-indice-effet="<?= esc_attr($effect === null ? '' : (string) wp_json_encode($effect)); ?>"
                         data-indice-cible="<?= esc_attr($cible_type); ?>"
                         data-enigme-id="<?= esc_attr((string) $enigme_id); ?>"
                         data-indice-etape="<?= esc_attr((string) $step_id); ?>"

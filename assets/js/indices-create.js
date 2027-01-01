@@ -50,6 +50,7 @@
               <p class="indice-acces-help">${indicesCreate.texts.delayAfterPrerequisiteHelp}</p>
             </div>
           </fieldset>
+          ${showStep ? '<fieldset class="indice-acces indice-effet"></fieldset>' : ''}
           <div class="indice-modal-footer"><span class="indice-state-message"></span><button type="submit" class="indice-modal-validate bouton-cta">${indicesCreate.texts.valider}</button></div>
         </form>
       </div>`;
@@ -107,6 +108,16 @@
     } else {
       dateInput.value = defaultDate;
     }
+    var effectHost = overlay.querySelector('.indice-effet');
+    var effectBlock = effectHost && window.IndiceEffet
+      ? window.IndiceEffet.create(effectHost, {
+        texts: indicesCreate.texts,
+        ajaxUrl: indicesCreate.ajaxUrl,
+        nonce: indicesCreate.nonce || '',
+        riddleId: needRiddle ? '' : scopeId(),
+        effect: btn.dataset.indiceEffet ? JSON.parse(btn.dataset.indiceEffet) : null
+      })
+      : null;
     var lastDateValue = dateInput.value;
     var prereqRequest = 0;
     var anchorRestored = false;
@@ -519,6 +530,7 @@
           selectedPrereq = [];
           btn.dataset.indiceEtape = '0';
           loadSteps(select.value);
+          if (effectBlock) effectBlock.loadPages(select.value);
           refreshState();
         });
       select.addEventListener('change', function () {
@@ -531,6 +543,7 @@
         selectedPrereq = [];
         btn.dataset.indiceEtape = '0';
         loadSteps(select.value);
+        if (effectBlock) effectBlock.loadPages(select.value);
         refreshState();
       });
     }

@@ -136,6 +136,15 @@ $isShowcaseVisitor = function_exists('cat_is_showcase_visitor') && cat_is_showca
             </div>
         </div>
     <?php endif; ?>
+    <?php
+    if (class_exists(\ChassesAuTresor\Core\Demo\DemoInvitation::class)) {
+        get_template_part(
+            'template-parts/home/demo-invitation',
+            null,
+            ['invitation' => \ChassesAuTresor\Core\Demo\DemoInvitation::forUser((int) $userId)]
+        );
+    }
+    ?>
     <section class="single-hunt-home__story" aria-labelledby="single-hunt-story-title">
         <div class="conteneur single-hunt-home__story-grid">
             <div>

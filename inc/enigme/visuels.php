@@ -922,7 +922,10 @@ function enigme_step_comic_page_view(int $imageId): array
  */
 function enigme_collect_step_comic_pages(int $enigme_id, int $user_id): array
 {
-    if ($enigme_id <= 0 || $user_id <= 0) {
+    $guest = $user_id === 0
+        && class_exists(\ChassesAuTresor\Core\Demo\GuestDemoGame::class)
+        && \ChassesAuTresor\Core\Demo\GuestDemoGame::isPlaying($enigme_id);
+    if ($enigme_id <= 0 || ($user_id <= 0 && !$guest)) {
         return [];
     }
 
@@ -966,6 +969,48 @@ function enigme_collect_step_comic_pages(int $enigme_id, int $user_id): array
                 'step_id' => $stepId,
             ];
         }
+    }
+
+    return $pages;
+}
+
+/**
+ * Planches d’une énigme, dans l’ordre où le joueur les voit, pour y poser un effet.
+ * Réservé à l’édition : la liste contient les pages encore cachées au joueur.
+ *
+ * @return list<array{width:int,height:int,bands:list<array{url:string,width:int,height:int}>}>
+ */
+function enigme_effect_pages(int $enigme_id): array
+{
+    $ids = enigme_normalize_step_image_ids(get_field('enigme_visuel_image', $enigme_id));
+    foreach (enigme_collect_step_comic_pages($enigme_id, (int) get_current_user_id()) as $page) {
+        $ids[] = (int) $page['image_id'];
+    }
+
+    $pages = [];
+    foreach ($ids as $imageId) {
+        if ($imageId === ID_IMAGE_PLACEHOLDER_ENIGME) {
+            continue;
+        }
+        $meta = wp_get_attachment_metadata($imageId);
+        $width = (int) ($meta['width'] ?? 0);
+        $height = (int) ($meta['height'] ?? 0);
+        $bands = array_map(
+            static fn (array $band): array => [
+                'url' => (string) $band['url'],
+                'width' => (int) $band['width'],
+                'height' => (int) $band['height'],
+            ],
+            enigme_reading_bands($imageId)
+        );
+        if (count($bands) < 2) {
+            $bands = [[
+                'url' => enigme_image_display_url($imageId, 'full'),
+                'width' => $width,
+                'height' => $height,
+            ]];
+        }
+        $pages[] = ['width' => $width, 'height' => $height, 'bands' => $bands];
     }
 
     return $pages;

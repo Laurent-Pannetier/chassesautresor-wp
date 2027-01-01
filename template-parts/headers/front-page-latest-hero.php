@@ -104,6 +104,19 @@ $reward_value = (string) ($reward_copy['value'] ?? '');
           <?php endif; ?>
         <?php endif; ?>
       </div>
+      <?php
+      $demo_invitation = $single_hunt && is_front_page()
+          && class_exists(\ChassesAuTresor\Core\Demo\DemoInvitation::class)
+              ? \ChassesAuTresor\Core\Demo\DemoInvitation::forUser((int) get_current_user_id())
+              : null;
+      ?>
+      <?php if ($demo_invitation !== null) : ?>
+        <p class="hero-demo">
+          <a class="hero-demo__link" href="<?php echo esc_url($demo_invitation['url']); ?>">
+            <?php echo esc_html($demo_invitation['short_label']); ?>
+          </a>
+        </p>
+      <?php endif; ?>
       <?php if ($single_hunt && function_exists('cat_hunt_review_mention_html')) : ?>
         <?php
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped

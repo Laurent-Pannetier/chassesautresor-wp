@@ -282,6 +282,7 @@ const unlockRiddleStepContent = (form, data) => {
 
   closeImmersiveWidget(form);
   closeLightboxIfOpen();
+  document.querySelector('.planche-dial')?.remove();
   if (form.isConnected) form.remove();
 
   const hintZone = parsed.querySelector('.zone-indices[data-hint-scope="enigme"]');
@@ -315,6 +316,7 @@ const unlockRiddleStepContent = (form, data) => {
     if (!nextArticle) return null;
     player.append(nextArticle);
     initializeGpsWidgets(nextArticle);
+    mountPageDials(nextArticle);
     return finish(nextArticle);
   }
 
@@ -344,6 +346,7 @@ const focusUnlockedContent = target => {
 
 document.addEventListener('DOMContentLoaded', async () => {
   initializeGpsWidgets(document);
+  mountPageDials(document);
   document.querySelectorAll('.riddle-step-click-form, .riddle-step-text-form').forEach((form) => {
     const feedback = form.querySelector('.riddle-step-click-form__feedback');
     const storageKey = window.buildRiddleHintStorageKey?.(form);
@@ -465,11 +468,21 @@ document.addEventListener('submit', async event => {
         setSafeDialAngle(safeDial, 0);
         safeDial.querySelector('.riddle-safe__direction')?.replaceChildren('*');
         delete safeDial.dataset.direction;
+        showSafeDialSequence(form, []);
       }
       return;
     }
     if (hintStorageKey) {
       window.clearRiddleSessionHint?.(hintStorageKey);
+    }
+    window.PlancheEffects?.addStepEffects?.(result.data.effects);
+    if (result.data.won_color) {
+      // Le formulaire réussi prend d’abord la couleur gagnée, que le suivant gardera.
+      form.dataset.fond = result.data.won_color;
+      form.classList.add('is-won');
+      if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        await new Promise(resolve => window.setTimeout(resolve, 1100));
+      }
     }
     const unlocked = unlockRiddleStepContent(form, result.data);
     const reveal = () => {
@@ -510,6 +523,7 @@ document.addEventListener('submit', async event => {
       window.ctaOpenSuccessOverlay({
         kind: resolved ? 'riddle' : 'step',
         answer: clickStep ? { widget: 'click', text: '' } : captured,
+        subtitle: result.data.success_text || '',
         reviewOffer: Boolean(result.data.review_offer),
         onClose: reveal
       });
@@ -639,6 +653,107 @@ document.addEventListener('click', event => {
   setWidgetSequenceLabel(output, input.value.split(''));
 });
 
+/* La molette dessinée dans la planche et celle du formulaire n’en font qu’une : tout l’état est dans le formulaire. */
+const pageDialOf = node => {
+  const key = node?.closest('form')?.dataset.riddleReplyKey;
+  const pageDial = document.querySelector('.planche-dial');
+  return pageDial && pageDial.dataset.replyKey === key ? pageDial : null;
+};
+const formDialOf = surface => (surface.classList.contains('planche-dial')
+  ? [...document.querySelectorAll('form[data-molette]')]
+    .find(form => form.dataset.riddleReplyKey === surface.dataset.replyKey)?.querySelector('.riddle-safe')
+  : surface);
+// Assez grande, la molette de la planche porte toutes les commandes ; sinon c’est celle du formulaire, et l’image suit.
+const PAGE_DIAL_MIN = 200;
+
+const mountPageDials = root => {
+  root.querySelectorAll('form[data-molette]').forEach(form => {
+    const dial = form.querySelector('.riddle-safe');
+    if (!dial) return;
+    let data;
+    try {
+      data = JSON.parse(form.dataset.molette);
+    } catch (error) {
+      return;
+    }
+    const layers = () => [['turn', data.turn], ['fixed', data.fixed]].map(([name, url]) => {
+      const layer = document.createElement('span');
+      layer.className = `molette-layer molette-layer--${name}`;
+      layer.style.backgroundImage = `url("${url}")`;
+      layer.setAttribute('aria-hidden', 'true');
+      return layer;
+    });
+    dial.classList.add('riddle-safe--page');
+    dial.prepend(...layers());
+
+    document.querySelector('.planche-dial')?.remove();
+    const slide = document.querySelectorAll('[data-enigme-gallery] .galerie-enigme__slide')[data.page];
+    const strip = slide?.querySelector('[data-strip-height]');
+    const height = Number(strip?.dataset.stripHeight || 0);
+    if (!height) return;
+    const pageDial = document.createElement('div');
+    pageDial.className = 'planche-dial';
+    pageDial.dataset.replyKey = form.dataset.riddleReplyKey;
+    pageDial.setAttribute('aria-hidden', 'true');
+    pageDial.style.left = `${((data.x - data.radius) / 1380) * 100}%`;
+    pageDial.style.top = `${((data.y - data.radius) / height) * 100}%`;
+    pageDial.style.width = `${((data.radius * 2) / 1380) * 100}%`;
+    const sequence = document.createElement('span');
+    sequence.className = 'planche-dial__sequence';
+    pageDial.append(...layers(), sequence);
+
+    const home = form.parentElement;
+    form.style.setProperty('--dial-x', `${(data.x / 1380) * 100}%`);
+    form.style.setProperty('--dial-y', `${((data.y + data.radius * 1.72) / height) * 100}%`);
+    form.style.setProperty('--dial-width', `${((data.radius * 3.2) / 1380) * 100}%`);
+    const placeForm = () => {
+      if (!pageDial.isConnected) {
+        window.removeEventListener('resize', placeForm);
+        return;
+      }
+      if (form.classList.contains('is-immersive-open') || !pageDial.offsetWidth) return;
+      const onPage = pageDial.offsetWidth >= PAGE_DIAL_MIN;
+      pageDial.classList.toggle('is-mirror', !onPage);
+      form.classList.toggle('is-on-page', onPage);
+      const parent = onPage ? slide : home;
+      if (form.parentElement !== parent) parent.append(form);
+    };
+    // La visionneuse agrandit la planche au clic : elle ne doit rien voir de ces gestes.
+    pageDial.addEventListener('pointerdown', event => {
+      event.stopPropagation();
+      if (event.button === 0) startSafeDialPointer(event, pageDial);
+    });
+    pageDial.addEventListener('pointermove', event => {
+      event.stopPropagation();
+      moveSafeDialPointer(event, pageDial);
+    });
+    ['pointerup', 'pointercancel'].forEach(type => pageDial.addEventListener(type, event => {
+      event.stopPropagation();
+      finishSafeDialPointer(event, pageDial, type === 'pointerup');
+    }));
+    pageDial.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    slide.classList.add('has-planche-dial');
+    slide.append(pageDial);
+    placeForm();
+    // Pas de molette suspendue dans le vide pendant que la planche se charge.
+    const showOnImage = () => {
+      const box = pageDial.getBoundingClientRect();
+      const middle = box.top + box.height / 2;
+      const ready = [...slide.querySelectorAll('img:not(.planche-effect)')].some(image => {
+        const bounds = image.getBoundingClientRect();
+        return image.naturalHeight > 0 && bounds.top <= middle && bounds.bottom >= middle;
+      });
+      pageDial.classList.toggle('is-ready', ready);
+    };
+    slide.addEventListener('load', showOnImage, true);
+    showOnImage();
+    window.addEventListener('resize', placeForm);
+  });
+};
+
 const safeDialAngle = (dial, event) => {
   const bounds = dial.getBoundingClientRect();
   const x = event.clientX - (bounds.left + bounds.width / 2);
@@ -656,6 +771,7 @@ const setSafeDialAngle = (dial, angle) => {
   dial.setAttribute('aria-valuenow', normalized);
   dial.setAttribute('aria-valuetext', `${RiddleStepPlayer.safeValueLabel}: ${normalized}`);
   dial.querySelector('.riddle-safe__value').textContent = normalized;
+  pageDialOf(dial)?.style.setProperty('--safe-angle', `${displayAngle}deg`);
 };
 
 const setSafeDialDirection = (dial, direction = '') => {
@@ -669,39 +785,61 @@ const setSafeDialDirection = (dial, direction = '') => {
   }
 };
 
-const commitSafeDialMovement = (form, direction, value) => {
-  if (!direction) return;
+const showSafeDialSequence = (form, sequence) => {
   const input = form.querySelector('input[name="reponse"]');
   const output = form.querySelector('.riddle-safe__sequence');
-  const movement = `${direction}${value}`;
-  const sequence = input.value ? input.value.split(',') : [];
-  sequence.push(movement);
+  const undo = form.querySelector('.riddle-safe-undo');
+  if (undo) undo.disabled = sequence.length === 0;
   input.value = sequence.join(',');
-  output.textContent = sequence.map(item => `${item.startsWith('H') ? '↻' : '↺'} ${item.slice(1)}`).join('  ');
+  output.textContent = sequence.map(item => `${item.startsWith('H') ? '↻' : '↺'}\u00a0${item.slice(1)}`).join('   ');
   setWidgetSequenceLabel(output, sequence.map(item => {
     const direction = item.startsWith('H')
       ? RiddleStepPlayer.clockwiseLabel
       : RiddleStepPlayer.counterclockwiseLabel;
     return `${direction} ${item.slice(1)}`;
   }));
+  const copy = pageDialOf(form)?.querySelector('.planche-dial__sequence');
+  copy?.replaceChildren(...sequence.map(item => {
+    const movement = document.createElement('span');
+    movement.textContent = `${item.startsWith('H') ? '↻' : '↺'} ${item.slice(1)}`;
+    return movement;
+  }));
 };
 
-document.addEventListener('pointerdown', event => {
-  const dial = event.target.closest('.riddle-safe');
+const commitSafeDialMovement = (form, direction, value) => {
+  if (!direction) return;
+  const answer = form.querySelector('input[name="reponse"]').value;
+  showSafeDialSequence(form, [...(answer ? answer.split(',') : []), `${direction}${value}`]);
+};
+
+// La molette revient où elle était avant le mouvement effacé.
+document.addEventListener('click', event => {
+  const form = event.target.closest('.riddle-safe-undo')?.closest('form');
+  if (!form) return;
+  const sequence = form.querySelector('input[name="reponse"]').value.split(',').filter(Boolean).slice(0, -1);
+  const last = sequence[sequence.length - 1] || '';
+  const dial = form.querySelector('.riddle-safe');
+  showSafeDialSequence(form, sequence);
+  setSafeDialAngle(dial, -Number(last.slice(1) || 0) * 3.6);
+  setSafeDialDirection(dial, last.charAt(0));
+});
+
+const startSafeDialPointer = (event, surface) => {
+  const dial = formDialOf(surface);
   if (!dial) return;
   event.preventDefault();
-  dial.setPointerCapture(event.pointerId);
+  surface.setPointerCapture(event.pointerId);
   dial.dataset.pointerId = event.pointerId;
-  dial.dataset.previousAngle = safeDialAngle(dial, event);
+  dial.dataset.previousAngle = safeDialAngle(surface, event);
   dial.dataset.rotation = '0';
   dial.dataset.startAngle = dial.dataset.angle || String(-Number(dial.dataset.value || 0) * 3.6);
   dial.dataset.startDirection = dial.dataset.direction || '';
-});
+};
 
-document.addEventListener('pointermove', event => {
-  const dial = event.target.closest('.riddle-safe');
+const moveSafeDialPointer = (event, surface) => {
+  const dial = formDialOf(surface);
   if (!dial || Number(dial.dataset.pointerId) !== event.pointerId) return;
-  const angle = safeDialAngle(dial, event);
+  const angle = safeDialAngle(surface, event);
   const previous = Number(dial.dataset.previousAngle);
   let delta = angle - previous;
   if (delta > 180) delta -= 360;
@@ -712,10 +850,10 @@ document.addEventListener('pointermove', event => {
   if (rotation !== 0) setSafeDialDirection(dial, rotation > 0 ? 'H' : 'A');
   const steps = Math.round(rotation / 3.6);
   setSafeDialAngle(dial, Number(dial.dataset.startAngle) + steps * 3.6);
-});
+};
 
-const finishSafeDialPointer = (event, shouldCommit) => {
-  const dial = event.target.closest('.riddle-safe');
+const finishSafeDialPointer = (event, surface, shouldCommit) => {
+  const dial = formDialOf(surface);
   if (!dial || Number(dial.dataset.pointerId) !== event.pointerId) return;
   const rotation = Number(dial.dataset.rotation);
   const startAngle = Number(dial.dataset.startAngle || 0);
@@ -738,8 +876,14 @@ const finishSafeDialPointer = (event, shouldCommit) => {
   );
 };
 
-document.addEventListener('pointerup', event => finishSafeDialPointer(event, true));
-document.addEventListener('pointercancel', event => finishSafeDialPointer(event, false));
+const onFormDial = callback => event => {
+  const dial = event.target.closest?.('.riddle-safe');
+  if (dial) callback(event, dial);
+};
+document.addEventListener('pointerdown', onFormDial(startSafeDialPointer));
+document.addEventListener('pointermove', onFormDial(moveSafeDialPointer));
+document.addEventListener('pointerup', onFormDial((event, dial) => finishSafeDialPointer(event, dial, true)));
+document.addEventListener('pointercancel', onFormDial((event, dial) => finishSafeDialPointer(event, dial, false)));
 
 document.addEventListener('keydown', event => {
   const dial = event.target.closest('.riddle-safe');
@@ -767,9 +911,7 @@ document.addEventListener('keyup', event => {
 document.addEventListener('click', event => {
   const form = event.target.closest('.riddle-step-safe_dial-form');
   if (!form || !event.target.closest('.riddle-widget-reset')) return;
-  form.querySelector('input[name="reponse"]').value = '';
-  form.querySelector('.riddle-safe__sequence').textContent = '';
-  setWidgetSequenceLabel(form.querySelector('.riddle-safe__sequence'));
+  showSafeDialSequence(form, []);
   const dial = form.querySelector('.riddle-safe');
   setSafeDialAngle(dial, 0);
   setSafeDialDirection(dial);

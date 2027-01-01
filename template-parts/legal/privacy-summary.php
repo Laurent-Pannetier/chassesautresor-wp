@@ -24,6 +24,9 @@ $cookies = [
     [__('Lecture', 'chassesautresor-com'), __('Retrouver la case où vous en étiez dans la BD.', 'chassesautresor-com'), $session],
     [__('Commande', 'chassesautresor-com'), __('Suivre votre achat jusqu’au bout. Sur la page de paiement, un contrôle anti-robot en ajoute un pendant 30 minutes.', 'chassesautresor-com'), __('7 jours au plus', 'chassesautresor-com')],
 ];
+if (class_exists(\ChassesAuTresor\Core\Demo\DemoHunt::class) && \ChassesAuTresor\Core\Demo\DemoHunt::isPublic()) {
+    $cookies[] = [__('Énigme de démo', 'chassesautresor-com'), __('Garder votre partie en mémoire si vous jouez sans compte.', 'chassesautresor-com'), __('30 jours', 'chassesautresor-com')];
+}
 ?>
 <section class="legal__intro">
     <p class="legal__claim"><?php esc_html_e('Quelques cookies utiles, et c’est tout.', 'chassesautresor-com'); ?></p>

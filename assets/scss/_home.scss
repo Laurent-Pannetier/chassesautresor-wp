@@ -168,6 +168,89 @@ body.accueil-fullscreen {
     font-weight: 700;
 }
 
+/* Outline only: the solid yellow stays with the pass. */
+.hero-demo {
+    margin: 1rem 0 0;
+}
+
+.hero-demo__link,
+.site-home__demo-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.6rem 1.5rem;
+    border: 2px solid currentcolor;
+    border-radius: 999px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+}
+
+.hero-demo__link {
+    min-width: min(17rem, 100%);
+    background: rgba(6, 10, 31, 0.55);
+    color: #f7f4ea;
+}
+
+.hero-demo__link:hover,
+.hero-demo__link:focus-visible {
+    background: #f7f4ea;
+    color: #060a1f;
+}
+
+.site-home__demo-button {
+    color: var(--color-primary);
+}
+
+.site-home__demo-button:hover,
+.site-home__demo-button:focus-visible {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-background-dark);
+}
+
+html[data-theme="day"] .site-home__demo-button:not(:hover, :focus-visible) {
+    color: var(--shell-text);
+}
+
+.site-home__demo-grid {
+    display: grid;
+    gap: var(--space-xl);
+}
+
+.site-home__demo-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 1rem;
+}
+
+.site-home__demo-text {
+    margin-bottom: var(--space-lg);
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
+
+.site-home__demo-team {
+    margin: var(--space-md) 0 0;
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+html[data-theme="day"] .site-home__demo-text,
+html[data-theme="day"] .site-home__demo-team {
+    color: var(--shell-text);
+}
+
+@media (--bp-desktop) {
+    .site-home__demo-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: center;
+        gap: var(--space-4xl);
+    }
+}
+
 .home.cat-single-hunt.has-hero .hero-cta__arrow,
 .single-chasse.cat-single-hunt.has-hero .hero-cta__arrow {
     margin-left: 0.45rem;
@@ -759,6 +842,10 @@ body.admin-bar.single-chasse.cat-single-hunt.has-hero .hero-overlay {
     border-block: 1px solid rgba(255, 215, 0, 0.3);
     background: rgba(255, 215, 0, 0.1);
     color: var(--color-primary);
+}
+
+html[data-theme="day"] .single-hunt-home__demo-notice {
+    color: var(--shell-progress-text);
 }
 
 .single-hunt-home__winner-notice {

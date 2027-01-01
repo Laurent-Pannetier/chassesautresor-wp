@@ -207,7 +207,10 @@ add_action('wp_enqueue_scripts', 'charger_script_reponse_automatique');
 
 function charger_script_etapes_enigme(): void
 {
-    if (!is_singular('enigme') || !is_user_logged_in()) {
+    if (
+        !is_singular('enigme')
+        || (!is_user_logged_in() && !ChassesAuTresor\Core\Demo\GuestDemoGame::isPlaying((int) get_queried_object_id()))
+    ) {
         return;
     }
 

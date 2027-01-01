@@ -173,6 +173,18 @@ function enqueue_core_edit_scripts(array $additional = [])
     if ($uses_i18n($file)) {
       $deps[] = 'wp-i18n';
     }
+    if ($handle === 'indices-create' && function_exists('cat_register_planche_effects_script')) {
+      cat_register_planche_effects_script();
+      $effect_path = '/assets/js/indice-effet.js';
+      wp_register_script(
+        'indice-effet',
+        $theme_uri . $effect_path,
+        ['planche-effects'],
+        filemtime($theme_dir . $effect_path),
+        true
+      );
+      $deps[] = 'indice-effet';
+    }
 
     wp_enqueue_script(
       $handle,
@@ -217,6 +229,37 @@ function enqueue_core_edit_scripts(array $additional = [])
             'needEnigme'       => __('Sélectionnez une énigme', 'chassesautresor-com'),
             'loading'          => __('Chargement…', 'chassesautresor-com'),
             'needContent' => __('Au moins une image ou un texte nécessaire', 'chassesautresor-com'),
+            'effect' => __('Effet sur la planche', 'chassesautresor-com'),
+            'effectHelp' => __(
+                'Une image transparente, posée sur la planche quand le joueur ouvre l’indice. '
+                . 'PNG ou WebP de 1380 px de large. Si elle a la même hauteur que la planche, elle se place toute seule.',
+                'chassesautresor-com'
+            ),
+            'effectChoose' => __('Choisir l’image de l’effet', 'chassesautresor-com'),
+            'effectRemove' => __('Retirer l’effet', 'chassesautresor-com'),
+            'effectPage' => __('Planche', 'chassesautresor-com'),
+            'effectTop' => __('Distance depuis le haut, en pixels', 'chassesautresor-com'),
+            'effectAnimation' => __('Animation', 'chassesautresor-com'),
+            'effectFade' => __('Apparition douce', 'chassesautresor-com'),
+            'effectSweep' => __('Allumage de haut en bas', 'chassesautresor-com'),
+            'effectFlash' => __('Éclat de lumière', 'chassesautresor-com'),
+            'effectParts' => __('Morceaux allumés un par un', 'chassesautresor-com'),
+            'effectStep' => __('Effet après la bonne réponse', 'chassesautresor-com'),
+            'effectStepHelp' => __(
+                'Une image transparente, posée sur une planche quand l’étape est réussie. '
+                . 'Elle se joue quand le joueur remonte la voir. PNG ou WebP de 1380 px de large.',
+                'chassesautresor-com'
+            ),
+            'effectStepSecond' => __('Second effet, joué après le premier', 'chassesautresor-com'),
+            'effectDuration' => __('Durée, en secondes', 'chassesautresor-com'),
+            'effectPlay' => __('Voir l’effet', 'chassesautresor-com'),
+            'effectNoPage' => __('Ajoutez d’abord une planche à l’énigme.', 'chassesautresor-com'),
+            'effectErrors' => [
+                'format' => __('Image refusée : il faut un PNG ou un WebP.', 'chassesautresor-com'),
+                'dimensions' => __('Image trop grande ou trop petite.', 'chassesautresor-com'),
+                'vide' => __('Cette image est entièrement transparente.', 'chassesautresor-com'),
+                'autre' => __('L’image n’a pas pu être envoyée.', 'chassesautresor-com'),
+            ],
             'needDate'    => __('Date et heure requises', 'chassesautresor-com'),
             'invalidDate' => __('Date invalide', 'chassesautresor-com'),
             'ajaxError'   => __('Erreur réseau', 'chassesautresor-com'),

@@ -8400,6 +8400,12 @@ body.shell-edition .edition-tab.active:focus-visible {
   z-index: 20001;
 }
 
+.indice-modal-overlay .indice-modal {
+  max-width: 620px;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+
 .indice-modal-header {
   border-bottom: 1px solid var(--color-editor-border);
   margin-bottom: var(--space-md);
@@ -8543,6 +8549,78 @@ body.shell-edition .edition-tab.active:focus-visible {
   display: flex;
   align-items: center;
   gap: var(--space-xs);
+}
+
+.indice-effet .select-image {
+  padding: 0.5rem 1rem;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.indice-effet .indice-effet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.indice-effet .indice-effet-message:empty {
+  display: none;
+}
+
+.indice-effet .indice-effet-retirer,
+.indice-effet .indice-effet-voir {
+  padding: 0.5rem 1rem;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.indice-effet .indice-effet-reglages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem 1rem;
+  align-items: end;
+}
+
+.indice-effet .indice-effet-reglages[hidden],
+.indice-effet .indice-effet-retirer[hidden] {
+  display: none;
+}
+
+.indice-effet .indice-effet-reglages :is(select, input) {
+  width: 100%;
+}
+
+.indice-effet .indice-effet-apercu {
+  grid-column: 1/-1;
+  height: 22rem;
+  overflow: hidden auto;
+  border-radius: 8px;
+  background: #060a1f;
+}
+
+.indice-effet .indice-effet-voir {
+  grid-column: 1/-1;
+  justify-self: start;
+}
+
+.indice-effet .indice-effet-planche {
+  position: relative;
+  width: 100%;
+  line-height: 0;
+}
+
+.indice-effet .indice-effet-planche > img:not(.planche-effect) {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .indice-modal-form .indice-delai-minutes {
@@ -11454,9 +11532,167 @@ form.is-reply-widget.is-immersive-open:focus-visible {
   font-size: var(--font-xs);
 }
 
+/* Molette dessinée dans une planche : un calque tourne, l’autre garde la bague, le repère et la lumière. */
+.molette-layer {
+  position: absolute;
+  inset: -7.143%;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  pointer-events: none;
+}
+
+.molette-layer--turn {
+  transform: rotate(var(--safe-angle, 0deg));
+  transition: transform 60ms linear;
+}
+
+.riddle-safe--page {
+  border: 0;
+  background: none;
+  box-shadow: 0 0.55rem 1.25rem rgba(0, 0, 0, 0.35);
+}
+.riddle-safe--page .riddle-safe__marker,
+.riddle-safe--page .riddle-safe__scale,
+.riddle-safe--page .riddle-safe__grip {
+  display: none;
+}
+.riddle-safe--page .riddle-safe__dial {
+  position: relative;
+}
+.riddle-safe--page .riddle-safe__display {
+  fill: #fff3cf;
+  paint-order: stroke;
+  stroke: #2b1708;
+  stroke-width: 2.5px;
+}
+
+.galerie-enigme__slide.has-planche-dial {
+  position: relative;
+}
+
+.planche-dial {
+  position: absolute;
+  z-index: 3;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+  visibility: hidden;
+  /* Petit écran : simple reflet de la molette du formulaire. */
+}
+.planche-dial.is-ready {
+  visibility: visible;
+}
+.planche-dial:active {
+  cursor: grabbing;
+}
+.planche-dial.is-mirror {
+  pointer-events: none;
+}
+
+.galerie-enigme__slide:has(.riddle-safe:focus-visible) .planche-dial {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 4px;
+}
+
+.riddle-widget-reset.riddle-widget-reset--text {
+  width: auto;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+/* Grand écran : les commandes sont une plaque sous le coffre, la molette est celle de l’image. */
+.page-enigme form.riddle-step-safe_dial-form.is-on-page {
+  position: absolute;
+  z-index: 4;
+  top: var(--dial-y);
+  left: var(--dial-x);
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: -moz-max-content;
+  width: max-content;
+  min-width: var(--dial-width);
+  max-width: none;
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+  transform: translateX(-50%);
+}
+.page-enigme form.riddle-step-safe_dial-form.is-on-page .riddle-safe__title,
+.page-enigme form.riddle-step-safe_dial-form.is-on-page .riddle-safe__sequence,
+.page-enigme form.riddle-step-safe_dial-form.is-on-page .riddle-safe {
+  position: absolute;
+  width: 1px;
+  min-height: 0;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+.page-enigme form.riddle-step-safe_dial-form.is-on-page .riddle-widget-actions {
+  display: contents;
+}
+.page-enigme form.riddle-step-safe_dial-form.is-on-page button {
+  min-height: 2.25rem;
+  margin: 0;
+  white-space: nowrap;
+}
+.page-enigme form.riddle-step-safe_dial-form.is-on-page .riddle-step-click-form__feedback:not(:empty),
+.page-enigme form.riddle-step-safe_dial-form.is-on-page .riddle-retry-countdown {
+  position: absolute;
+  bottom: calc(100% + 0.4rem);
+  left: 50%;
+  width: -moz-max-content;
+  width: max-content;
+  max-width: 24rem;
+  margin: 0;
+  transform: translateX(-50%);
+}
+.page-enigme form.riddle-step-safe_dial-form.is-on-page .riddle-retry-countdown {
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  background: rgba(20, 10, 5, 0.92);
+  color: #fff;
+}
+
+/* Mouvements déjà faits, sur la porte du coffre : le formulaire peut être hors de l’écran. */
+.planche-dial__sequence {
+  position: absolute;
+  top: 105%;
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.8em;
+  width: 125%;
+  transform: translateX(-50%);
+  color: #f5deb0;
+  font-size: clamp(0.5rem, 1.05vw, 0.95rem);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-shadow: 0 1px 3px #000, 0 0 2px #000;
+  pointer-events: none;
+}
+
 .riddle-safe__sequence {
   margin-top: var(--space-md);
   font-weight: 700;
+  white-space: pre-wrap;
 }
 
 .riddle-gps__title,
@@ -11622,6 +11858,201 @@ body:has(.page-enigme--reader) .app-topbar {
   }
   .page-enigme.page-enigme--reader .webtoon-band-frame > .webtoon-band {
     transition: none;
+  }
+}
+/* Effet d’un indice, posé sur la planche. Sert aussi à l’aperçu dans l’édition. */
+.has-planche-effect {
+  position: relative;
+}
+
+.has-planche-effect > .planche-effect,
+.page-enigme.page-enigme--reader .has-planche-effect > .planche-effect {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.has-planche-effect > .planche-effect.is-shown,
+.page-enigme.page-enigme--reader .has-planche-effect > .planche-effect.is-shown {
+  opacity: 1;
+}
+.has-planche-effect > .planche-effect.is-playing[data-animation=apparition],
+.page-enigme.page-enigme--reader .has-planche-effect > .planche-effect.is-playing[data-animation=apparition] {
+  animation: planche-effect-fade var(--planche-effect-duration, 3s) ease-out both;
+}
+.has-planche-effect > .planche-effect.is-playing[data-animation=allumage],
+.page-enigme.page-enigme--reader .has-planche-effect > .planche-effect.is-playing[data-animation=allumage] {
+  animation: planche-effect-sweep var(--planche-effect-duration, 3s) linear both;
+}
+
+.page-enigme .has-planche-effect > .planche-effect.planche-effect--part,
+.has-planche-effect > .planche-effect.planche-effect--part {
+  animation: planche-effect-part 420ms ease-out both !important;
+}
+
+@keyframes planche-effect-part {
+  0% {
+    opacity: 0;
+    filter: brightness(1);
+  }
+  45% {
+    opacity: 1;
+    filter: brightness(1.45);
+  }
+  100% {
+    opacity: 1;
+    filter: brightness(1);
+  }
+}
+/* Sous les effets des indices : une porte ouverte ne cache pas les lettres allumées. */
+.has-planche-effect > .planche-effect--step,
+.page-enigme.page-enigme--reader .has-planche-effect > .planche-effect--step {
+  z-index: 1;
+}
+
+.has-planche-effect > .planche-effect.is-playing[data-animation=eclat] {
+  animation: planche-effect-flash var(--planche-effect-duration, 1.8s) ease-out both !important;
+}
+
+@keyframes planche-effect-flash {
+  0% {
+    opacity: 0;
+    filter: brightness(4) blur(6px);
+  }
+  25% {
+    opacity: 1;
+    filter: brightness(3.2) blur(3px);
+  }
+  45% {
+    filter: brightness(1.3) blur(0);
+  }
+  60% {
+    filter: brightness(1.9);
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+  }
+}
+/* Fond du formulaire : la couleur des vitraux gagnés. */
+.page-enigme [data-fond]:not([data-fond=""]),
+form.is-reply-widget.is-immersive-open[data-fond]:not([data-fond=""]) {
+  --fond: #1552d6;
+  --fond-sombre: #071f63;
+  --fond-lueur: rgba(58, 124, 255, 0.55);
+  box-sizing: border-box;
+  padding: var(--space-lg) var(--space-md);
+  border: 3px solid #2b1a12;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.2), transparent 62%), linear-gradient(160deg, var(--fond), var(--fond-sombre));
+  box-shadow: inset 0 0 0 1px rgba(255, 190, 120, 0.35), 0 0 2.2rem var(--fond-lueur);
+  color: #fff;
+}
+
+.page-enigme [data-fond=vert],
+form.is-reply-widget[data-fond=vert] {
+  --fond: #128a2c !important;
+  --fond-sombre: #04400f !important;
+  --fond-lueur: rgba(52, 220, 84, 0.45) !important;
+}
+
+.page-enigme [data-fond=rouge],
+form.is-reply-widget[data-fond=rouge] {
+  --fond: #c21220 !important;
+  --fond-sombre: #57040b !important;
+  --fond-lueur: rgba(255, 62, 62, 0.45) !important;
+}
+
+.page-enigme [data-fond=jaune],
+form.is-reply-widget[data-fond=jaune] {
+  --fond: #a87400 !important;
+  --fond-sombre: #4d3300 !important;
+  --fond-lueur: rgba(255, 200, 60, 0.45) !important;
+}
+
+.page-enigme [data-fond=violet],
+form.is-reply-widget[data-fond=violet] {
+  --fond: #7427b8 !important;
+  --fond-sombre: #2c0850 !important;
+  --fond-lueur: rgba(180, 95, 255, 0.45) !important;
+}
+
+html .page-enigme [data-fond]:not([data-fond=""]) :is(.riddle-account-gate__text,
+.riddle-account-gate__register,
+.riddle-numbers__title,
+.riddle-directions__title,
+.riddle-directions__sequence,
+.riddle-colors__title,
+.riddle-safe__title,
+.riddle-safe__sequence,
+.riddle-gps__title,
+.riddle-gps__privacy,
+.riddle-piano__title) {
+  color: #fff;
+}
+
+.page-enigme form.is-won {
+  animation: riddle-form-won 1.1s ease-out;
+}
+
+@keyframes riddle-form-won {
+  0% {
+    filter: brightness(1);
+  }
+  35% {
+    filter: brightness(1.9);
+  }
+  100% {
+    filter: brightness(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-enigme form.is-won {
+    animation: none;
+  }
+}
+.riddle-safe-undo {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.riddle-safe-undo:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.riddle-safe-undo:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+@keyframes planche-effect-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes planche-effect-sweep {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
   }
 }
 /* 1 px de recouvrement : même valeur que RiddleReadingBandService::OVERLAP. */
@@ -11954,6 +12385,94 @@ body:has(.page-enigme--reader) {
     grid-row: auto;
   }
 }
+/* Answer pad on the light page: the cream texts of the night theme vanish there. */
+html[data-theme=day] .page-enigme :is(.riddle-numbers__title,
+.riddle-directions__title,
+.riddle-directions__sequence,
+.riddle-colors__title,
+.riddle-safe__title,
+.riddle-gps__title,
+.riddle-piano__title,
+.riddle-player-step__content,
+.riddle-player-step__content p) {
+  color: var(--shell-text);
+}
+
+html[data-theme=day] .page-enigme.page-enigme--reader .zone-indices :is(.zone-indices-line__label,
+.indice-label,
+.indice-link--unlocked,
+.indice-link--consulted):not(.indice-link--active) {
+  color: var(--shell-progress-text);
+}
+
+html[data-theme=day] .page-enigme .indice-display,
+html[data-theme=day] .page-enigme .indice-display :is(p, li, h2, h3, h4, strong, em, button) {
+  color: var(--shell-text);
+}
+
+html[data-theme=day] .page-enigme .indice-link--locked:not(.indice-link--active) {
+  background-color: #5b6472;
+}
+
+html[data-theme=day] .page-enigme.page-enigme--reader form.is-reply-widget > :is(h3, label) {
+  color: var(--shell-progress-text);
+}
+
+/* End of the free prologue. */
+.riddle-demo-end {
+  max-width: 560px;
+  margin: 32px auto;
+  padding: 28px 20px;
+  border: 1px solid var(--color-primary);
+  border-radius: 16px;
+  color: var(--shell-text, var(--color-text-primary));
+  text-align: center;
+}
+
+.riddle-demo-end__eyebrow {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+
+.riddle-demo-end__title {
+  margin: 0 0 20px;
+  color: inherit;
+  font-size: clamp(1.4rem, 5vw, 1.9rem);
+  line-height: 1.25;
+}
+
+.riddle-demo-end p:last-child {
+  margin-bottom: 0;
+}
+
+/* Takes the place of the answer form for a visitor without an account. */
+.riddle-account-gate {
+  max-width: 420px;
+  margin: 24px auto;
+  text-align: center;
+  scroll-margin-top: 30vh;
+}
+
+.riddle-account-gate__text {
+  margin: 0 0 18px;
+  color: var(--shell-text, var(--color-text-primary));
+  font-weight: 600;
+}
+
+.riddle-account-gate__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+}
+
+.riddle-account-gate__register {
+  padding: 6px 10px;
+  color: var(--shell-text, var(--color-text-primary));
+  text-decoration: underline;
+}
+
 /* Placeholder for future enigma style variants */
 /* 🎯 Points */
 /* 🏆 Points - affichage page */
@@ -13318,6 +13837,88 @@ body.accueil-fullscreen {
   font-weight: 700;
 }
 
+/* Outline only: the solid yellow stays with the pass. */
+.hero-demo {
+  margin: 1rem 0 0;
+}
+
+.hero-demo__link,
+.site-home__demo-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.6rem 1.5rem;
+  border: 2px solid currentcolor;
+  border-radius: 999px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.hero-demo__link {
+  min-width: min(17rem, 100%);
+  background: rgba(6, 10, 31, 0.55);
+  color: #f7f4ea;
+}
+
+.hero-demo__link:hover,
+.hero-demo__link:focus-visible {
+  background: #f7f4ea;
+  color: #060a1f;
+}
+
+.site-home__demo-button {
+  color: var(--color-primary);
+}
+
+.site-home__demo-button:hover,
+.site-home__demo-button:focus-visible {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-background-dark);
+}
+
+html[data-theme=day] .site-home__demo-button:not(:hover, :focus-visible) {
+  color: var(--shell-text);
+}
+
+.site-home__demo-grid {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.site-home__demo-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
+}
+
+.site-home__demo-text {
+  margin-bottom: var(--space-lg);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.site-home__demo-team {
+  margin: var(--space-md) 0 0;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+html[data-theme=day] .site-home__demo-text,
+html[data-theme=day] .site-home__demo-team {
+  color: var(--shell-text);
+}
+
+@media (min-width: 1024px) {
+  .site-home__demo-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-4xl);
+  }
+}
 .home.cat-single-hunt.has-hero .hero-cta__arrow,
 .single-chasse.cat-single-hunt.has-hero .hero-cta__arrow {
   margin-left: 0.45rem;
@@ -13871,6 +14472,10 @@ body.admin-bar.single-chasse.cat-single-hunt.has-hero .hero-overlay {
   border-block: 1px solid rgba(255, 215, 0, 0.3);
   background: rgba(255, 215, 0, 0.1);
   color: var(--color-primary);
+}
+
+html[data-theme=day] .single-hunt-home__demo-notice {
+  color: var(--shell-progress-text);
 }
 
 .single-hunt-home__winner-notice {
@@ -29193,6 +29798,12 @@ html[data-theme=day] .home-hunt-reviews__foot a {
   background: #ffd700;
   color: #152033;
   font-weight: 600;
+}
+
+/* Sans cela, le style des boutons du thème efface le fond au survol. */
+.cta-success-overlay__continue:is(:hover, :focus, :active) {
+  background: #ffe45c;
+  color: #152033;
 }
 
 .cta-success-overlay__review {

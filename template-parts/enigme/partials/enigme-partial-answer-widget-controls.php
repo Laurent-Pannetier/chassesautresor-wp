@@ -139,8 +139,14 @@ if (($widget_view['type'] ?? '') === '') {
               <output class="riddle-safe__sequence" aria-live="polite"
                 aria-label="<?= esc_attr__('Séquence saisie : vide', 'chassesautresor-com'); ?>"></output>
               <input type="hidden" name="reponse" value="">
+              <button type="button" class="riddle-safe-undo" disabled>
+                <?= esc_html__('Effacer le dernier mouvement', 'chassesautresor-com'); ?>
+              </button>
               <div class="riddle-widget-actions">
-                <button type="button" class="riddle-widget-reset" aria-label="<?= esc_attr__('Recommencer', 'chassesautresor-com'); ?>">↻</button>
+                <?php // Pas de flèche ici : elle se confondrait avec le sens de rotation. ?>
+                <button type="button" class="riddle-widget-reset riddle-widget-reset--text">
+                  <?= esc_html__('Recommencer', 'chassesautresor-com'); ?>
+                </button>
                 <button type="submit" class="bouton-cta bouton-cta--color"><?= esc_html($submit_label); ?></button>
               </div>
             <?php endif; ?>

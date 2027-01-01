@@ -55,6 +55,46 @@ function debloquer_indice(): void
     ChassesAuTresor\Core\Progress\HintUnlockAjaxHandler::handle();
 }
 
+/** Script laying the effect of a hint over a comic page, for the player and the editing window. */
+function cat_register_planche_effects_script(): void
+{
+    if (!function_exists('wp_register_script')) {
+        return;
+    }
+    $path = '/assets/js/planche-effects.js';
+    wp_register_script(
+        'planche-effects',
+        get_stylesheet_directory_uri() . $path,
+        [],
+        filemtime(get_stylesheet_directory() . $path),
+        true
+    );
+}
+
+/** Effects this player already won, by opening a hint or answering a step: shown again. */
+function cat_print_opened_hint_effects(): void
+{
+    global $wpdb;
+
+    if (!is_singular('enigme') || !class_exists(ChassesAuTresor\Core\Content\HintEffectService::class)) {
+        return;
+    }
+    $riddle_id = (int) get_queried_object_id();
+    $hint_ids = (new ChassesAuTresor\Core\Progress\RiddleParticipationService())->hintIds($riddle_id)['riddle'];
+    $opened = (new ChassesAuTresor\Core\Progress\HintUnlockRepository($wpdb))
+        ->findUnlockedHintIds((int) get_current_user_id(), $hint_ids);
+    $step_ids = (new ChassesAuTresor\Core\Content\RiddleStepQueryService())->findOrderedIds($riddle_id);
+    $answered = $step_ids === [] ? [] : ChassesAuTresor\Core\Support\CoreServiceFactory::riddleStepProgress($wpdb)
+        ->getState((int) get_current_user_id(), $riddle_id, $step_ids)['completed_step_ids'];
+    $service = new ChassesAuTresor\Core\Content\HintEffectService();
+    $effects = array_merge($service->forSteps($answered), $service->findMany($opened));
+    if ($effects !== []) {
+        echo '<script type="application/json" id="planche-effects-opened">'
+            . wp_json_encode($effects, JSON_HEX_TAG | JSON_HEX_AMP) . '</script>';
+    }
+}
+add_action('wp_footer', 'cat_print_opened_hint_effects', 5);
+
 /**
  * Enqueue script for hint unlocking on enigma pages.
  */
@@ -64,11 +104,12 @@ function cat_enqueue_hint_unlock_script(): void
         return;
     }
 
+    cat_register_planche_effects_script();
     $path = '/assets/js/indices-deblocage.js';
     wp_enqueue_script(
         'indices-deblocage',
         get_stylesheet_directory_uri() . $path,
-        [],
+        ['planche-effects'],
         filemtime(get_stylesheet_directory() . $path),
         true
     );

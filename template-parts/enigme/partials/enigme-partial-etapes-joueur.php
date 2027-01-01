@@ -92,11 +92,29 @@ if ($riddleId <= 0 || $visibleIds === []) {
     <article
       class="<?= esc_attr($stepClasses); ?>"
       data-player-step-id="<?= esc_attr((string) $stepId); ?>"
+      <?= $stepId === $currentId ? 'id="suite"' : ''; ?>
     >
       <?php if (trim($content) !== '') : ?>
         <div class="riddle-player-step__content"><?= wp_kses_post($content); ?></div>
       <?php endif; ?>
-      <?php if (!$completed && $stepId === $currentId) : ?>
+      <?php
+      $needsAccount = !$completed
+          && $stepId === $currentId
+          && ChassesAuTresor\Core\Demo\GuestDemoGame::isPlaying($riddleId)
+          && !ChassesAuTresor\Core\Demo\GuestDemoGame::canAnswer($riddleId, (int) $stepId);
+      ?>
+      <?php $formColor = ChassesAuTresor\Core\Content\RiddleStepLook::color((int) $stepId); ?>
+      <?php if ($needsAccount) : ?>
+        <div class="riddle-step-account" data-fond="<?= esc_attr($formColor); ?>">
+          <?php
+          get_template_part(
+              'template-parts/enigme/partials/enigme-partial-connexion',
+              null,
+              ['post_id' => $riddleId]
+          );
+          ?>
+        </div>
+      <?php elseif (!$completed && $stepId === $currentId) : ?>
         <?php
         $configuration = (new ChassesAuTresor\Core\Progress\AnswerWidgetConfigurationService())->forStep($stepId);
         $maxFailures = 0;
@@ -112,11 +130,18 @@ if ($riddleId <= 0 || $visibleIds === []) {
             $usedFailures
         );
         $replyKey = 'step-' . $stepId;
+        $pageDial = $widgetView['type'] === 'safe_dial'
+            ? ChassesAuTresor\Core\Content\RiddleStepLook::dial((int) $stepId)
+            : null;
         echo cat_reponse_launcher_open($replyKey);
         ?>
         <form
           class="<?= esc_attr($widgetView['form_class']); ?> is-reply-widget"
           data-riddle-reply-key="<?= esc_attr($replyKey); ?>"
+          data-fond="<?= esc_attr($formColor); ?>"
+          <?php if ($pageDial !== null) : ?>
+            data-molette="<?= esc_attr(wp_json_encode($pageDial)); ?>"
+          <?php endif; ?>
           data-widget-action="<?= esc_attr($widgetView['action']); ?>"
           data-retry-state="<?= esc_attr(wp_json_encode($retryState)); ?>"
           aria-busy="false"

@@ -182,6 +182,26 @@ document.addEventListener('DOMContentLoaded', () => {
     renderImages(silent);
   };
 
+  let stepEffects = {};
+  const buildStepEffects = effects => {
+    stepEffects = effects || {};
+    const config = window.indicesCreate;
+    if (!window.IndiceEffet || !config || !form) return Promise.resolve();
+    return Promise.all([...form.querySelectorAll('[data-step-effect]')].map(host => {
+      const second = host.dataset.stepEffect === 'etape_effet_second';
+      return window.IndiceEffet.create(host, {
+        texts: config.texts,
+        ajaxUrl: config.ajaxUrl,
+        nonce: config.nonce,
+        riddleId: RiddleStepsEdit.riddleId,
+        field: host.dataset.stepEffect,
+        title: second ? config.texts.effectStepSecond : config.texts.effectStep,
+        help: config.texts.effectStepHelp,
+        effect: (second ? stepEffects.effet_second : stepEffects.effet) || null
+      }).ready;
+    })).catch(() => {});
+  };
+
   const applyStepValues = (values) => {
     form.querySelectorAll('input, textarea, select').forEach((field) => {
       if (!field.name || field === contentInput || field.name === 'image_ids[]') return;
@@ -196,6 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
     contentEditor.innerHTML = values.contenu || '';
     contentInput.value = contentEditor.innerHTML;
     setImages(stepImageBaseline, true);
+    buildStepEffects(stepEffects);
     refreshTextFold();
     updateWidgetConfig();
   };
@@ -273,11 +294,17 @@ document.addEventListener('DOMContentLoaded', () => {
     form.querySelector('[name="etape_id"]').value = stepId || '';
     refreshHeader(stepId);
     const card = stepId ? list.querySelector(`[data-step-id="${stepId}"]`) : null;
+    let look = {};
     const storedIssue = card?.querySelector('.answer-gap-marker')?.dataset.message || '';
     if (stepId) {
       try {
         const step = await request('charger_etape_enigme', { etape_id: stepId });
         form.querySelector('[name="titre"]').value = step.title;
+        look = step.look || {};
+        const colorSelect = form.querySelector('[name="fond"]');
+        if (colorSelect) colorSelect.value = look.fond || '';
+        const successLine = form.querySelector('[name="phrase_reussite"]');
+        if (successLine) successLine.value = look.phrase_reussite || '';
         contentEditor.innerHTML = step.content;
         const loadedImages = Array.isArray(step.images) && step.images.length
           ? step.images
@@ -324,6 +351,10 @@ document.addEventListener('DOMContentLoaded', () => {
     form.hidden = false;
     showLegendIssue(storedIssue);
     captureStepBaseline();
+    buildStepEffects(look).then(() => {
+      // La liste des planches arrive après : sans cela, l’étape paraîtrait modifiée.
+      if (!window.ctaShellEditionSave?.hasExtra('etape')) captureStepBaseline();
+    });
     editor.closest('.edition-panel')?.scrollIntoView?.({ block: 'start' });
     if (stepId) heading.focus({ preventScroll: true });
     else form.querySelector('[name="titre"]').focus({ preventScroll: true });

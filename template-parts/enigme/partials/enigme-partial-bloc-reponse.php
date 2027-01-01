@@ -4,7 +4,9 @@ defined('ABSPATH') || exit;
 $post_id = $args['post_id'] ?? null;
 $user_id = $args['user_id'] ?? get_current_user_id();
 
-if (!$post_id || !$user_id) {
+$is_demo_guest = !$user_id && $post_id
+    && ChassesAuTresor\Core\Demo\GuestDemoGame::isPlaying((int) $post_id);
+if (!$post_id || (!$user_id && !$is_demo_guest)) {
     return;
 }
 
@@ -77,11 +79,20 @@ if ($stepIds !== [] && is_array($stepState)) {
     if (!$stepState['final_answer_unlocked']) {
         return;
     }
+    if ($solved && ChassesAuTresor\Core\Demo\DemoHunt::isRiddle((int) $post_id)) {
+        get_template_part('template-parts/enigme/partials/enigme-partial-demo-fin');
+        return;
+    }
 }
 
 // Récupération du mode de validation
 $mode_validation = get_field('enigme_mode_validation', $post_id);
 if (!in_array($mode_validation, ['automatique', 'manuelle'])) {
+    return;
+}
+
+if ($is_demo_guest) {
+    get_template_part('template-parts/enigme/partials/enigme-partial-connexion', null, ['post_id' => (int) $post_id]);
     return;
 }
 

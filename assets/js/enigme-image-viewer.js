@@ -547,7 +547,11 @@
   const BAND_STALL_RESTARTS = 2;
 
   const createWebtoonBandScheduler = (gallery) => {
-    const images = () => [...gallery.querySelectorAll('.galerie-enigme__slide img')];
+    // Les effets posés sur une planche ne sont pas des bandes : interrompus hors écran,
+    // ils ne seraient jamais relancés.
+    const images = () => [
+      ...gallery.querySelectorAll('.galerie-enigme__slide img:not(.planche-effect)'),
+    ];
     const loadAborts = new WeakMap();
     const timers = new Set();
     let stopped = false;
@@ -1561,6 +1565,11 @@
       }
       event.preventDefault();
       selectGallerySlide(gallery, Number(thumb.dataset.galleryGoto));
+      return;
+    }
+
+    // Commandes posées sur une planche (molette du coffre).
+    if (event.target.closest?.('.is-on-page')) {
       return;
     }
 

@@ -8,7 +8,7 @@ $stepIds = $riddleId > 0
     ? (new ChassesAuTresor\Core\Content\RiddleStepQueryService())->findOrderedIds($riddleId)
     : [];
 $structureLocked = false;
-if ($riddleId > 0) {
+if ($riddleId > 0 && !ChassesAuTresor\Core\Demo\DemoHunt::isRiddle($riddleId)) {
     global $wpdb;
     $structureLocked = (new ChassesAuTresor\Core\Content\RiddleStepStructureLockService())->isLocked(
         $riddleId,
@@ -255,6 +255,28 @@ $widgetReadonly = $structureLocked ? 'disabled' : '';
           </button>
         </div>
       </div>
+      <div class="riddle-step-form__block riddle-step-form__row">
+        <label for="riddle-step-phrase"><?= esc_html__('Phrase de réussite', 'chassesautresor-com'); ?></label>
+        <div class="riddle-step-form__control">
+          <input id="riddle-step-phrase" name="phrase_reussite" type="text" maxlength="140">
+          <p class="txt-small">
+            <?= esc_html__('Affichée sous « Bien vu ! » après la bonne réponse. Facultative.', 'chassesautresor-com'); ?>
+          </p>
+        </div>
+      </div>
+      <div class="riddle-step-form__block riddle-step-form__row">
+        <label for="riddle-step-fond"><?= esc_html__('Fond du formulaire', 'chassesautresor-com'); ?></label>
+        <div class="riddle-step-form__control">
+          <select id="riddle-step-fond" name="fond">
+            <option value=""><?= esc_html__('Normal', 'chassesautresor-com'); ?></option>
+            <?php foreach (ChassesAuTresor\Core\Content\RiddleStepLook::COLORS as $formColor) : ?>
+              <option value="<?= esc_attr($formColor); ?>"><?= esc_html(ucfirst($formColor)); ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+      </div>
+      <fieldset class="riddle-step-form__block indice-effet" data-step-effect="etape_effet"></fieldset>
+      <fieldset class="riddle-step-form__block indice-effet" data-step-effect="etape_effet_second"></fieldset>
       <details class="riddle-step-form__block riddle-step-form__text edition-optional">
         <summary class="edition-optional__summary">
           <span class="edition-optional__title" id="riddle-step-content-label">

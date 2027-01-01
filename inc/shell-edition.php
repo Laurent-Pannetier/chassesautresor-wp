@@ -225,6 +225,15 @@ function cta_shell_accept_edition_target(string $type, int $id): ?array
         return null;
     }
 
+    if (
+        $type === 'chasse'
+        && class_exists(ChassesAuTresor\Core\Demo\DemoHunt::class)
+        && ChassesAuTresor\Core\Demo\DemoHunt::isHunt($id)
+    ) {
+        // A date or a winner set there by mistake would close the prologue.
+        return null;
+    }
+
     $requested = isset($_GET['section']) ? sanitize_key(wp_unslash($_GET['section'])) : 'parametres';
     if ($requested === 'parametres' && isset($_GET['onglet'])) {
         $requested = sanitize_key(wp_unslash($_GET['onglet']));
@@ -684,6 +693,13 @@ function cta_shell_outils_hunt_title_url(int $huntId): string
 function cta_shell_outils_riddle_title_url(int $riddleId, int $huntId): string
 {
     $section = 'parametres';
+    if (
+        $huntId > 0
+        && class_exists(ChassesAuTresor\Core\Demo\DemoHunt::class)
+        && ChassesAuTresor\Core\Demo\DemoHunt::isHunt($huntId)
+    ) {
+        return cta_shell_edition_url('enigme', $riddleId, $section);
+    }
     if ($huntId > 0 && function_exists('get_field')) {
         $validation = (string) get_field('chasse_cache_statut_validation', $huntId);
         if (in_array($validation, ['valide', 'active'], true)) {
@@ -714,15 +730,23 @@ function cta_shell_render_outils_submenu(): void
     }
 
     $huntIds = cta_shell_order_outils_hunt_ids(cta_shell_outils_manageable_hunt_ids());
+    // The free prologue is not a hunt of the site: only its riddle is listed, last.
+    $demoHuntId = class_exists(ChassesAuTresor\Core\Demo\DemoHunt::class)
+        ? ChassesAuTresor\Core\Demo\DemoHunt::id()
+        : 0;
+    if ($demoHuntId > 0 && utilisateur_peut_voir_panneau($demoHuntId)) {
+        $huntIds[] = $demoHuntId;
+    }
     $openHuntId = cta_shell_outils_open_hunt_id($huntIds);
     $userId = function_exists('get_current_user_id') ? (int) get_current_user_id() : 0;
     $groups = [];
 
     foreach ($huntIds as $huntId) {
         $riddles = cta_shell_ordered_riddle_posts($huntId);
-        $canEditHunt = function_exists('utilisateur_peut_voir_panneau')
+        $isDemo = $huntId === $demoHuntId;
+        $canEditHunt = !$isDemo && function_exists('utilisateur_peut_voir_panneau')
             && utilisateur_peut_voir_panneau($huntId);
-        $canAddNow = function_exists('utilisateur_peut_ajouter_enigme')
+        $canAddNow = !$isDemo && function_exists('utilisateur_peut_ajouter_enigme')
             && utilisateur_peut_ajouter_enigme($huntId, $userId);
         if (!$canEditHunt && $riddles === [] && !$canAddNow) {
             continue;
@@ -756,6 +780,10 @@ function cta_shell_render_outils_submenu(): void
             && in_array((string) get_post_status($huntId), ['draft', 'private', 'pending'], true);
         $isArchived = function_exists('cat_hunt_is_archived') && cat_hunt_is_archived($huntId);
         $status = [];
+        if ($huntId === $demoHuntId) {
+            $huntTitle = __('Prologue', 'chassesautresor-com');
+            $status[] = __('Démo gratuite', 'chassesautresor-com');
+        }
         if ($isDraft) {
             $status[] = __('Brouillon', 'chassesautresor-com');
         }

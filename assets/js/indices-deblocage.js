@@ -173,6 +173,9 @@ document.addEventListener('DOMContentLoaded', function () {
       .then(function (res) {
         if (res.success) {
           displayContent(container, res.data.html);
+          if (res.data.effect && window.PlancheEffects) {
+            window.PlancheEffects.playOnRiddle(res.data.effect);
+          }
           if (link) {
             link.dataset.unlocked = '1';
             link.classList.remove('indice-link--locked');

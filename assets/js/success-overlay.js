@@ -282,6 +282,8 @@
         letters = paintValue(frameBox, options.answer);
       } else {
         title.textContent = config.stepTitle || 'Bien vu !';
+        name.hidden = !options.subtitle;
+        name.textContent = options.subtitle || '';
         letters = paintValue(frameBox, options.answer);
       }
       live.textContent = title.textContent;
@@ -369,7 +371,11 @@
       return { widget: 'piano', text: sequenceText(raw) };
     }
     if (form.querySelector('.riddle-safe')) {
-      return { widget: 'safe', text: sequenceText(raw) || raw };
+      return {
+        widget: 'safe',
+        text: raw.split(',').filter(Boolean)
+          .map(item => `${item.startsWith('H') ? '↻' : '↺'}\u00a0${item.slice(1)}`).join('   ')
+      };
     }
     if (form.querySelector('.riddle-numbers')) {
       return { widget: 'numbers', text: raw };

@@ -170,6 +170,12 @@
   font-weight: 600;
 }
 
+/* Sans cela, le style des boutons du thème efface le fond au survol. */
+.cta-success-overlay__continue:is(:hover, :focus, :active) {
+  background: #ffe45c;
+  color: #152033;
+}
+
 .cta-success-overlay__review {
   border: 1px solid rgba(255, 240, 176, 0.5);
   background: transparent;
