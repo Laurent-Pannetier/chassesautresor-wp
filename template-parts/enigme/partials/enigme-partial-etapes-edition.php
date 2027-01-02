@@ -265,6 +265,34 @@ $widgetReadonly = $structureLocked ? 'disabled' : '';
         </div>
       </div>
       <div class="riddle-step-form__block riddle-step-form__row">
+        <label for="riddle-step-revele"><?= esc_html__('Texte affiché à la place de la réponse', 'chassesautresor-com'); ?></label>
+        <div class="riddle-step-form__control">
+          <input id="riddle-step-revele" name="texte_reussite" type="text" maxlength="60">
+          <p class="txt-small"><?= esc_html__('En lettres de feu dans la fenêtre de réussite. Vide : la réponse du joueur.', 'chassesautresor-com'); ?></p>
+        </div>
+      </div>
+      <div class="riddle-step-form__block riddle-step-form__row">
+        <label for="riddle-step-precision"><?= esc_html__('Précision sous la phrase de réussite', 'chassesautresor-com'); ?></label>
+        <div class="riddle-step-form__control">
+          <input id="riddle-step-precision" name="precision_reussite" type="text" maxlength="200">
+          <p class="txt-small"><?= esc_html__('Petite ligne, affichée seulement avec un texte à la place de la réponse.', 'chassesautresor-com'); ?></p>
+        </div>
+      </div>
+      <div class="riddle-step-form__block riddle-step-form__row">
+        <label for="riddle-step-bouton"><?= esc_html__('Bouton de la fenêtre de réussite', 'chassesautresor-com'); ?></label>
+        <div class="riddle-step-form__control">
+          <input id="riddle-step-bouton" name="bouton_reussite" type="text" maxlength="40">
+          <p class="txt-small"><?= esc_html__('Vide : « Continuer ».', 'chassesautresor-com'); ?></p>
+        </div>
+      </div>
+      <div class="riddle-step-form__block riddle-step-form__row">
+        <label for="riddle-step-delai"><?= esc_html__('Délai après une mauvaise réponse (minutes)', 'chassesautresor-com'); ?></label>
+        <div class="riddle-step-form__control">
+          <input id="riddle-step-delai" name="delai_minutes" type="number" min="0" max="10080" step="1">
+          <p class="txt-small"><?= esc_html__('Vide : le délai de l’énigme. 0 : aucun délai.', 'chassesautresor-com'); ?></p>
+        </div>
+      </div>
+      <div class="riddle-step-form__block riddle-step-form__row">
         <label for="riddle-step-fond"><?= esc_html__('Fond du formulaire', 'chassesautresor-com'); ?></label>
         <div class="riddle-step-form__control">
           <select id="riddle-step-fond" name="fond">

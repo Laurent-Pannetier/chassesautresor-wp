@@ -82,8 +82,13 @@ const initializeGpsWidgets = root => {
     }).addTo(map);
     let marker;
 
-    const setCoordinates = (lat, lng, pan = false) => {
-      if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return;
+    const setCoordinates = (lat, lng, typing = false) => {
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+        // Saisie incomplète : ne pas laisser partir les coordonnées précédentes.
+        answer.value = '';
+        submit.disabled = true;
+        return;
+      }
       const point = window.L.latLng(lat, lng);
       if (!marker) {
         marker = window.L.marker(point, { draggable: true }).addTo(map);
@@ -91,12 +96,15 @@ const initializeGpsWidgets = root => {
       } else {
         marker.setLatLng(point);
       }
-      latitude.value = point.lat.toFixed(6);
-      longitude.value = point.lng.toFixed(6);
-      answer.value = `${latitude.value} ${longitude.value}`;
+      // Pendant la frappe, ne jamais réécrire le champ : « 100.46 » deviendrait « 1.000002 ».
+      if (!typing) {
+        latitude.value = point.lat.toFixed(6);
+        longitude.value = point.lng.toFixed(6);
+      }
+      answer.value = `${point.lat.toFixed(6)} ${point.lng.toFixed(6)}`;
       // Pendant le délai entre deux essais, les champs sont bloqués : le bouton le reste aussi.
       submit.disabled = latitude.disabled;
-      if (pan) map.setView(point, Math.max(map.getZoom(), 12));
+      if (typing) map.setView(point, Math.max(map.getZoom(), 12));
     };
 
     map.on('click', event => setCoordinates(event.latlng.lat, event.latlng.lng));
@@ -170,6 +178,7 @@ const revealSolvedStepPages = (parsed, stepId) => {
     const index = window.EnigmeGallery.appendPage(comicPageFromNode(node));
     if (firstIndex < 0 && index >= 0) firstIndex = index;
   });
+  if (firstIndex >= 0) window.EnigmeGallery.preloadPage?.(firstIndex);
   return firstIndex;
 };
 
@@ -333,6 +342,12 @@ const unlockRiddleStepContent = (form, data) => {
   if (solvedMessage && !player.parentElement?.querySelector('.message-joueur-statut')) {
     player.insertAdjacentElement('beforebegin', solvedMessage);
   }
+  // End of the free prologue: its words come with the last page, without waiting for a new visit.
+  if (!document.querySelector('.riddle-demo-next')) {
+    const ending = [...parsed.querySelectorAll('.riddle-demo-next, .riddle-demo-end')];
+    ending.forEach(part => { part.hidden = true; });
+    player.after(...ending);
+  }
   const existingFinal = document.querySelector('.formulaire-reponse-auto, .formulaire-reponse-manuelle');
   if (existingFinal) {
     document.dispatchEvent(new CustomEvent('riddle-step-content-updated'));
@@ -456,14 +471,17 @@ document.addEventListener('submit', async event => {
   feedback.setAttribute('role', 'status');
   feedback.querySelectorAll('.riddle-ephemeral-notice--wrong').forEach((node) => node.remove());
   button.disabled = true;
+  const endChecking = window.RiddleRetryCountdown?.showChecking?.(button);
   let keepDisabled = false;
   try {
-    const response = await fetch(RiddleStepPlayer.ajaxUrl, { method: 'POST', body: data });
     let result;
     try {
+      const response = await fetch(RiddleStepPlayer.ajaxUrl, { method: 'POST', body: data });
       result = await response.json();
     } catch (error) {
       throw new Error(RiddleStepPlayer.error);
+    } finally {
+      endChecking?.();
     }
     if (!result || typeof result !== 'object') throw new Error(RiddleStepPlayer.error);
     if (!result.success && result.data?.blocked) {
@@ -529,6 +547,7 @@ document.addEventListener('submit', async event => {
     if (unlocked?.revealedIndex < 0) holdScroll(scrolled);
     const flipNext = prepareFlip(unlocked?.target);
     const reveal = () => {
+      document.querySelectorAll('.riddle-demo-next, .riddle-demo-end').forEach(part => { part.hidden = false; });
       if (!unlocked?.target) {
         window.location.reload();
         return;
@@ -569,6 +588,8 @@ document.addEventListener('submit', async event => {
       window.ctaOpenSuccessOverlay({
         kind: resolved ? 'riddle' : 'step',
         answer: clickStep ? { widget: 'click', text: '' } : captured,
+        reveal: result.data.success_reveal || '',
+        note: result.data.success_note || '',
         subtitle: result.data.success_text || '',
         bigSubtitle: Boolean(result.data.success_big),
         sign: result.data.success_sign || '',

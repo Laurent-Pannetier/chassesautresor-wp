@@ -2202,6 +2202,40 @@ html[data-theme="day"] .home-enigmas-preserve {
   margin-top: 0.75rem;
 }
 
+.progression-guests {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--shell-border);
+  border-radius: 1.15rem;
+  background: var(--shell-card-background);
+  color: var(--shell-text);
+
+  h2 {
+    margin: 0 0 0.75rem;
+    color: inherit;
+    font-size: 1.1rem;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2.5rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+  }
+
+  strong {
+    font-size: 1.5rem;
+  }
+}
+
 .progression-organizer {
   display: flex;
   flex-direction: column;
@@ -4768,15 +4802,57 @@ body.admin-bar.shell-edition .app-sidebar {
   line-height: 1.3;
 }
 
-.trophy-card--none,
-.trophy-card--locked {
+.trophy-card--none {
   border-style: dashed;
   opacity: 0.72;
+}
+
+/* Not won yet: plainly switched off, only its label stays readable. */
+.trophy-card--locked {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
 }
 
 .trophy-card--locked .trophy-card__image,
 .trophy-card--locked .trophy-card__fallback {
   filter: grayscale(1);
+  opacity: 0.35;
+}
+
+.trophy-card__locked-label {
+  margin: auto 0;
+  color: var(--shell-muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Profile shelf: portrait cards, every word readable without hovering. */
+.account-trophies {
+  position: relative;
+}
+
+/* The parent theme scrolls to anchors on load and ignores scroll-margin. */
+.account-trophies__anchor {
+  position: absolute;
+  top: -5.5rem;
+}
+
+.account-trophies .trophy-card--square {
+  width: 100%;
+  height: auto;
+}
+
+.account-trophies .trophy-card__image,
+.account-trophies .trophy-card__fallback {
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.account-trophies .trophy-card--square .trophy-card__rules {
+  display: block;
+  overflow: visible;
 }
 
 .trophy-card--held .trophy-card__rules {

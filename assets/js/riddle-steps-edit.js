@@ -303,8 +303,10 @@ document.addEventListener('DOMContentLoaded', () => {
         look = step.look || {};
         const colorSelect = form.querySelector('[name="fond"]');
         if (colorSelect) colorSelect.value = look.fond || '';
-        const successLine = form.querySelector('[name="phrase_reussite"]');
-        if (successLine) successLine.value = look.phrase_reussite || '';
+        ['phrase_reussite', 'texte_reussite', 'precision_reussite', 'bouton_reussite', 'delai_minutes'].forEach(name => {
+          const line = form.querySelector(`[name="${name}"]`);
+          if (line) line.value = look[name] || '';
+        });
         ['phrase_geante', 'renverse'].forEach(name => {
           const choice = form.querySelector(`[name="${name}"]`);
           if (choice) choice.value = look[name] || '0';

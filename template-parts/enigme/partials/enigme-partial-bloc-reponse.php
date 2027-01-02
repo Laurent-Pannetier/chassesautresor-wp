@@ -61,7 +61,10 @@ if ($solved) {
     } else {
         $message = __('Énigme résolue', 'chassesautresor-com');
     }
-    echo '<p class="message-joueur-statut">✅ ' . esc_html($message) . '</p>';
+    // The prologue has its own words for its end, right under the last page.
+    if (!ChassesAuTresor\Core\Demo\DemoHunt::isRiddle((int) $post_id)) {
+        echo '<p class="message-joueur-statut">✅ ' . esc_html($message) . '</p>';
+    }
     if (!$closesOnPath) {
         return;
     }

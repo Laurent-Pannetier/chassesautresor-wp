@@ -95,6 +95,27 @@ if ($main_hunt_id > 0 && $demo_hunt_id > 0 && $demo_hunt_id !== $main_hunt_id &&
 <?php endif; ?>
 <p class="progression-intro"><?php echo esc_html($intro); ?></p>
 <?php
+if ($demo_hunt_id > 0 && $hunt_id === $demo_hunt_id && class_exists(\ChassesAuTresor\Core\Demo\DemoGuestCounter::class)) :
+    $guests = (new \ChassesAuTresor\Core\Demo\DemoGuestCounter(
+        new \ChassesAuTresor\Core\Audience\AudienceRepository($GLOBALS['wpdb'])
+    ))->totals($period);
+    $guest_rows = [
+        [$guests['started'], _n('a commencé', 'ont commencé', $guests['started'], 'chassesautresor-com')],
+        [$guests['found'], _n('a trouvé la 1re énigme', 'ont trouvé la 1re énigme', $guests['found'], 'chassesautresor-com')],
+        [$guests['joined'], _n('a ensuite créé un compte', 'ont ensuite créé un compte', $guests['joined'], 'chassesautresor-com')],
+    ];
+    ?>
+    <section class="progression-guests" aria-labelledby="progression-guests-title">
+        <h2 id="progression-guests-title"><?php esc_html_e('Visiteurs sans compte', 'chassesautresor-com'); ?></h2>
+        <ul>
+            <?php foreach ($guest_rows as [$guest_count, $guest_label]) : ?>
+                <li><strong><?php echo esc_html(number_format_i18n($guest_count)); ?></strong> <?php echo esc_html($guest_label); ?></li>
+            <?php endforeach; ?>
+        </ul>
+        <p class="progression-note"><?php esc_html_e('Totaux approximatifs, comptés depuis l’ouverture du prologue à tous. Une même personne sur deux appareils compte deux fois.', 'chassesautresor-com'); ?></p>
+    </section>
+<?php endif; ?>
+<?php
 $dashboard_provider = static function (int $hunt_id, string $period): array {
     return (new ChassesAuTresor\Core\Progress\OrganizerProgressionApplicationService())
         ->build($hunt_id, $period);

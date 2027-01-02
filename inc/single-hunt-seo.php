@@ -447,6 +447,43 @@ function cta_front_page_structured_data(array $facts, string $description, strin
     return ['@context' => 'https://schema.org', '@graph' => $graph];
 }
 
+/** Whether the current request is the free prologue. */
+function cta_is_prologue_page(): bool
+{
+    return is_singular('enigme')
+        && class_exists(ChassesAuTresor\Core\Demo\DemoHunt::class)
+        && ChassesAuTresor\Core\Demo\DemoHunt::isRiddle((int) get_queried_object_id());
+}
+
+/** Prints the share tags of the prologue: fixed words and picture, whatever the player has found. */
+function cta_render_prologue_metadata(): void
+{
+    if (!cta_is_prologue_page()) {
+        return;
+    }
+
+    $title = __('Antre de Feu : le prologue gratuit', 'chassesautresor-com');
+    $description = __(
+        'Prologue gratuit : quatre énigmes en BD. Sauras-tu ouvrir la grande porte ?',
+        'chassesautresor-com'
+    );
+    $image = get_stylesheet_directory_uri() . '/assets/images/balezes/partage-prologue-1200x630.jpg';
+
+    printf('<meta name="description" content="%s">' . "\n", esc_attr($description));
+    printf('<meta property="og:type" content="website">' . "\n");
+    printf('<meta property="og:title" content="%s">' . "\n", esc_attr($title));
+    printf('<meta property="og:url" content="%s">' . "\n", esc_url(ChassesAuTresor\Core\Demo\DemoHunt::url()));
+    printf('<meta property="og:description" content="%s">' . "\n", esc_attr($description));
+    printf('<meta property="og:image" content="%s">' . "\n", esc_url($image));
+    printf('<meta property="og:image:width" content="1200">' . "\n");
+    printf('<meta property="og:image:height" content="630">' . "\n");
+    printf('<meta name="twitter:card" content="summary_large_image">' . "\n");
+    printf('<meta name="twitter:title" content="%s">' . "\n", esc_attr($title));
+    printf('<meta name="twitter:description" content="%s">' . "\n", esc_attr($description));
+    printf('<meta name="twitter:image" content="%s">' . "\n", esc_url($image));
+}
+add_action('wp_head', 'cta_render_prologue_metadata', 2);
+
 /** The public rules have no post of their own, so WordPress prints no canonical address. */
 function cta_render_rules_metadata(): void
 {
@@ -470,13 +507,19 @@ add_action('wp_head', 'cta_render_rules_metadata', 2);
  *
  * Only a short list is public. Riddles, steps, hints and accounts are refused by
  * default, in every mode, so a new kind of page never reaches a search engine by accident.
+ * One exception: the free prologue, while it is open to everyone.
  */
 function cta_page_is_indexable(): bool
 {
     if (!class_exists(ChassesAuTresor\Core\Site\PublicSitemap::class)) {
         return false;
     }
-    if (is_404() || is_search() || is_feed() || is_attachment() || is_archive() || is_singular(['enigme', 'indice', 'solution'])) {
+    if (is_404() || is_search() || is_feed() || is_attachment() || is_archive() || is_singular(['indice', 'solution'])) {
+        return false;
+    }
+    if (is_singular('enigme')
+        && !(cta_is_prologue_page() && ChassesAuTresor\Core\Demo\DemoHunt::isPublic())
+    ) {
         return false;
     }
 

@@ -817,7 +817,11 @@
       const zones = new Map();
       let started = false;
       list.forEach((image) => {
-        const zone = zoneFor(image.getBoundingClientRect());
+        let zone = zoneFor(image.getBoundingClientRect());
+        // Planche gagnée : elle arrive pendant la lecture du message, même loin de l’écran.
+        if (image.dataset.bandKeep === '1' && zone !== 'visible') {
+          zone = 'near';
+        }
         zones.set(image, zone);
         if (zone === 'outside') {
           releaseUnfinished(image);
@@ -1312,6 +1316,22 @@
     return selectGallerySlide(gallery, index);
   };
 
+  // Demande tout de suite le haut d’une planche, sans attendre le défilement jusqu’à elle.
+  const preloadGalleryPage = (gallery, index) => {
+    const slide = gallery?.querySelectorAll('.galerie-enigme__slide')[index];
+    if (!slide) {
+      return;
+    }
+    [...slide.querySelectorAll('img:not(.planche-effect)')].slice(0, 3).forEach((image) => {
+      image.dataset.bandKeep = '1';
+      if (!image.hasAttribute('data-webtoon-band')) {
+        image.loading = 'eager';
+        image.setAttribute('loading', 'eager');
+      }
+    });
+    gallery.__webtoonBandSync?.();
+  };
+
   const initWebtoonReader = (gallery) => {
     if (!(gallery instanceof Element) || gallery.dataset.webtoonReady === '1') {
       return;
@@ -1371,18 +1391,19 @@
 
     let pinchBase = 0;
     let pinchOpened = false;
+    let pinchZoom = null;
     const pointers = new Map();
 
-    const openFromEvent = (event) => {
+    const openFromEvent = (event, middle) => {
       const zoom = event.target?.closest?.('[data-enigme-lightbox-src]');
       if (!zoom || !stage.contains(zoom)) {
-        return;
+        return null;
       }
-      const image = imageUnderPointer(event, zoom, null);
-      openLightbox(
-        zoomSource(image, zoom),
+      return openLightbox(
+        [...zoom.querySelectorAll('img:not(.planche-effect)')],
         zoom.getAttribute('data-enigme-lightbox-alt') || '',
-        zoom
+        zoom,
+        middle
       );
     };
 
@@ -1408,14 +1429,21 @@
       }
       point.x = event.clientX;
       point.y = event.clientY;
-      if (pointers.size < 2 || pinchOpened || pinchBase <= 0) {
+      if (pointers.size < 2 || pinchBase <= 0) {
         return;
       }
       const [first, second] = [...pointers.values()];
-      const distance = Math.hypot(first.x - second.x, first.y - second.y);
-      if (distance / pinchBase >= 1.18) {
+      const spread = Math.hypot(first.x - second.x, first.y - second.y) / pinchBase;
+      if (pinchOpened) {
+        pinchZoom?.(spread / PINCH_WIDE);
+        return;
+      }
+      if (spread >= 1.18) {
         pinchOpened = true;
-        openFromEvent(event);
+        pinchZoom = openFromEvent(event, {
+          x: (first.x + second.x) / 2,
+          y: (first.y + second.y) / 2,
+        });
       }
     };
 
@@ -1431,6 +1459,7 @@
         if (pointers.size === 0) {
           pinchBase = 0;
           pinchOpened = false;
+          pinchZoom = null;
         }
         return;
       }
@@ -1466,6 +1495,7 @@
   window.EnigmeGallery = {
     selectSlide: (gallery, index, options) => selectGallerySlide(gallery, index, options),
     appendPage: appendGalleryPage,
+    preloadPage: (index) => preloadGalleryPage(document.querySelector('[data-enigme-gallery]'), index),
     getGallery: () => document.querySelector('[data-enigme-gallery]'),
     initReader: initWebtoonReader,
   };
@@ -1483,9 +1513,17 @@
     }
   };
 
-  const openLightbox = (src, alt, trigger) => {
-    if (!src) {
-      return;
+  // Au pincement, la planche s’ouvre agrandie sous les doigts : une ligne de texte tient
+  // encore dans l’écran. Écarter davantage va jusqu’à la taille d’origine.
+  const PINCH_ZOOM = 2.2;
+  const PINCH_WIDE = 4;
+
+  const openLightbox = (pictures, alt, trigger, point) => {
+    const frames = pictures.map((picture) => picture.getBoundingClientRect());
+    const sources = pictures.map((picture) =>
+      (picture.dataset.bandPending === '1' ? '' : zoomSource(picture, trigger)));
+    if (!sources.some(Boolean)) {
+      return null;
     }
 
     closeLightbox();
@@ -1513,26 +1551,58 @@
     closeButton.setAttribute('aria-label', CLOSE_LABEL);
     closeButton.textContent = '×';
 
-    const image = document.createElement('img');
-    image.className = 'enigme-lightbox__image';
-    image.src = src;
-    image.alt = alt || '';
-    image.decoding = 'async';
-    image.referrerPolicy = 'no-referrer';
-
     dialog.appendChild(closeButton);
-    dialog.appendChild(image);
+    pictures.forEach((picture, index) => {
+      const image = document.createElement('img');
+      const frame = frames[index];
+      image.className = 'enigme-lightbox__image';
+      image.alt = index === 0 ? alt || '' : '';
+      image.decoding = 'async';
+      image.referrerPolicy = 'no-referrer';
+      if (frame.width > 0 && frame.height > 0) {
+        image.style.aspectRatio = `${frame.width} / ${frame.height}`;
+      }
+      // L’image déjà à l’écran tient la place du fichier complet pendant qu’il arrive.
+      if (picture.naturalWidth > 0 && picture.currentSrc) {
+        image.style.backgroundImage = `url("${encodeURI(decodeURI(picture.currentSrc))}")`;
+      }
+      const near = frame.bottom > -window.innerHeight && frame.top < window.innerHeight * 2;
+      image.loading = near ? 'eager' : 'lazy';
+      if (sources[index]) {
+        image.src = sources[index];
+      }
+      dialog.appendChild(image);
+    });
     overlay.appendChild(dialog);
     document.body.appendChild(overlay);
     document.body.classList.add('no-scroll');
 
-    closeButton.focus();
+    closeButton.focus({ preventScroll: true });
     closeButton.addEventListener('click', closeLightbox);
     overlay.addEventListener('click', (event) => {
       if (event.target === overlay) {
         closeLightbox();
       }
     });
+
+    const top = frames[0].top;
+    const width = frames[0].width;
+    const height = frames[frames.length - 1].bottom - top;
+    if (!(width > 0 && height > 0)) {
+      return null;
+    }
+    const fx = (point.x - frames[0].left) / width;
+    const fy = (point.y - top) / height;
+    const original = Number(pictures[0].getAttribute('width')) || pictures[0].naturalWidth || 0;
+    const largest = Math.max(PINCH_ZOOM, original / width);
+    const zoomTo = (ratio) => {
+      const zoom = Math.min(largest, PINCH_ZOOM * Math.max(1, ratio));
+      dialog.style.width = `${Math.round(width * zoom)}px`;
+      overlay.scrollLeft = dialog.offsetLeft + fx * dialog.offsetWidth - point.x;
+      overlay.scrollTop = dialog.offsetTop + fy * dialog.offsetHeight - point.y;
+    };
+    zoomTo(1);
+    return zoomTo;
   };
 
   const onViewerClick = (event) => {
@@ -1602,6 +1672,10 @@
   const mouseDriven = () =>
     lastPointerType === 'mouse' ||
     (lastPointerType !== 'touch' && finePointerQuery().matches);
+  // Sur un smartphone, la loupe ne sert qu’aux énigmes qui la demandent.
+  const loupeAllowed = () =>
+    Math.min(window.screen?.width || 0, window.screen?.height || 0) >= 600 ||
+    Boolean(document.querySelector('[data-enigme-gallery][data-loupe-smartphone]'));
   let toggleLens = () => {};
   let disarmLens = () => {};
   let showDetail = () => {};
@@ -2240,7 +2314,7 @@
     };
 
     const pinDetail = (event, fromTouch) => {
-      if (!lens.isConnected) {
+      if (!lens.isConnected || !loupeAllowed()) {
         return;
       }
       const point = withPoint(event);

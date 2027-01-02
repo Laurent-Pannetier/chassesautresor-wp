@@ -39,7 +39,8 @@
   margin: 0.4rem 0 0;
 }
 
-.cta-success-overlay.is-step .cta-success-overlay__name.is-big {
+.cta-success-overlay.is-step .cta-success-overlay__name.is-big,
+.cta-success-overlay.has-reveal .cta-success-overlay__name.is-big {
   margin: 0.5rem 0 0;
   color: #ffd700;
   font-size: clamp(3.4rem, 17vw, 8rem);
@@ -47,6 +48,44 @@
   line-height: 1.05;
   text-shadow: 0 0 0.22em rgba(255, 140, 30, 0.55);
   animation: cta-success-stamp 0.5s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+
+.cta-success-overlay.is-variant .cta-success-overlay__message {
+  margin-bottom: 1.8rem;
+}
+
+/* Words in letters of fire, then the exclamation, then the small line. */
+.cta-success-overlay.has-reveal .cta-success-overlay__scene {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cta-success-overlay.has-reveal .cta-success-overlay__title,
+.cta-success-overlay.has-reveal .cta-success-overlay__medal[hidden],
+.cta-success-overlay.has-reveal .cta-success-overlay__wave {
+  display: none;
+}
+
+.cta-success-overlay.has-reveal .cta-success-overlay__frame {
+  order: 1;
+  margin-bottom: 0;
+}
+
+.cta-success-overlay.has-reveal .cta-success-overlay__name {
+  order: 2;
+}
+
+.cta-success-overlay.has-reveal .cta-success-overlay__message {
+  order: 3;
+  max-width: 30rem;
+  margin: 1.2rem 0 1.8rem;
+  color: #f5f5dc;
+  font-size: 1.15rem;
+}
+
+.cta-success-overlay.has-reveal .cta-success-overlay__actions {
+  order: 4;
 }
 
 .cta-success-overlay__live {

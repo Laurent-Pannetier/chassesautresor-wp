@@ -362,7 +362,11 @@ add_action('wp_enqueue_scripts', function () {
 
     $script_dir = $theme_uri . '/assets/js/';
 
-    if (is_user_logged_in() && function_exists('cat_notification_unread_count')) {
+    // No notification window over the prologue: it has its own success windows.
+    $on_demo_riddle = is_singular('enigme')
+        && class_exists(\ChassesAuTresor\Core\Demo\DemoHunt::class)
+        && \ChassesAuTresor\Core\Demo\DemoHunt::isRiddle((int) get_queried_object_id());
+    if (is_user_logged_in() && !$on_demo_riddle && function_exists('cat_notification_unread_count')) {
         wp_enqueue_script(
             'cat-notifications',
             $script_dir . 'notifications.js',

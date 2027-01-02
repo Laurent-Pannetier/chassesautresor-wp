@@ -9849,7 +9849,7 @@ body.shell-edition .liste-tentatives .etiquette-error {
   align-items: center;
   padding-block: var(--space-sm);
 }
-.page-enigme--compact .participation:has(.riddle-steps-player):not(:has(.riddle-player-step:not([hidden]))):not(:has(.zone-indices)):not(:has(.formulaire-reponse-auto)):not(:has(.formulaire-reponse-manuelle)):not(:has(.message-joueur-statut)) {
+.page-enigme--compact .participation:has(.riddle-steps-player):not(:has(.riddle-player-step:not([hidden]))):not(:has(.zone-indices)):not(:has(.formulaire-reponse-auto)):not(:has(.formulaire-reponse-manuelle)):not(:has(.message-joueur-statut, .riddle-demo-next)) {
   display: none;
 }
 .page-enigme--compact .riddle-player-step.is-completed {
@@ -10185,10 +10185,11 @@ body.shell-edition .liste-tentatives .etiquette-error {
 
 .enigme-lightbox__image {
   display: block;
-  width: auto;
+  width: 100%;
   height: auto;
   max-width: none;
   max-height: none;
+  background: 0 0/100% 100% no-repeat;
   image-rendering: auto;
 }
 
@@ -10515,12 +10516,13 @@ body.no-scroll {
  * Collapse the participation chrome when it only hosts a hidden reply form.
  * :has() re-evaluates after AJAX unlock appends a visible next step.
  */
-.participation:has(.riddle-steps-player):not(:has(.riddle-player-step:not([hidden]))):not(:has(.zone-indices)):not(:has(.formulaire-reponse-auto)):not(:has(.formulaire-reponse-manuelle)):not(:has(.message-joueur-statut)) {
+.participation:has(.riddle-steps-player):not(:has(.riddle-player-step:not([hidden]))):not(:has(.zone-indices)):not(:has(.formulaire-reponse-auto)):not(:has(.formulaire-reponse-manuelle)):not(:has(.message-joueur-statut, .riddle-demo-next)) {
   display: none;
 }
 
 .participation:not(:has(.reponse-launcher,
 .message-joueur-statut,
+.riddle-demo-next,
 .indice-link,
 .indice-label,
 .riddle-player-step__content)) {
@@ -12164,7 +12166,7 @@ form.is-reply-widget[data-fond=violet] {
 }
 
 html .page-enigme [data-fond]:not([data-fond=""]) :is(.riddle-account-gate__text,
-.riddle-account-gate__register,
+.riddle-account-gate__secondary,
 .riddle-numbers__title,
 .riddle-directions__title,
 .riddle-directions__sequence,
@@ -12585,6 +12587,10 @@ html[data-theme=day] .page-enigme.page-enigme--reader .zone-indices :is(.zone-in
   color: var(--shell-progress-text);
 }
 
+html[data-theme=day] .page-enigme.page-enigme--reader .zone-indices .zone-indices-line__next {
+  color: var(--shell-text);
+}
+
 html[data-theme=day] .page-enigme .indice-display,
 html[data-theme=day] .page-enigme .indice-display :is(p, li, h2, h3, h4, strong, em, button) {
   color: var(--shell-text);
@@ -12627,6 +12633,116 @@ html[data-theme=day] .page-enigme.page-enigme--reader form.is-reply-widget > :is
 }
 
 /* End of the free prologue. */
+/* What comes after the free prologue, right under its last page. */
+.riddle-demo-next {
+  max-width: 560px;
+  margin: 40px auto;
+  padding: 0 20px;
+  color: var(--shell-text, var(--color-text-primary));
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+.riddle-demo-next[hidden],
+.riddle-demo-end[hidden] {
+  display: none;
+}
+
+.riddle-demo-next p {
+  margin: 0 0 16px;
+}
+
+.riddle-demo-next__title {
+  margin: 0 0 16px;
+  color: inherit;
+  font-size: clamp(1.6rem, 6vw, 2.3rem);
+  line-height: 1.2;
+}
+
+.riddle-demo-trophy {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 40px;
+  padding: 14px;
+  border: 1px solid var(--color-primary);
+  border-radius: 18px;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1.4;
+  text-align: left;
+  text-decoration: none;
+}
+
+.riddle-demo-trophy img {
+  flex: 0 0 auto;
+  width: 120px;
+  height: 120px;
+  border-radius: 12px;
+  -o-object-fit: cover;
+     object-fit: cover;
+}
+
+@media (max-width: 599px) {
+  .riddle-demo-trophy {
+    flex-direction: column;
+    text-align: center;
+  }
+  .riddle-demo-trophy img {
+    width: 100%;
+    max-width: 220px;
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+.riddle-demo-trophy__text {
+  display: grid;
+  gap: 4px;
+}
+
+.riddle-demo-trophy__text strong {
+  font-size: 1.3rem;
+}
+
+.riddle-demo-trophy__eyebrow {
+  color: var(--color-primary);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.riddle-demo-next .riddle-demo-next__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 20px 0 0;
+}
+
+.riddle-demo-next__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.riddle-demo-next__links a:hover {
+  border-color: var(--color-primary);
+}
+
+.zone-indices-line__next {
+  flex-basis: 100%;
+  width: 100%;
+  margin: 8px 0 0;
+  text-align: center;
+}
+
 .riddle-demo-end {
   max-width: 560px;
   margin: 32px auto;
@@ -12675,7 +12791,7 @@ html[data-theme=day] .page-enigme.page-enigme--reader form.is-reply-widget > :is
   margin: 0;
 }
 
-.riddle-account-gate__register {
+.riddle-account-gate__secondary {
   padding: 6px 10px;
   color: var(--shell-text, var(--color-text-primary));
   text-decoration: underline;
@@ -14234,6 +14350,10 @@ body.admin-bar.single-chasse.cat-single-hunt.has-hero .hero-overlay {
   .single-chasse.cat-single-hunt.has-hero .hero-cta form {
     justify-content: flex-start;
     align-items: flex-start;
+  }
+  /* Same left edge for the pass button and the links around it. */
+  :is(.home, .single-chasse).cat-single-hunt.has-hero .hero-cta .showcase-pass {
+    text-align: left;
   }
   :is(.home, .single-chasse).cat-single-hunt.has-hero .hero-reward {
     margin-inline: 0;
@@ -25540,6 +25660,36 @@ html[data-theme=day] .home-enigmas-preserve {
   margin-top: 0.75rem;
 }
 
+.progression-guests {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--shell-border);
+  border-radius: 1.15rem;
+  background: var(--shell-card-background);
+  color: var(--shell-text);
+}
+.progression-guests h2 {
+  margin: 0 0 0.75rem;
+  color: inherit;
+  font-size: 1.1rem;
+}
+.progression-guests ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.5rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.progression-guests li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+.progression-guests strong {
+  font-size: 1.5rem;
+}
+
 .progression-organizer {
   display: flex;
   flex-direction: column;
@@ -28049,15 +28199,57 @@ body.admin-bar.shell-edition .app-sidebar {
   line-height: 1.3;
 }
 
-.trophy-card--none,
-.trophy-card--locked {
+.trophy-card--none {
   border-style: dashed;
   opacity: 0.72;
+}
+
+/* Not won yet: plainly switched off, only its label stays readable. */
+.trophy-card--locked {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
 }
 
 .trophy-card--locked .trophy-card__image,
 .trophy-card--locked .trophy-card__fallback {
   filter: grayscale(1);
+  opacity: 0.35;
+}
+
+.trophy-card__locked-label {
+  margin: auto 0;
+  color: var(--shell-muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Profile shelf: portrait cards, every word readable without hovering. */
+.account-trophies {
+  position: relative;
+}
+
+/* The parent theme scrolls to anchors on load and ignores scroll-margin. */
+.account-trophies__anchor {
+  position: absolute;
+  top: -5.5rem;
+}
+
+.account-trophies .trophy-card--square {
+  width: 100%;
+  height: auto;
+}
+
+.account-trophies .trophy-card__image,
+.account-trophies .trophy-card__fallback {
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.account-trophies .trophy-card--square .trophy-card__rules {
+  display: block;
+  overflow: visible;
 }
 
 .trophy-card--held .trophy-card__rules {
@@ -29925,7 +30117,8 @@ html[data-theme=day] .home-hunt-reviews__foot a {
   margin: 0.4rem 0 0;
 }
 
-.cta-success-overlay.is-step .cta-success-overlay__name.is-big {
+.cta-success-overlay.is-step .cta-success-overlay__name.is-big,
+.cta-success-overlay.has-reveal .cta-success-overlay__name.is-big {
   margin: 0.5rem 0 0;
   color: #ffd700;
   font-size: clamp(3.4rem, 17vw, 8rem);
@@ -29933,6 +30126,44 @@ html[data-theme=day] .home-hunt-reviews__foot a {
   line-height: 1.05;
   text-shadow: 0 0 0.22em rgba(255, 140, 30, 0.55);
   animation: cta-success-stamp 0.5s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+
+.cta-success-overlay.is-variant .cta-success-overlay__message {
+  margin-bottom: 1.8rem;
+}
+
+/* Words in letters of fire, then the exclamation, then the small line. */
+.cta-success-overlay.has-reveal .cta-success-overlay__scene {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cta-success-overlay.has-reveal .cta-success-overlay__title,
+.cta-success-overlay.has-reveal .cta-success-overlay__medal[hidden],
+.cta-success-overlay.has-reveal .cta-success-overlay__wave {
+  display: none;
+}
+
+.cta-success-overlay.has-reveal .cta-success-overlay__frame {
+  order: 1;
+  margin-bottom: 0;
+}
+
+.cta-success-overlay.has-reveal .cta-success-overlay__name {
+  order: 2;
+}
+
+.cta-success-overlay.has-reveal .cta-success-overlay__message {
+  order: 3;
+  max-width: 30rem;
+  margin: 1.2rem 0 1.8rem;
+  color: #f5f5dc;
+  font-size: 1.15rem;
+}
+
+.cta-success-overlay.has-reveal .cta-success-overlay__actions {
+  order: 4;
 }
 
 .cta-success-overlay__live {

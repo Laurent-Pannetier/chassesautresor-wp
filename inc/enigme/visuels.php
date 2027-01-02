@@ -14,6 +14,9 @@ defined('ABSPATH') || exit;
  * 🔹 afficher_picture_vignette_enigme() → Affiche un bloc <picture> responsive pour une énigme.
  */
 
+/** Énigmes dont un détail se lit à la loupe, même sur un smartphone : la vitre de Passepartout, les piquets de Darastrix. */
+const ENIGMES_LOUPE_SMARTPHONE = ['passepartout', 'darastrix'];
+
 /**
  * Définit l'identifiant de l'image placeholder utilisée pour les énigmes.
  * 
@@ -1079,6 +1082,7 @@ function afficher_visuels_enigme(
 
     echo '<div class="galerie-enigme-wrapper" data-enigme-gallery data-webtoon'
         . ' id="' . esc_attr($gallery_id) . '"'
+        . (in_array(get_post_field('post_name', $enigme_id), ENIGMES_LOUPE_SMARTPHONE, true) ? ' data-loupe-smartphone' : '')
         . ' data-gallery-page-count="' . esc_attr((string) $pageCount) . '">';
     echo '<div class="galerie-enigme__stage">';
 

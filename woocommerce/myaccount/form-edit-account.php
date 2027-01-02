@@ -60,7 +60,10 @@ if (function_exists('cat_team_service') && function_exists('cat_team_actor')) {
 $trophy_count = function_exists('cat_user_trophy_count')
     ? (int) cat_user_trophy_count($user_id)
     : 0;
-$trophy_url = home_url('/trophees/');
+// The trophy page stays closed: the profile is where a player finds them.
+$trophies = class_exists(\ChassesAuTresor\Core\Demo\DemoTrophy::class)
+    ? \ChassesAuTresor\Core\Demo\DemoTrophy::profileShelf($user_id)
+    : [];
 $member_since = '';
 if (!empty($user->user_registered)) {
     $member_since = date_i18n('F Y', strtotime((string) $user->user_registered));
@@ -233,7 +236,7 @@ if (function_exists('wc_logout_url')) {
                 </a>
             <?php endif; ?>
             <span aria-hidden="true">·</span>
-            <a href="<?php echo esc_url($trophy_url); ?>">
+            <?php echo $trophies !== [] ? '<a href="#mes-trophees">' : '<span>'; ?>
                 <?php
                 printf(
                     /* translators: %d: trophy count. */
@@ -241,7 +244,7 @@ if (function_exists('wc_logout_url')) {
                     $trophy_count
                 );
                 ?>
-            </a>
+            <?php echo $trophies !== [] ? '</a>' : '</span>'; ?>
             <?php if ($member_since !== '') : ?>
                 <span aria-hidden="true">·</span>
                 <span>
@@ -256,6 +259,20 @@ if (function_exists('wc_logout_url')) {
             <?php endif; ?>
         </p>
     </section>
+
+    <?php if ($trophies !== []) : ?>
+        <section class="account-panel account-trophies" aria-labelledby="account-trophies-title">
+            <span id="mes-trophees" class="account-trophies__anchor"></span>
+            <h2 id="account-trophies-title" class="account-panel__title">
+                <?php esc_html_e('Trophées', 'chassesautresor-com'); ?>
+            </h2>
+            <?php
+            echo (new \ChassesAuTresor\Core\Trophies\TrophyPageRenderer())->render(
+                $trophies
+            ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+            ?>
+        </section>
+    <?php endif; ?>
 
     <?php get_template_part('template-parts/account/discord', null, ['panel' => $discord_panel]); ?>
 

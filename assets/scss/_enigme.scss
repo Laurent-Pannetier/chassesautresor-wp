@@ -575,7 +575,7 @@
   .participation:has(.riddle-steps-player):not(:has(.riddle-player-step:not([hidden]))):not(
       :has(.zone-indices)
     ):not(:has(.formulaire-reponse-auto)):not(:has(.formulaire-reponse-manuelle)):not(
-      :has(.message-joueur-statut)
+      :has(.message-joueur-statut, .riddle-demo-next)
     ) {
     display: none;
   }
@@ -925,10 +925,11 @@
 
 .enigme-lightbox__image {
   display: block;
-  width: auto;
+  width: 100%;
   height: auto;
   max-width: none;
   max-height: none;
+  background: 0 0 / 100% 100% no-repeat;
   image-rendering: auto;
 }
 
@@ -1275,7 +1276,7 @@ body.no-scroll {
 .participation:has(.riddle-steps-player):not(:has(.riddle-player-step:not([hidden]))):not(
     :has(.zone-indices)
   ):not(:has(.formulaire-reponse-auto)):not(:has(.formulaire-reponse-manuelle)):not(
-    :has(.message-joueur-statut)
+    :has(.message-joueur-statut, .riddle-demo-next)
   ) {
   display: none;
 }
@@ -1284,6 +1285,7 @@ body.no-scroll {
     :has(
       .reponse-launcher,
       .message-joueur-statut,
+      .riddle-demo-next,
       .indice-link,
       .indice-label,
       .riddle-player-step__content
@@ -2830,7 +2832,7 @@ form.is-reply-widget[data-fond="violet"] {
 
 html .page-enigme [data-fond]:not([data-fond=""]) :is(
   .riddle-account-gate__text,
-  .riddle-account-gate__register,
+  .riddle-account-gate__secondary,
   .riddle-numbers__title,
   .riddle-directions__title,
   .riddle-directions__sequence,
@@ -3269,6 +3271,10 @@ html[data-theme="day"] .page-enigme.page-enigme--reader .zone-indices :is(
   color: var(--shell-progress-text);
 }
 
+html[data-theme="day"] .page-enigme.page-enigme--reader .zone-indices .zone-indices-line__next {
+  color: var(--shell-text);
+}
+
 html[data-theme="day"] .page-enigme .indice-display,
 html[data-theme="day"] .page-enigme .indice-display :is(p, li, h2, h3, h4, strong, em, button) {
   color: var(--shell-text);
@@ -3311,6 +3317,117 @@ html[data-theme="day"] .page-enigme.page-enigme--reader form.is-reply-widget > :
 }
 
 /* End of the free prologue. */
+/* What comes after the free prologue, right under its last page. */
+.riddle-demo-next {
+  max-width: 560px;
+  margin: 40px auto;
+  padding: 0 20px;
+  color: var(--shell-text, var(--color-text-primary));
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+.riddle-demo-next[hidden],
+.riddle-demo-end[hidden] {
+  display: none;
+}
+
+.riddle-demo-next p {
+  margin: 0 0 16px;
+}
+
+.riddle-demo-next__title {
+  margin: 0 0 16px;
+  color: inherit;
+  font-size: clamp(1.6rem, 6vw, 2.3rem);
+  line-height: 1.2;
+}
+
+.riddle-demo-trophy {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 40px;
+  padding: 14px;
+  border: 1px solid var(--color-primary);
+  border-radius: 18px;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1.4;
+  text-align: left;
+  text-decoration: none;
+}
+
+.riddle-demo-trophy img {
+  flex: 0 0 auto;
+  width: 120px;
+  height: 120px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+@media (max-width: 599px) {
+  .riddle-demo-trophy {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .riddle-demo-trophy img {
+    width: 100%;
+    max-width: 220px;
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+
+.riddle-demo-trophy__text {
+  display: grid;
+  gap: 4px;
+}
+
+.riddle-demo-trophy__text strong {
+  font-size: 1.3rem;
+}
+
+.riddle-demo-trophy__eyebrow {
+  color: var(--color-primary);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.riddle-demo-next .riddle-demo-next__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 20px 0 0;
+}
+
+.riddle-demo-next__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.riddle-demo-next__links a:hover {
+  border-color: var(--color-primary);
+}
+
+.zone-indices-line__next {
+  flex-basis: 100%;
+  width: 100%;
+  margin: 8px 0 0;
+  text-align: center;
+}
+
 .riddle-demo-end {
   max-width: 560px;
   margin: 32px auto;
@@ -3359,7 +3476,7 @@ html[data-theme="day"] .page-enigme.page-enigme--reader form.is-reply-widget > :
   margin: 0;
 }
 
-.riddle-account-gate__register {
+.riddle-account-gate__secondary {
   padding: 6px 10px;
   color: var(--shell-text, var(--color-text-primary));
   text-decoration: underline;

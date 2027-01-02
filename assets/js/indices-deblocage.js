@@ -60,6 +60,11 @@ document.addEventListener('DOMContentLoaded', function () {
         countdown.textContent = formatCountdown(remaining);
       }
     });
+    document.querySelectorAll('[data-next-hint-at]').forEach(function (line) {
+      if (parseInt(line.dataset.nextHintAt, 10) <= Math.floor(Date.now() / 1000)) {
+        line.remove();
+      }
+    });
   }
 
   tickCountdowns();

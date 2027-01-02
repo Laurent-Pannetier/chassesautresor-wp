@@ -282,6 +282,7 @@ function enqueue_core_edit_scripts(array $additional = [])
             'delayHelp' => __('60 minutes = 1 heure. 0 n’ajoute aucune attente.', 'chassesautresor-com'),
             'delayAfterRiddle' => __('Après le premier engagement dans l’énigme', 'chassesautresor-com'),
             'delayAfterHunt' => __('Après le premier engagement dans la chasse', 'chassesautresor-com'),
+            'delayAfterStep' => __('Après l’arrivée du joueur sur l’étape', 'chassesautresor-com'),
             'delayAfterPrerequisite' => __('Après le dernier prérequis consulté', 'chassesautresor-com'),
             'delayAfterPrerequisiteHelp' => __(
                 'S’il y a plusieurs prérequis, le délai commence quand le joueur a consulté le dernier.',

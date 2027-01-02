@@ -273,7 +273,7 @@ if (($widget_view['type'] ?? '') === '') {
               <p class="message-limite"><?= esc_html__('Limite quotidienne atteinte.', 'chassesautresor-com'); ?></p>
             <?php else : ?>
               <p class="riddle-gps__title">
-                <?= esc_html__('Placez le repère ou saisissez les coordonnées', 'chassesautresor-com'); ?>
+                <?= esc_html__('Place le repère ou saisis les coordonnées', 'chassesautresor-com'); ?>
               </p>
               <div
                 class="riddle-gps__map"

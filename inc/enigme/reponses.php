@@ -272,6 +272,7 @@ function charger_script_delai_soumission(): void
     );
     wp_localize_script('riddle-retry-countdown', 'RiddleRetryCountdownConfig', [
         'message' => __('Nouvelle tentative disponible dans', 'chassesautresor-com'),
+        'checking' => __('Vérification…', 'chassesautresor-com'),
     ]);
 }
 

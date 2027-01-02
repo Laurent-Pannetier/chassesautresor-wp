@@ -88,13 +88,21 @@ function initFormulaireAutomatique() {
     const data = new URLSearchParams(new FormData(form));
     data.append('action', form.dataset.widgetAction || 'soumettre_reponse_automatique');
 
+    const button = form.querySelector('button[type="submit"]');
+    const endChecking = window.RiddleRetryCountdown?.showChecking?.(button);
+    if (button) button.disabled = true;
+
     fetch('/wp-admin/admin-ajax.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: data
     })
-      .then(async r => {
-        const text = await r.text();
+      .then(r => r.text())
+      .finally(() => {
+        endChecking?.();
+        if (button) button.disabled = false;
+      })
+      .then(text => {
         try {
           return JSON.parse(text);
         } catch (e) {

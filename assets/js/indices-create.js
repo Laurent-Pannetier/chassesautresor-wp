@@ -48,6 +48,7 @@
               <label><input type="radio" name="indice_delai_ancrage" value="engagement" checked /> <span class="indice-delai-engagement-label"></span></label>
               <label><input type="radio" name="indice_delai_ancrage" value="prerequis" /> ${indicesCreate.texts.delayAfterPrerequisite}</label>
               <p class="indice-acces-help">${indicesCreate.texts.delayAfterPrerequisiteHelp}</p>
+              ${showStep ? `<label><input type="radio" name="indice_delai_ancrage" value="etape" /> ${indicesCreate.texts.delayAfterStep || ''}</label>` : ''}
             </div>
           </fieldset>
           ${showStep ? '<fieldset class="indice-acces indice-effet"></fieldset>' : ''}

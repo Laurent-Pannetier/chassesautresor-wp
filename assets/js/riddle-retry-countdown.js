@@ -46,6 +46,19 @@
     document.addEventListener('visibilitychange', update, { once: true });
   };
 
+  // Le serveur peut mettre quelques secondes : le bouton le dit, et rend son texte ensuite.
+  const showChecking = button => {
+    const text = window.RiddleRetryCountdownConfig?.checking;
+    if (!button || !text) return () => {};
+    const parts = [...button.childNodes];
+    button.style.minWidth = `${button.offsetWidth}px`;
+    button.textContent = text;
+    return () => {
+      button.replaceChildren(...parts);
+      button.style.minWidth = '';
+    };
+  };
+
   const initialize = root => {
     (root || document).querySelectorAll('form[data-retry-state]').forEach(form => {
       try {
@@ -56,7 +69,7 @@
     });
   };
 
-  window.RiddleRetryCountdown = { apply, clear, formatRemaining, initialize };
+  window.RiddleRetryCountdown = { apply, clear, formatRemaining, initialize, showChecking };
   document.addEventListener('DOMContentLoaded', () => initialize(document));
   document.addEventListener('riddle-step-content-updated', () => initialize(document));
 }());

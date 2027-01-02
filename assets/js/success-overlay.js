@@ -311,6 +311,10 @@
       proceed.textContent = options.continueLabel || config.continueLabel || 'Continuer';
       review.textContent = config.reviewLabel || 'Donner mon avis sur la chasse';
       review.hidden = !(kind === 'riddle' && options.reviewOffer);
+      // Words in place of the answer: they are the event, so no heading nor medal goes before them.
+      var reveal = kind === 'step' || kind === 'riddle' ? String(options.reveal || '') : '';
+      overlay.classList.toggle('has-reveal', reveal !== '');
+      title.hidden = reveal !== '';
       name.hidden = true;
       name.classList.toggle('is-big', Boolean(options.bigSubtitle && options.subtitle));
       message.hidden = true;
@@ -323,6 +327,15 @@
         message.textContent = options.message || '';
       } else if (kind === 'dedale') {
         title.textContent = config.dedaleTitle || 'Le Dédale est franchi';
+      } else if (reveal) {
+        title.textContent = kind === 'riddle'
+          ? config.riddleTitle || 'Énigme résolue'
+          : config.stepTitle || 'Bien vu !';
+        name.hidden = !options.subtitle;
+        name.textContent = options.subtitle || '';
+        message.hidden = !options.note;
+        message.textContent = options.note || '';
+        letters = paintValue(frameBox, { widget: 'text', text: reveal });
       } else if (kind === 'riddle') {
         title.textContent = config.riddleTitle || 'Énigme résolue';
         name.hidden = false;
@@ -340,7 +353,7 @@
       }
       live.textContent = title.textContent;
       var step = letters ? Math.min(90, 700 / letters) : 90;
-      var start = kind === 'riddle' || kind === 'dedale' ? 850 : 180;
+      var start = (kind === 'riddle' && !reveal) || kind === 'dedale' ? 850 : 180;
       if (options.sign && letters) {
         later(function () { closeUp(frameBox, options.sign); }, reduced() ? 0 : start + letters * step + 1500);
       }

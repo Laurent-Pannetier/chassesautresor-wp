@@ -371,6 +371,11 @@ body.admin-bar.single-chasse.cat-single-hunt.has-hero .hero-overlay {
         align-items: flex-start;
     }
 
+    /* Same left edge for the pass button and the links around it. */
+    :is(.home, .single-chasse).cat-single-hunt.has-hero .hero-cta .showcase-pass {
+        text-align: left;
+    }
+
     :is(.home, .single-chasse).cat-single-hunt.has-hero .hero-reward {
         margin-inline: 0;
         text-align: left;

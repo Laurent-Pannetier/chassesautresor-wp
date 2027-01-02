@@ -69,11 +69,14 @@ if ($riddleId <= 0 || $visibleIds === []) {
     </div>
         <?php
     endif;
-    $stepHints = (new ChassesAuTresor\Core\Progress\RiddlePlayerPanelRenderer())->renderStepHints(
-        $riddleId,
-        (int) $stepId,
-        (int) get_current_user_id()
-    );
+    // The prologue ends on its last page and its own words: no list of hints between the two.
+    $stepHints = $completed && ChassesAuTresor\Core\Demo\DemoHunt::isRiddle($riddleId)
+        ? ''
+        : (new ChassesAuTresor\Core\Progress\RiddlePlayerPanelRenderer())->renderStepHints(
+            $riddleId,
+            (int) $stepId,
+            (int) get_current_user_id()
+        );
     // Une étape terminée sans texte n’a plus rien à montrer hors de la BD,
     // sauf ses indices, rendus à la relecture une fois l’énigme terminée.
     if ($completed && !$hasText && $stepHints === '') {
@@ -122,7 +125,8 @@ if ($riddleId <= 0 || $visibleIds === []) {
         global $wpdb;
         $retryState = ChassesAuTresor\Core\Support\CoreServiceFactory::riddleRetry($wpdb)->getState(
             (int) get_current_user_id(),
-            $riddleId
+            $riddleId,
+            (int) $stepId
         );
         $widgetView = (new ChassesAuTresor\Core\Progress\AnswerWidgetPlayerViewService())->build(
             $configuration,
