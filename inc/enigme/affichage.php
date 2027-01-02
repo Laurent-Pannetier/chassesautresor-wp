@@ -51,6 +51,12 @@ require_once __DIR__ . '/indices.php';
             ]
         );
         echo '</header>';
+
+        if (class_exists(ChassesAuTresor\Core\Demo\DemoHunt::class)
+            && ChassesAuTresor\Core\Demo\DemoHunt::isRiddle($enigme_id)
+        ) {
+            get_template_part('template-parts/enigme/demo-note');
+        }
     }
 
     /**

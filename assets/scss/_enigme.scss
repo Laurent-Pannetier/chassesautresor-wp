@@ -2105,6 +2105,16 @@ form.is-reply-widget.is-immersive-open:focus-visible {
   padding: 0 0 2rem;
 }
 
+/* Fourteen white keys on a phone: take the page margins too, or fingers miss them. */
+@media (max-width: 600px) {
+  .riddle-step-piano-form .riddle-piano {
+    flex: none;
+    width: calc(100vw - 1rem);
+    max-width: none;
+    margin-inline: calc(50% - 50vw + 0.5rem);
+  }
+}
+
 .riddle-piano__octave {
   --piano-white-key-width: calc(100% / 7);
   --piano-black-key-width: calc(var(--piano-white-key-width) * 0.58);
@@ -3243,6 +3253,7 @@ html[data-theme="day"] .page-enigme :is(
   .riddle-safe__title,
   .riddle-gps__title,
   .riddle-piano__title,
+  .riddle-piano__sequence,
   .riddle-player-step__content,
   .riddle-player-step__content p
 ) {
@@ -3269,6 +3280,34 @@ html[data-theme="day"] .page-enigme .indice-link--locked:not(.indice-link--activ
 
 html[data-theme="day"] .page-enigme.page-enigme--reader form.is-reply-widget > :is(h3, label) {
   color: var(--shell-progress-text);
+}
+
+/* Word about AI, between the title of the free prologue and its first page. */
+.demo-note {
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--space-md));
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  border: 1px solid var(--shell-border);
+  border-radius: 12px;
+  background: var(--shell-surface);
+  color: var(--shell-text);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.demo-note p {
+  margin: 0;
+}
+
+.demo-note p + p {
+  margin-top: 4px;
+}
+
+.demo-note__lead {
+  font-weight: 600;
 }
 
 /* End of the free prologue. */
