@@ -12,6 +12,7 @@ function enigme_stats_excluded_user_ids(int $enigme_id): array
         $huntId = (int) recuperer_id_chasse_associee($enigme_id);
         $organizerId = $huntId ? get_organisateur_from_chasse($huntId) : 0;
         $excluded = array_merge($excluded, $organizerId ? (array) get_field('utilisateurs_associes', $organizerId) : []);
+        $excluded = array_merge($excluded, ChassesAuTresor\Core\Demo\DemoHunt::testerIds($huntId));
     }
     return array_values(array_unique(array_filter(array_map('intval', $excluded))));
 }

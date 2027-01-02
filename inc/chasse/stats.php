@@ -20,6 +20,8 @@ function chasse_stats_excluded_user_ids(int $chasse_id): array
         $organizerId = get_organisateur_from_chasse($chasse_id);
         $excluded = array_merge($excluded, $organizerId ? (array) get_field('utilisateurs_associes', $organizerId) : []);
     }
+    $excluded = array_merge($excluded, ChassesAuTresor\Core\Demo\DemoHunt::testerIds($chasse_id));
+
     return array_values(array_unique(array_filter(array_map('intval', $excluded))));
 }
 
